@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>헤어 스튜디오</title>
+<style>
+:root{
+  --ivory:#F6F1EA; --ink:#1E1C1A; --brass:#B9925F; --rose:#C08A7D;
+  --paper:#FFFCF7; --paper-2:#F0E7DA; --tile:#F4EDE2;
+  --line:rgba(30,28,26,.15); --line-2:rgba(30,28,26,.34);
+  --ink-60:rgba(30,28,26,.62); --ink-40:rgba(30,28,26,.42);
+  --shadow:0 22px 48px -30px rgba(74,52,28,.55);
+  --glow:rgba(255,255,255,.75);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ivory:#17120F; --ink:#F3EADC; --brass:#C7A26E; --rose:#D49E90;
+    --paper:#241E1A; --paper-2:#1C1714; --tile:#2A2320;
+    --line:rgba(243,234,220,.16); --line-2:rgba(243,234,220,.32);
+    --ink-60:rgba(243,234,220,.64); --ink-40:rgba(243,234,220,.42);
+    --shadow:0 24px 52px -30px rgba(0,0,0,.85);
+    --glow:rgba(255,255,255,.06);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; height:100%}
+body{
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--glow), transparent 60%),
+    var(--ivory);
+  color:var(--ink);
+  font-family:'Pretendard', -apple-system, system-ui, sans-serif;
+  font-size:15px; line-height:1.45;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+.mono{font-family:'JetBrains Mono', ui-monospace, monospace; font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+.shell{height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+body.nophoto .stage{height:52dvh}
+body.tight .empty .ring, body.tight .empty .kicker{display:none}
+body.tight .empty h2{font-size:15px}
+body.tight .upload{min-height:42px; font-size:13.5px; padding:0 16px}
+.stage{
+  position:relative; flex:0 0 auto;
+  height:46dvh; max-height:56dvh; min-height:250px;
+  display:flex; flex-direction:column;
+  padding:0 14px;
+}
+.panel{
+  flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  border-top:1px solid var(--line);
+  padding:2px 14px calc(26px + env(safe-area-inset-bottom));
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+  gap:10px; padding:10px 2px 8px;
+}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.brand-mark{color:var(--brass); font-size:16px; letter-spacing:-2px; line-height:1}
+.brand h1{
+  font-family:'Hahmlet', serif; font-weight:500; font-size:17px; letter-spacing:.01em;
+  white-space:nowrap
+}
+.brand-sub{
+  font-family:'Barlow Condensed', sans-serif; font-size:9.5px; letter-spacing:.22em;
+  color:var(--ink-40); text-transform:uppercase; margin-top:1px;
+  white-space:nowrap
+}
+.top-actions{display:flex; gap:6px; flex:0 0 auto}
+.tbtn{
+  border:1px solid var(--line); border-radius:2px; padding:7px 10px;
+  font-size:12px; color:var(--ink-60); white-space:nowrap;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.tbtn:active{background:var(--line)}
+.tbtn.on{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+
+/* ---------- mirror ---------- */
+.mirror-box{flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding:2px 0 6px}
+.mirror{
+  position:relative; max-width:100%; max-height:100%;
+  padding:11px; border-radius:5px;
+  background:linear-gradient(158deg, var(--paper) 0%, var(--paper-2) 100%);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow), inset 0 1px 0 var(--glow);
+  display:flex;
+}
+.mirror::after{
+  content:''; position:absolute; inset:5px; border:1px solid var(--brass);
+  border-radius:2px; opacity:.5; pointer-events:none;
+}
+.stage-inner{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  overflow:hidden; background:#0d0b0a;
+  width:300px; height:360px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), inset 0 6px 18px -10px rgba(0,0,0,.6);
+}
+#view{display:block; width:100%; height:100%; touch-action:none}
+
+/* empty state */
+.empty{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px; padding:18px;
+  text-align:center; color:#E8DFD1;
+  background:
+    radial-gradient(70% 55% at 50% 42%, rgba(185,146,95,.20), transparent 70%),
+    linear-gradient(180deg,#241f1c,#171412);
+}
+.empty .kicker{
+  font-family:'Barlow Condensed', sans-serif; font-size:10px; letter-spacing:.36em;
+  color:rgba(232,223,209,.5); text-transform:uppercase
+}
+.empty h2{font-family:'Hahmlet', serif; font-weight:500; font-size:19px; letter-spacing:.01em}
+.empty .ring{
+  width:78px; height:78px; border:1px dashed rgba(232,223,209,.45); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; color:rgba(232,223,209,.75); margin-bottom:2px;
+}
+.upload{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:52px; padding:0 26px; margin-top:4px;
+  background:var(--brass); color:#221A10; border-radius:2px;
+  font-size:15.5px; font-weight:600; letter-spacing:.01em;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.7);
+}
+.upload:active{transform:translateY(1px)}
+.upload-2{
+  font-size:12.5px; color:rgba(232,223,209,.72);
+  border-bottom:1px solid rgba(232,223,209,.35); padding-bottom:2px; margin-top:2px;
+}
+
+/* plaque */
+.plaque{
+  position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:6px;
+  background:linear-gradient(180deg,#D3B27C,#A87E3E);
+  color:#2A1F12; border-radius:2px; padding:3px 11px;
+  font-size:10.5px; letter-spacing:.05em; white-space:nowrap;
+  box-shadow:0 3px 8px -3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4);
+  max-width:92%; overflow:hidden; text-overflow:ellipsis;
+}
+.plaque .dot{opacity:.5}
+
+/* ---------- panel ---------- */
+.sec{padding:14px 0 4px; border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0}
+.sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:9px}
+.sec-title{
+  font-family:'Hahmlet', serif; font-weight:500; font-size:14px; letter-spacing:.02em;
+}
+.sec-title em{
+  font-style:normal; font-family:'Barlow Condensed', sans-serif; font-size:10px;
+  letter-spacing:.24em; color:var(--ink-40); text-transform:uppercase; margin-left:7px;
+}
+.sec-note{font-size:11.5px; color:var(--ink-40)}
+
+/* disclose */
+.disclose{
+  width:100%; display:flex; align-items:baseline; justify-content:space-between;
+  gap:8px; padding:2px 0 11px; text-align:left;
+}
+.disclose .caret{
+  font-size:10px; color:var(--ink-40); transition:transform .18s;
+}
+.disclose[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.knobs{display:grid; gap:9px; padding:2px 0 14px}
+.knobs[hidden]{display:none}
+.knob{display:grid; grid-template-columns:44px 1fr 48px; align-items:center; gap:10px}
+.knob > span:first-child{font-size:12px; color:var(--ink-60)}
+.knob .val{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-60); text-align:right}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:24px; background:transparent; margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:1px; background:var(--line-2)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
+  background:var(--brass); border:2px solid var(--ivory); margin-top:-7px;
+  box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+input[type=range]::-moz-range-track{height:1px; background:var(--line-2)}
+input[type=range]::-moz-range-thumb{
+  width:13px; height:13px; border-radius:50%; background:var(--brass);
+  border:2px solid var(--ivory);
+}
+.knob-actions{display:flex; justify-content:flex-end; padding-top:2px}
+
+/* swatches */
+.swatches{display:flex; gap:8px; flex-wrap:nowrap; padding:2px 0 6px}
+.sw{position:relative; flex:1 1 0; min-width:0; max-width:38px; aspect-ratio:1/1; border-radius:50%; padding:0}
+.sw i{
+  position:absolute; inset:0; border-radius:50%; display:block;
+  border:1px solid rgba(0,0,0,.25);
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.28), inset 0 -3px 6px rgba(0,0,0,.35);
+}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--brass), 0 0 0 3px var(--ivory)}
+.sw-line{display:flex; align-items:baseline; gap:8px; padding:2px 0 12px; font-size:12px; color:var(--ink-60)}
+.sw-line b{font-weight:600; color:var(--ink); font-size:12.5px}
+
+/* chips */
+.chips{
+  display:flex; gap:6px; overflow-x:auto; padding:1px 0 11px; margin:0 -14px; padding-left:14px; padding-right:14px;
+  scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; border:1px solid var(--line); border-radius:999px;
+  padding:6px 13px; font-size:12.5px; color:var(--ink-60); white-space:nowrap;
+}
+.chip[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+
+/* grid */
+.grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:9px; padding-bottom:12px}
+.tile{
+  position:relative; display:block; border:1px solid var(--line); border-radius:2px;
+  background:linear-gradient(180deg, var(--paper), var(--tile));
+  padding:3px 3px 0; text-align:center; overflow:hidden;
+}
+.tile img{width:100%; aspect-ratio:1/1; object-fit:contain; display:block; border-radius:1px}
+.tile .nm{
+  display:block; font-size:10.5px; color:var(--ink-60); padding:5px 2px 6px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tile[data-sel="true"]{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
+.tile[data-sel="true"] .nm{color:var(--ink); font-weight:600}
+.tile .ai-num{
+  position:absolute; top:5px; left:5px; min-width:17px; height:17px; border-radius:9px;
+  background:var(--rose); color:#fff; font-size:10.5px; line-height:17px; padding:0 4px;
+  display:none;
+}
+.tile[data-ai="true"] .ai-num{display:block}
+.tile[data-ai="true"]{box-shadow:0 0 0 2px var(--rose) inset}
+.tile .chk{
+  position:absolute; top:5px; right:5px; width:17px; height:17px; border-radius:50%;
+  border:1px solid var(--line-2); background:var(--paper); display:none;
+}
+body.aimode .tile .chk{display:block}
+.tile[data-ai="true"] .chk{background:var(--rose); border-color:var(--rose)}
+
+/* ---------- AI card ---------- */
+.ai{
+  margin:6px 0 8px; padding:14px 14px 12px;
+  border:1px solid var(--line); border-top:2px solid var(--rose);
+  background:linear-gradient(180deg, rgba(192,138,125,.09), transparent 70%);
+}
+.ai-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.ai-head h3{font-family:'Hahmlet', serif; font-weight:500; font-size:14px; letter-spacing:.02em}
+.ai-head h3 em{
+  font-style:normal; font-family:'Barlow Condensed', sans-serif; font-size:10px; letter-spacing:.22em;
+  color:var(--rose); text-transform:uppercase; margin-left:6px;
+}
+.ai p.desc{font-size:12px; color:var(--ink-60); margin-top:6px; line-height:1.55}
+.ai-mode{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-60)}
+.switch{
+  position:relative; width:36px; height:20px; border-radius:10px; border:1px solid var(--line-2);
+  background:var(--paper); flex:0 0 auto; transition:background .16s, border-color .16s;
+}
+.switch i{
+  position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+  background:var(--ink-40); transition:transform .16s, background .16s;
+}
+.switch[aria-checked="true"]{background:var(--rose); border-color:var(--rose)}
+.switch[aria-checked="true"] i{transform:translateX(16px); background:#fff}
+.ai-picked{
+  display:flex; align-items:baseline; gap:8px; font-size:12px; color:var(--ink-60);
+  padding:11px 0 9px;
+}
+.ai-picked b{color:var(--ink); font-weight:600}
+.ai-picked .nums{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--rose)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:40px; padding:0 16px; border:1px solid var(--line); border-radius:2px;
+  font-size:13px; color:var(--ink); background:transparent;
+}
+.btn:active{transform:translateY(1px)}
+.btn-solid{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+.btn-rose{background:var(--rose); border-color:var(--rose); color:#fff; font-weight:600}
+.btn[disabled]{opacity:.4; pointer-events:none}
+.btn-wide{width:100%; min-height:46px}
+.ai-status{font-size:12px; color:var(--ink-60); padding-top:9px; line-height:1.55; min-height:0}
+.ai-status b{color:var(--ink)}
+.ai-results{display:flex; gap:9px; overflow-x:auto; padding-top:12px}
+.ai-results:empty{display:none}
+.res{flex:0 0 96px; text-align:center}
+.res img{width:96px; height:96px; object-fit:cover; border:1px solid var(--line); border-radius:2px; background:var(--paper)}
+.res span{display:block; font-size:10.5px; color:var(--ink-60); padding-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ai-empty{font-size:11.5px; color:var(--ink-40); padding-top:10px}
+
+/* ---------- lightbox ---------- */
+.lb{
+  position:fixed; inset:0; z-index:50; display:none;
+  background:rgba(14,11,9,.94); backdrop-filter:blur(3px);
+  flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+}
+.lb.on{display:flex}
+.lb img{max-width:100%; max-height:66vh; object-fit:contain; border-radius:2px; background:#fff}
+.lb-bar{display:flex; gap:10px; align-items:center}
+.lb-title{color:#EDE3D4; font-size:12px; letter-spacing:.05em; font-family:'Hahmlet', serif}
+.lb .btn{color:#EDE3D4; border-color:rgba(237,227,212,.4)}
+.lb .btn-solid{background:#EDE3D4; color:#1E1C1A; border-color:#EDE3D4}
+
+/* ---------- wide ---------- */
+@media (min-width: 880px){
+  .shell{flex-direction:row; align-items:stretch}
+  .stage{
+    height:100dvh; max-height:none; flex:0 0 54%; padding:0 26px;
+    border-right:1px solid var(--line);
+  }
+  body.nophoto .stage{height:100dvh}
+  .panel{
+    height:100dvh; flex:1 1 auto; border-top:0; padding:0 26px calc(26px + env(safe-area-inset-bottom));
+  }
+  .brand h1{font-size:19px}
+  .grid{grid-template-columns:repeat(4, minmax(0,1fr))}
+  .sec{padding-top:18px}
+  .mirror-box{padding-bottom:12px}
+}
+@media (min-width: 1180px){
+  .grid{grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px}
+  .stage{flex-basis:56%}
+}
+/* landscape phone: keep the panel beside the mirror */
+@media (max-height: 720px) and (max-width: 879px){
+  .stage{height:46dvh}
+  .empty{gap:7px; padding:12px}
+  .empty .ring{width:52px; height:52px; font-size:18px}
+  .empty h2{font-size:15.5px}
+  .empty .kicker{font-size:9px; letter-spacing:.3em}
+  .upload{min-height:44px; font-size:14px; padding:0 18px}
+  .upload-2{font-size:11.5px}
+  .brand h1{font-size:15.5px}
+  .tbtn{padding:6px 9px; font-size:11.5px}
+}
+@media (max-height: 520px) and (min-width: 640px) and (max-width: 879px){
+  .shell{flex-direction:row}
+  .stage{height:100dvh; max-height:none; flex:0 0 50%; padding:0 14px}
+  .panel{height:100dvh; border-top:0}
+  .grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+}
+</style>
+<style>
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ max-width:86vw;background:rgba(30,28,26,.94);color:#F6F1EA;font:14px/1.45 Pretendard,system-ui,sans-serif;
+ padding:11px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.24);z-index:80;display:none;white-space:pre-wrap}
+.result-badge{position:absolute;right:14px;top:14px;z-index:9;background:#C08A7D;color:#fff;border:0;
+ border-radius:999px;padding:10px 15px;font:600 12.5px/1 Pretendard,system-ui,sans-serif;
+ box-shadow:0 6px 18px rgba(0,0,0,.20);cursor:pointer}
+.result-badge[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <section class="stage">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✂</span>
+        <div>
+          <h1>헤어 스튜디오</h1>
+          <div class="brand-sub">Salon Mirror</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="tbtn" id="photoBtn">사진</button>
+        <button class="tbtn" id="holdBtn" aria-pressed="false">원본 보기</button>
+        <button class="tbtn" id="saveBtn">저장</button>
+      </div>
+    </header>
+
+    <div class="mirror-box" id="mirrorBox">
+      <div class="mirror" id="mirror">
+        <div class="stage-inner" id="stageInner">
+          <canvas id="view"></canvas>
+          <div class="empty" id="empty">
+            <div class="ring">✂</div>
+            <div class="kicker">Mirror</div>
+            <h2>사진을 올려 주세요</h2>
+            <label class="upload" for="file3">카메라로 찍기</label>
+            <label class="upload-2" for="file2">사진첩에서 고르기</label>
+            <input id="file" type="file" accept="image/*" hidden>
+            <input id="file2" type="file" accept="image/*" hidden>
+            <input id="file3" type="file" accept="image/*" capture="environment" hidden>
+          </div>
+        </div>
+        <div class="plaque" id="plaque">
+          <span id="plaqueName">스타일을 골라 주세요</span><span class="dot">·</span><span id="plaqueColor">흑발</span>
+        </div>
+        <button class="result-badge" id="resultBadge" hidden>AI 변환 결과 보기</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="panel" id="panel">
+
+    <section class="sec">
+      <button class="disclose" id="adjToggle" aria-expanded="true" aria-controls="knobs">
+        <span class="sec-title">정밀 조정 <em>Fit</em></span>
+        <span class="caret">▲</span>
+      </button>
+      <div class="knobs" id="knobs">
+        <div class="knob"><span>크기</span><input id="kScale" type="range" min="40" max="170" step="1" value="100"><span class="val" id="vScale">100%</span></div>
+        <div class="knob"><span>좌우</span><input id="kX" type="range" min="-30" max="30" step="1" value="0"><span class="val" id="vX">0</span></div>
+        <div class="knob"><span>위아래</span><input id="kY" type="range" min="-30" max="30" step="1" value="0"><span class="val" id="vY">0</span></div>
+        <div class="knob"><span>회전</span><input id="kR" type="range" min="-20" max="20" step="1" value="0"><span class="val" id="vR">0°</span></div>
+        <div class="knob-actions"><button class="btn" id="resetBtn" style="min-height:32px;font-size:12px">처음 위치로</button></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <span class="sec-title">모발 색 <em>Color</em></span>
+        <span class="sec-note">8색</span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="sw-line"><b id="colorName">흑발</b><span class="mono" id="colorHex">#1B1A19</span></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <span class="sec-title">스타일 <em>Style</em></span>
+        <span class="sec-note" id="count">24종</span>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="ai" id="aiCard">
+      <div class="ai-head">
+        <h3>AI 정밀 변환 <em>Studio</em></h3>
+        <button class="ai-mode" id="aiToggle"><span class="switch" id="aiSwitch" role="switch" aria-checked="false"><i></i></span><span>선택 모드</span></button>
+      </div>
+      <p class="desc">합성은 빠른 미리보기예요. 실제 사진처럼 자연스러운 결과는 AI가 만들어 아래에 자동으로 보여 줍니다. 스타일을 최대 3개까지 골라 요청하세요.<br>올린 사진과 결과는 7일 뒤 자동 삭제됩니다.</p>
+      <div class="ai-picked">
+        <b id="aiCount">0 / 3</b>
+        <span class="nums" id="aiNames">선택 없음</span>
+      </div>
+      <button class="btn btn-rose btn-wide" id="aiSend" disabled>AI 변환 요청</button>
+      <div class="ai-status" id="aiStatus"></div>
+      <div class="ai-results" id="aiResults"></div>
+    </section>
+
+  </div>
+</div>
+
+<div class="lb" id="lightbox">
+  <div class="lb-title" id="lbTitle">합성 결과</div>
+  <img id="lbImg" alt="결과 미리보기">
+  <div class="lb-bar">
+    <a class="btn btn-solid" id="lbSave" download="hair-studio.jpg">기기에 저장</a>
+    <button class="btn" id="lbClose">닫기</button>
+  </div>
+</div>
+
+<script src="assets/heic2any.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+var API = 'https://hair-studio.shootjh.workers.dev';
+
+var CATALOG = [
+  {id:"bob-classic", name:"클래식 단발", cat:"단발", opening:{cx:0.5117, cy:0.5238, w:0.3684, h:0.5383}},
+  {id:"bob-bang", name:"단발 시스루뱅", cat:"단발", opening:{cx:0.5018, cy:0.6081, w:0.4043, h:0.5271}},
+  {id:"pixie", name:"숏컷 픽시", cat:"단발", opening:{cx:0.5048, cy:0.6810, w:0.4904, h:0.4490}},
+  {id:"medium-layer", name:"레이어드 미디엄", cat:"미디엄", opening:{cx:0.5003, cy:0.5618, w:0.3110, h:0.7416}},
+  {id:"medium-wave", name:"웨이브 미디엄", cat:"미디엄", opening:{cx:0.5043, cy:0.5548, w:0.3589, h:0.7767}},
+  {id:"medium-c", name:"C컬 미디엄", cat:"미디엄", opening:{cx:0.5093, cy:0.5547, w:0.3461, h:0.6962}},
+  {id:"long-straight", name:"긴 생머리", cat:"장발", opening:{cx:0.4981, cy:0.5315, w:0.2313, h:0.8381}},
+  {id:"long-wave", name:"긴 웨이브", cat:"장발", opening:{cx:0.4907, cy:0.5316, w:0.2041, h:0.7903}},
+  {id:"long-layer", name:"층진 장발", cat:"장발", opening:{cx:0.4989, cy:0.4965, w:0.2169, h:0.8309}},
+  {id:"hime", name:"히메컷", cat:"장발", opening:{cx:0.5002, cy:0.5894, w:0.1683, h:0.7520}},
+  {id:"bangs-full", name:"풀뱅 장발", cat:"장발", opening:{cx:0.4949, cy:0.5574, w:0.2089, h:0.6571}},
+  {id:"bangs-side", name:"사이드뱅 미디엄", cat:"미디엄", opening:{cx:0.4940, cy:0.5685, w:0.3429, h:0.6922}},
+  {id:"perm-body", name:"바디퍼머", cat:"펌", opening:{cx:0.4920, cy:0.5040, w:0.2974, h:0.7408}},
+  {id:"perm-volume", name:"볼륨매직", cat:"펌", opening:{cx:0.4923, cy:0.4735, w:0.2424, h:0.7384}},
+  {id:"perm-curly", name:"컬리펌", cat:"펌", opening:{cx:0.4969, cy:0.5646, w:0.2855, h:0.7193}},
+  {id:"perm-hippie", name:"히피펌", cat:"펌", opening:{cx:0.5017, cy:0.5435, w:0.3596, h:0.6994}},
+  {id:"short-wave", name:"숏 웨이브", cat:"단발", opening:{cx:0.4992, cy:0.5218, w:0.4306, h:0.6188}},
+  {id:"medium-shag", name:"샤기컷", cat:"미디엄", opening:{cx:0.4987, cy:0.5388, w:0.2775, h:0.6156}},
+  {id:"long-hime", name:"히메 장발", cat:"장발", opening:{cx:0.5004, cy:0.5807, w:0.1651, h:0.7313}},
+  {id:"short-bob-bang", name:"숏보브", cat:"단발", opening:{cx:0.4991, cy:0.6179, w:0.3971, h:0.4131}},
+  {id:"men-two-block", name:"투블럭", cat:"남성", opening:{cx:0.4911, cy:0.5562, w:0.4872, h:0.3246}},
+  {id:"men-dandy", name:"댄디컷", cat:"남성", opening:{cx:0.5130, cy:0.6212, w:0.4833, h:0.4601}},
+  {id:"men-regent", name:"리젠트", cat:"남성", opening:{cx:0.4966, cy:0.5983, w:0.4856, h:0.5167}},
+  {id:"men-pomade", name:"포마드", cat:"남성", opening:{cx:0.5003, cy:0.5871, w:0.5734, h:0.2751}}
+];
+
+var COLORS = [
+  {id:'black',      name:'흑발',      hex:'#1B1A19'},
+  {id:'dark-brown', name:'다크브라운', hex:'#3A2A20'},
+  {id:'brown',      name:'브라운',    hex:'#5A3D2B'},
+  {id:'ash-brown',  name:'애쉬브라운', hex:'#6B5A4A'},
+  {id:'light-ash',  name:'밝은애쉬',  hex:'#9B7F5E'},
+  {id:'red-brown',  name:'레드브라운', hex:'#6E2F2A'},
+  {id:'violet',     name:'바이올렛',  hex:'#5A3F6B'},
+  {id:'gray',       name:'그레이',    hex:'#8A8A8A'}
+];
+var CATS = ['전체','단발','미디엄','장발','펌','남성'];
+var FIT = {'단발':0.55, '미디엄':0.62, '장발':0.78, '펌':0.70, '남성':0.55};
+var FACE_TOP = 0.23;      // 개구부 상단(이마 라인)을 사진 높이의 23%에
+var MAXDIM = 1400;
+var MEN_TOP = 0.25;
+
+var $ = function(id){ return document.getElementById(id); };
+var byId = {};
+CATALOG.forEach(function(s){ byId[s.id] = s; });
+
+var state = {
+  styleId: null,
+  colorId: 'black',
+  scale: 100, dx: 0, dy: 0, rot: 0,
+  original: false,
+  aiMode: false,
+  aiSel: [],
+  cat: '전체'
+};
+
+var photoCanvas = null, photoW = 0, photoH = 0;
+var workCanvas = null, wctx = null;
+var viewCanvas = $('view'), vctx = viewCanvas.getContext('2d');
+var hairImgs = {}, tintCache = new Map(), tinting = {};
+var session = (function(){
+  try{
+    var s = localStorage.getItem('hs-session');
+    if (s && /^[a-z0-9-]{1,48}$/.test(s)) return s;
+  }catch(e){}
+  var n = 'h' + Date.now().toString(36);
+  try{ localStorage.setItem('hs-session', n); }catch(e){}
+  return n;
+})();
+var rafPending = false, guideUntil = 0, guideTimer = null;
+var uploadDone = false, pollTimer = null, pollStop = 0, photoSeq = 0;
+var resultBlobs = {};
+
+/* ---------- helpers ---------- */
+function hexRGB(h){
+  h = h.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function style(){ return state.styleId ? byId[state.styleId] : null; }
+function color(){ for (var i=0;i<COLORS.length;i++) if (COLORS[i].id===state.colorId) return COLORS[i]; return COLORS[0]; }
+function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+/* ---------- tint ---------- */
+function loadHair(st){
+  if (hairImgs[st.id]) return Promise.resolve(hairImgs[st.id]);
+  return new Promise(function(res, rej){
+    var img = new Image();
+    img.onload = function(){ hairImgs[st.id] = img; res(img); };
+    img.onerror = function(){ rej(new Error('load '+st.id)); };
+    img.src = 'assets/' + st.id + '.webp';
+  });
+}
+
+function tintedFor(st, hex){
+  var key = st.id + '|' + hex;
+  if (tintCache.has(key)) return tintCache.get(key);
+  var img = hairImgs[st.id];
+  if (!img) return null;
+  var c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  var x = c.getContext('2d', {willReadFrequently:true});
+  x.drawImage(img, 0, 0);
+  var im = x.getImageData(0, 0, c.width, c.height), p = im.data;
+
+  var tot = 0, n = 0, i, L;
+  for (i = 0; i < p.length; i += 16){
+    L = p[i]*0.299 + p[i+1]*0.587 + p[i+2]*0.114;
+    if (L < 235){ tot += L; n++; }
+  }
+  var mean = n ? Math.max(0.05, tot/n/255) : 0.5;
+  var t = hexRGB(hex), lut = new Uint8ClampedArray(768);
+  for (var g = 0; g < 256; g++){
+    var l = g/255, r, gg, b;
+    if (l > 0.93){ r = gg = b = 255; }
+    else {
+      var k = Math.min(1.30, Math.pow(l/mean, 0.85));
+      r = t[0]*k; gg = t[1]*k; b = t[2]*k;
+      var sh = Math.max(0, (l-0.74)/0.26), hw = sh*sh*0.30;
+      r += (255-r)*hw; gg += (255-gg)*hw; b += (255-b)*hw;
+      var f = l > 0.82 ? Math.pow(Math.min(1, (l-0.82)/0.11), 1.5) : 0;
+      r += (255-r)*f; gg += (255-gg)*f; b += (255-b)*f;
+    }
+    lut[g*3] = r; lut[g*3+1] = gg; lut[g*3+2] = b;
+  }
+  for (i = 0; i < p.length; i += 4){
+    if (p[i+3] === 0) continue;
+    L = (p[i]*0.299 + p[i+1]*0.587 + p[i+2]*0.114) | 0;
+    p[i] = lut[L*3]; p[i+1] = lut[L*3+1]; p[i+2] = lut[L*3+2];
+  }
+  x.putImageData(im, 0, 0);
+
+  if (tintCache.size >= 6){
+    var first = tintCache.keys().next().value;
+    tintCache.delete(first);
+  }
+  tintCache.set(key, c);
+  return c;
+}
+
+/* ---------- fit geometry ---------- */
+function hairSize(st){
+  var op = st.opening;
+  if (st.cat === '장발'){
+    // 장발은 앞머리 두 패널 사이 틈을 얼굴 폭에 맞춘다(높이 기준으로는 너무 작아진다).
+    return Math.min(1.45*photoH, 0.27*photoW/op.w);
+  }
+  var fit = FIT[st.cat] !== undefined ? FIT[st.cat] : 0.55;
+  var headW = st.cat === '남성' ? 0.42 : 0.38;
+  return Math.min(fit*photoH/op.h, headW*photoW/op.w);
+}
+function placement(st){
+  var op = st.opening;
+  var size = hairSize(st) * state.scale/100;
+  return {
+    size: size,
+    ax: op.cx*size,
+    ay: (op.cy - op.h/2)*size,
+    tx: photoW*0.5 + state.dx/100*photoW,
+    ty: photoH*(st.cat === '남성' ? MEN_TOP : FACE_TOP) + state.dy/100*photoH,
+    bw: op.w*size,
+    bh: op.h*size
+  };
+}
+
+/* ---------- compose ---------- */
+function ensureWork(){
+  if (!photoCanvas) return false;
+  if (!workCanvas || workCanvas.width !== photoW || workCanvas.height !== photoH){
+    workCanvas = document.createElement('canvas');
+    workCanvas.width = photoW; workCanvas.height = photoH;
+    wctx = workCanvas.getContext('2d');
+  }
+  return true;
+}
+
+function compose(){
+  if (!ensureWork()) return;
+  wctx.setTransform(1,0,0,1,0,0);
+  wctx.globalCompositeOperation = 'source-over';
+  wctx.clearRect(0,0,photoW,photoH);
+  wctx.drawImage(photoCanvas, 0, 0, photoW, photoH);
+
+  var st = style();
+  if (!st) return;
+  var tinted = tintedFor(st, color().hex);
+  if (!tinted) return;
+  var g = placement(st);
+  wctx.save();
+  wctx.globalCompositeOperation = 'multiply';
+  wctx.translate(g.tx, g.ty);
+  wctx.rotate(state.rot * Math.PI/180);
+  wctx.drawImage(tinted, -g.ax, -g.ay, g.size, g.size);
+  wctx.restore();
+}
+
+/* ---------- view ---------- */
+function fitView(){
+  document.body.classList.toggle('nophoto', !photoCanvas);
+  var box = $('mirrorBox').getBoundingClientRect();
+  var availW = Math.max(60, box.width - 30);
+  var availH = Math.max(60, box.height - 38);
+  var ar = photoCanvas ? photoW/photoH : 1.15;
+  var w = availW, h = w/ar;
+  if (h > availH){ h = availH; w = h*ar; }
+  w = Math.floor(w); h = Math.floor(h);
+  document.body.classList.toggle('tight', h < 250);
+  var inner = $('stageInner');
+  inner.style.width = w + 'px';
+  inner.style.height = h + 'px';
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  viewCanvas.width = Math.max(1, Math.round(w*dpr));
+  viewCanvas.height = Math.max(1, Math.round(h*dpr));
+  if (photoCanvas) drawView();
+}
+
+function drawView(){
+  var c = viewCanvas;
+  vctx.setTransform(1,0,0,1,0,0);
+  vctx.globalCompositeOperation = 'source-over';
+  vctx.clearRect(0,0,c.width,c.height);
+  var src = state.original ? photoCanvas : (workCanvas || photoCanvas);
+  if (!src) return;
+  vctx.imageSmoothingQuality = 'high';
+  vctx.drawImage(src, 0, 0, c.width, c.height);
+  if (Date.now() < guideUntil) drawGuides();
+}
+
+function drawGuides(){
+  var st = style(); if (!st || !photoCanvas) return;
+  var g = placement(st);
+  var sx = viewCanvas.width/photoW, sy = viewCanvas.height/photoH;
+  var th = state.rot*Math.PI/180, cs = Math.cos(th), sn = Math.sin(th);
+  function pt(px, py){
+    var rx = (px-g.ax)*cs - (py-g.ay)*sn + g.ax;
+    var ry = (px-g.ax)*sn + (py-g.ay)*cs + g.ay;
+    return [(g.tx + (rx-g.ax))*sx, (g.ty + (ry-g.ay))*sy];
+  }
+  var a = pt(g.ax, g.ay), b = pt(g.ax+g.bw, g.ay), c2 = pt(g.ax+g.bw, g.ay+g.bh), d = pt(g.ax, g.ay+g.bh);
+  vctx.save();
+  vctx.lineWidth = 1.5;
+  vctx.setLineDash([6,5]);
+  vctx.strokeStyle = 'rgba(185,146,95,.95)';
+  vctx.beginPath();
+  vctx.moveTo(a[0],a[1]); vctx.lineTo(b[0],b[1]); vctx.lineTo(c2[0],c2[1]); vctx.lineTo(d[0],d[1]); vctx.closePath();
+  vctx.stroke();
+  // 기준점(이마 중앙) 십자
+  var cx = g.tx*sx, cy = g.ty*sy;
+  vctx.setLineDash([]);
+  vctx.strokeStyle = 'rgba(255,255,255,.75)';
+  vctx.beginPath();
+  vctx.moveTo(cx-9,cy); vctx.lineTo(cx+9,cy);
+  vctx.moveTo(cx,cy-9); vctx.lineTo(cx,cy+9);
+  vctx.stroke();
+  vctx.restore();
+}
+
+function scheduleRender(){
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(function(){
+    rafPending = false;
+    compose();
+    drawView();
+  });
+}
+
+function flashGuides(){
+  guideUntil = Date.now() + 3000;
+  if (guideTimer) clearTimeout(guideTimer);
+  guideTimer = setTimeout(function(){
+    guideUntil = 0;
+    drawView();
+  }, 3050);
+  drawView();
+}
+
+/* ---------- photo ---------- */
+function readSliceBuffer(slice){
+  if (slice.arrayBuffer) return slice.arrayBuffer();
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(fr.result); };
+    fr.onerror = function(){ rej(new Error('read')); };
+    fr.readAsArrayBuffer(slice);
+  });
+}
+
+function loadFile(file){
+  if (!file) return;
+  var mySeq = ++photoSeq;
+  var targetSession = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  var settled = false;
+  status('사진을 불러오는 중…');
+  var timer = setTimeout(function(){ if (!settled) finishFail(); }, 15000);
+  function done(){ settled = true; clearTimeout(timer); }
+  function fail(msg){ if (settled || mySeq !== photoSeq) return; done(); status(msg); }
+
+  // 새 사진 = 새 세션. 이전 사진·결과와 섞이지 않게 localStorage의 세션을 새로 만든다.
+  function applyNewPhoto(c){
+    if (settled || mySeq !== photoSeq) return;
+    done();
+    session = targetSession;
+    try{ localStorage.setItem('hs-session', session); }catch(e){}
+    uploadDone = false;
+    stopPolling();
+    resultBlobs = {};
+    if ($('aiResults')) $('aiResults').innerHTML = '';
+    if ($('resultBadge')) $('resultBadge').hidden = true;
+    setPhoto(c);
+    status('사진을 불러왔어요. 스타일을 최대 3개까지 골라 <b>AI 변환 요청</b>을 눌러 주세요.');
+    try{ sessionStorage.setItem('hs-photo', c.toDataURL('image/jpeg', 0.82)); }catch(e){}
+  }
+
+  function useImage(img){
+    if (settled || mySeq !== photoSeq) return;
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h){ finishFail(); return; }
+    try{
+      var k = Math.min(1, MAXDIM/Math.max(w,h));
+      photoW = Math.max(1, Math.round(w*k));
+      photoH = Math.max(1, Math.round(h*k));
+      var c = document.createElement('canvas');
+      c.width = photoW; c.height = photoH;
+      var x = c.getContext('2d');
+      x.drawImage(img, 0, 0, photoW, photoH);
+      applyNewPhoto(c);
+    }catch(e){
+      finishFail();
+    }
+  }
+
+  function fromSrc(src, onErr){
+    var img = new Image();
+    img.onload = function(){ useImage(img); };
+    img.onerror = function(){ onErr && onErr(); };
+    img.src = src;
+  }
+
+  function fromBlob(){
+    var url;
+    try{ url = URL.createObjectURL(file); }catch(e){ finishFail(); return; }
+    fromSrc(url, function(){
+      try{ URL.revokeObjectURL(url); }catch(e){}
+      tryHeic();
+    });
+  }
+
+  // 브라우저가 HEIC를 못 열면 번들된 heic2any로 JPEG으로 바꿔서 연다.
+  function tryHeic(){
+    if (settled) return;
+    if (!window.heic2any){ finishFail(); return; }
+    status('사진을 변환하는 중…');
+    try{
+      window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 }).then(function(out){
+        if (settled) return;
+        var blob = Array.isArray(out) ? out[0] : out;
+        var fr3 = new FileReader();
+        fr3.onload = function(){ fromSrc(fr3.result, finishFail); };
+        fr3.onerror = finishFail;
+        fr3.readAsDataURL(blob);
+      }).catch(function(){ finishFail(); });
+    }catch(e){ finishFail(); }
+  }
+
+  function tryBitmap(){
+    if (!window.createImageBitmap){ fromBlob(); return; }
+    function useBmp(bmp){
+      if (settled || mySeq !== photoSeq) return;
+      try{
+        var w = bmp.width, h = bmp.height, k = Math.min(1, MAXDIM/Math.max(w,h));
+        photoW = Math.max(1, Math.round(w*k)); photoH = Math.max(1, Math.round(h*k));
+        var c = document.createElement('canvas'); c.width = photoW; c.height = photoH;
+        c.getContext('2d').drawImage(bmp, 0, 0, photoW, photoH);
+        applyNewPhoto(c);
+      }catch(e){ fromBlob(); }
+    }
+    function plain(){
+      createImageBitmap(file).then(useBmp).catch(function(){ if (!settled) fromBlob(); });
+    }
+    try{
+      // 큰 사진은 메모리 때문에 디코딩이 실패할 수 있어 축소 디코딩을 먼저 시도한다.
+      if (file.size > 3*1024*1024){
+        createImageBitmap(file, {resizeWidth: MAXDIM, resizeQuality: 'high'})
+          .then(useBmp).catch(plain);
+      } else plain();
+    }catch(e){ plain(); }
+  }
+
+  // 모든 방법이 실패했을 때: 형식을 짚어 준다(HEIC/HEIF는 웹 브라우저가 자주 못 연다).
+  function finishFail(){
+    if (settled || mySeq !== photoSeq) return;
+    var head = '';
+    function report(){
+      var isHeic = /ftyp(heic|heix|hevc|mif1|msf1|avif)/.test(head);
+      var kind = file.type || (isHeic ? 'HEIC' : '알 수 없음');
+      var size = file.size ? (Math.round(file.size/1024) + 'KB') : '';
+      if (isHeic || /heic|heif/i.test(file.type || '')){
+        fail('이 사진은 HEIC 형식이라 브라우저에서 열 수 없어요.\n휴대폰 카메라 설정에서 ‘고효율 이미지’를 끄거나, 카메라로 다시 찍어 올려 주세요.');
+      } else {
+        fail('사진을 열 수 없어요 (' + kind + ' ' + size + ').\n다른 사진으로 다시 시도해 주세요.');
+      }
+    }
+    try{
+      var fr2 = new FileReader();
+      fr2.onload = function(){
+        var b = new Uint8Array(fr2.result);
+        for (var i = 0; i < b.length; i++) head += String.fromCharCode(b[i]);
+        report();
+      };
+      fr2.onerror = function(){ report(); };
+      fr2.readAsArrayBuffer(file.slice(0, 24));
+    }catch(e){ report(); }
+  }
+
+  // 1) FileReader(가장 호환성이 좋다) → 2) createImageBitmap → 3) blob URL → 4) heic2any
+  if (window.FileReader){
+    try{
+      var fr = new FileReader();
+      fr.onload = function(){
+        fromSrc(fr.result, function(){ tryBitmap(); });
+      };
+      fr.onerror = function(){ tryBitmap(); };
+      fr.readAsDataURL(file);
+      return;
+    }catch(e){}
+  }
+  tryBitmap();
+}
+/* end photo */
+
+function setPhoto(canvas){
+  photoCanvas = canvas;
+  photoW = canvas.width; photoH = canvas.height;
+  workCanvas = null;
+  $('empty').style.display = 'none';
+  viewCanvas.style.display = 'block';
+  $('mirror').style.padding = '11px';
+  if (!state.styleId){ state.styleId = CATALOG[0].id; }
+  ensureStyleLoaded();
+  fitView();
+  compose();
+  drawView();
+  $('view').style.display = 'block';
+  updatePlaque();
+  updateAI();
+}
+
+function ensureStyleLoaded(){
+  var st = style();
+  if (!st) return;
+  loadHair(st).then(function(){
+    tintedFor(st, color().hex);
+    compose();
+    drawView();
+  }).catch(function(){});
+}
+
+/* ---------- UI build ---------- */
+function buildSwatches(){
+  var wrap = $('swatches');
+  wrap.innerHTML = '';
+  COLORS.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'sw';
+    b.setAttribute('aria-pressed', String(c.id === state.colorId));
+    b.setAttribute('aria-label', c.name);
+    b.dataset.id = c.id;
+    var i = document.createElement('i');
+    i.style.background = c.hex;
+    b.appendChild(i);
+    b.addEventListener('click', function(){
+      state.colorId = c.id;
+      save('color', c.id);
+      Array.prototype.forEach.call(wrap.children, function(el){
+        el.setAttribute('aria-pressed', String(el.dataset.id === c.id));
+      });
+      $('colorName').textContent = c.name;
+      $('colorHex').textContent = c.hex;
+      updatePlaque();
+      var st = style();
+      if (st){
+        loadHair(st).then(function(){ scheduleRender(); flashGuides(); });
+      }
+    });
+    wrap.appendChild(b);
+  });
+  var c0 = color();
+  $('colorName').textContent = c0.name;
+  $('colorHex').textContent = c0.hex;
+}
+
+function buildChips(){
+  var wrap = $('chips');
+  wrap.innerHTML = '';
+  CATS.forEach(function(cat){
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = cat;
+    b.dataset.cat = cat;
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', String(cat === state.cat));
+    b.addEventListener('click', function(){
+      state.cat = cat;
+      Array.prototype.forEach.call(wrap.children, function(el){
+        el.setAttribute('aria-selected', String(el.dataset.cat === cat));
+      });
+      buildGrid();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function buildGrid(){
+  var wrap = $('grid');
+  var list = CATALOG.filter(function(s){ return state.cat === '전체' || s.cat === state.cat; });
+  $('count').textContent = list.length + '종';
+  wrap.innerHTML = '';
+  list.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'tile';
+    b.dataset.id = s.id;
+    b.dataset.sel = String(s.id === state.styleId);
+    var img = document.createElement('img');
+    img.src = 'assets/thumbs/' + s.id + '.webp';
+    img.alt = s.name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    var nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = s.name;
+    var num = document.createElement('span');
+    num.className = 'ai-num';
+    var chk = document.createElement('span');
+    chk.className = 'chk';
+    b.appendChild(img); b.appendChild(nm); b.appendChild(num); b.appendChild(chk);
+
+    var pressTimer = null, longFired = false;
+    b.addEventListener('pointerdown', function(){
+      longFired = false;
+      pressTimer = setTimeout(function(){
+        longFired = true;
+        if (navigator.vibrate) { try{ navigator.vibrate(12); }catch(e){} }
+        if (!state.aiMode) setAIMode(true);
+        toggleAI(s.id);
+      }, 450);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      b.addEventListener(ev, function(){ if (pressTimer) clearTimeout(pressTimer); pressTimer = null; });
+    });
+    b.addEventListener('click', function(){
+      if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+      if (longFired){ longFired = false; return; }
+      if (state.aiMode){ toggleAI(s.id); }
+      selectStyle(s.id);
+    });
+    wrap.appendChild(b);
+  });
+  paintAISel();
+}
+
+function selectStyle(id){
+  state.styleId = id;
+  save('style', id);
+  state.scale = 100; state.dx = 0; state.dy = 0; state.rot = 0;
+  syncKnobs();
+  Array.prototype.forEach.call($('grid').children, function(el){
+    el.dataset.sel = String(el.dataset.id === id);
+  });
+  updatePlaque();
+  var st = byId[id];
+  loadHair(st).then(function(){
+    tintedFor(st, color().hex);
+    scheduleRender();
+    flashGuides();
+  }).catch(function(){});
+}
+
+function updatePlaque(){
+  var st = style();
+  $('plaqueName').textContent = st ? st.name : '스타일을 골라 주세요';
+  $('plaqueColor').textContent = color().name;
+}
+
+/* ---------- knobs ---------- */
+function syncKnobs(){
+  $('kScale').value = state.scale;  $('vScale').textContent = state.scale + '%';
+  $('kX').value = state.dx;         $('vX').textContent = (state.dx > 0 ? '+' : '') + state.dx;
+  $('kY').value = state.dy;         $('vY').textContent = (state.dy > 0 ? '+' : '') + state.dy;
+  $('kR').value = state.rot;        $('vR').textContent = (state.rot > 0 ? '+' : '') + state.rot + '°';
+}
+
+function wireKnobs(){
+  var userToggledAdj = false;
+  $('kScale').addEventListener('input', function(e){ state.scale = +e.target.value; syncKnobs(); scheduleRender(); flashGuides(); });
+  $('kX').addEventListener('input', function(e){ state.dx = +e.target.value; syncKnobs(); scheduleRender(); flashGuides(); });
+  $('kY').addEventListener('input', function(e){ state.dy = +e.target.value; syncKnobs(); scheduleRender(); flashGuides(); });
+  $('kR').addEventListener('input', function(e){ state.rot = +e.target.value; syncKnobs(); scheduleRender(); flashGuides(); });
+  $('resetBtn').addEventListener('click', function(){
+    state.scale = 100; state.dx = 0; state.dy = 0; state.rot = 0;
+    syncKnobs(); scheduleRender(); flashGuides();
+  });
+  $('adjToggle').addEventListener('click', function(){
+    userToggledAdj = true;
+    var open = $('adjToggle').getAttribute('aria-expanded') === 'true';
+    $('adjToggle').setAttribute('aria-expanded', String(!open));
+    $('knobs').hidden = open;
+  });
+  window.addEventListener('resize', function(){
+    if (userToggledAdj) return;
+    var wide = window.matchMedia('(min-width: 880px)').matches;
+    $('adjToggle').setAttribute('aria-expanded', String(wide));
+    $('knobs').hidden = !wide;
+  });
+}
+
+/* ---------- drag on stage ---------- */
+function wireDrag(){
+  var dragging = false, lastX = 0, lastY = 0, moved = false;
+  viewCanvas.addEventListener('pointerdown', function(e){
+    if (!photoCanvas) return;
+    dragging = true; moved = false;
+    lastX = e.clientX; lastY = e.clientY;
+    try{ viewCanvas.setPointerCapture(e.pointerId); }catch(err){}
+    flashGuides();
+  });
+  viewCanvas.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var rect = viewCanvas.getBoundingClientRect();
+    var dxpx = e.clientX - lastX, dypx = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (Math.abs(dxpx) + Math.abs(dypx) > 0.5) moved = true;
+    state.dx = clamp(state.dx + dxpx/rect.width*100, -30, 30);
+    state.dy = clamp(state.dy + dypx/rect.height*100, -30, 30);
+    syncKnobs();
+    scheduleRender();
+    flashGuides();
+  });
+  function end(){
+    if (!dragging) return;
+    dragging = false;
+    flashGuides();
+  }
+  viewCanvas.addEventListener('pointerup', end);
+  viewCanvas.addEventListener('pointercancel', end);
+}
+
+/* ---------- hold original ---------- */
+function wireHold(){
+  var btn = $('holdBtn');
+  function on(e){
+    if (!photoCanvas) return;
+    e.preventDefault();
+    state.original = true;
+    btn.classList.add('on');
+    btn.setAttribute('aria-pressed','true');
+    drawView();
+  }
+  function off(){
+    if (!state.original) return;
+    state.original = false;
+    btn.classList.remove('on');
+    btn.setAttribute('aria-pressed','false');
+    drawView();
+  }
+  btn.addEventListener('pointerdown', on);
+  window.addEventListener('pointerup', off);
+  btn.addEventListener('pointercancel', off);
+  btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+}
+
+/* ---------- save composite ---------- */
+function wireSave(){
+  $('saveBtn').addEventListener('click', function(){
+    if (!photoCanvas){ status('먼저 사진을 올려 주세요.'); return; }
+    compose();
+    var st = style();
+    var name = 'hair-studio-' + (st ? st.id : 'style') + '.jpg';
+    workCanvas.toBlob(function(blob){
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      openLightbox(url, st ? st.name + ' · ' + color().name : '합성 결과', url, name);
+    }, 'image/jpeg', 0.92);
+  });
+}
+
+/* ---------- lightbox ---------- */
+function openLightbox(src, title, dlUrl, filename){
+  $('lbImg').src = src;
+  $('lbTitle').textContent = title;
+  var a = $('lbSave');
+  a.href = dlUrl;
+  a.download = filename || 'hair-studio.jpg';
+  $('lightbox').classList.add('on');
+}
+function closeLightbox(){
+  $('lightbox').classList.remove('on');
+  $('lbImg').src = '';
+}
+$('lbClose').addEventListener('click', closeLightbox);
+$('lightbox').addEventListener('click', function(e){ if (e.target === $('lightbox')) closeLightbox(); });
+
+/* ---------- AI ---------- */
+function setAIMode(on){
+  state.aiMode = on;
+  document.body.classList.toggle('aimode', on);
+  $('aiSwitch').setAttribute('aria-checked', String(on));
+  if (!on){
+    state.aiSel = [];
+    paintAISel();
+  }
+  updateAI();
+}
+
+function toggleAI(id){
+  var i = state.aiSel.indexOf(id);
+  if (i >= 0){ state.aiSel.splice(i,1); }
+  else {
+    if (state.aiSel.length >= 3){ status('스타일은 3개까지 고를 수 있어요.'); return; }
+    state.aiSel.push(id);
+  }
+  paintAISel();
+  updateAI();
+  save('aiSel', state.aiSel.join(','));
+}
+
+function paintAISel(){
+  Array.prototype.forEach.call($('grid').children, function(el){
+    var i = state.aiSel.indexOf(el.dataset.id);
+    el.dataset.ai = String(i >= 0);
+    var num = el.querySelector('.ai-num');
+    if (num) num.textContent = i >= 0 ? String(i+1) : '';
+  });
+}
+
+function updateAI(){
+  var n = state.aiSel.length;
+  $('aiCount').textContent = n + ' / 3';
+  $('aiNames').textContent = n ? state.aiSel.map(function(id){ return byId[id] ? byId[id].name : id; }).join(', ') : '선택 없음';
+  $('aiSend').disabled = !(n > 0 && !!photoCanvas);
+  $('aiSend').textContent = uploadDone ? 'AI 변환 다시 요청' : 'AI 변환 요청';
+}
+
+function status(msg){
+  var el = $('aiStatus'); if (el) el.innerHTML = msg;
+  var t = $('toast');
+  if (!t) return;
+  if (!msg){ t.style.display = 'none'; return; }
+  t.textContent = String(msg).replace(/<[^>]*>/g, '');
+  t.style.display = 'block';
+  clearTimeout(window.__hsToast);
+  window.__hsToast = setTimeout(function(){ t.style.display = 'none'; }, 5000);
+}
+
+function wireAI(){
+  $('aiToggle').addEventListener('click', function(){ setAIMode(!state.aiMode); });
+
+  $('aiSend').addEventListener('click', function(){
+    if (!photoCanvas || !state.aiSel.length) return;
+    if (uploadDone){ sendRequest(); return; }
+    $('aiSend').disabled = true;
+    status('사진을 올리는 중…');
+    makeUploadJpeg().then(function(blob){
+      if (blob.size > 192*1024) throw new Error('too-big');
+      return fetch(API + '/api/photo?session=' + encodeURIComponent(session), {
+        method:'POST',
+        headers:{'Content-Type':'image/jpeg'},
+        body: blob
+      });
+    }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json().catch(function(){ return {}; });
+    }).then(function(){
+      uploadDone = true;
+      sendRequest();
+    }).catch(function(err){
+      uploadDone = false;
+      updateAI();
+      status('<b>업로드에 실패했어요.</b> ' + (String(err.message) === 'too-big' ? '사진 용량이 너무 큽니다.' : '잠시 후 다시 시도해 주세요.') );
+    });
+  });
+}
+
+function sendRequest(){
+  var ids = state.aiSel.slice();
+  if (!ids.length && state.styleId) ids = [state.styleId];
+  var url = API + '/api/request?session=' + encodeURIComponent(session) + '&styles=' + encodeURIComponent(ids.join(','));
+  status('AI가 변환 중입니다… 보통 1~5분 안에 아래에 결과가 나타납니다.');
+  fetch(url, { method: 'POST' })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, body: j }; });
+    })
+    .then(function(res){
+      updateAI();
+      if (res.ok){ startPolling(); return; }
+      if (res.body && res.body.error === 'no_photo'){
+        uploadDone = false;
+        status('<b>사진을 다시 올려 주세요.</b> AI 변환 요청을 한 번 더 눌러 주세요.');
+        return;
+      }
+      status('요청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    })
+    .catch(function(){ updateAI(); status('요청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+}
+
+function shrinkCanvas(src, maxDim){
+  var w = src.width, h = src.height;
+  var k = Math.min(1, maxDim/Math.max(w,h));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w*k));
+  c.height = Math.max(1, Math.round(h*k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+
+function toBlob(canvas, quality){
+  return new Promise(function(res){
+    if (canvas.toBlob) canvas.toBlob(function(b){ res(b); }, 'image/jpeg', quality);
+    else {
+      var d = canvas.toDataURL('image/jpeg', quality);
+      var bin = atob(d.split(',')[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      res(new Blob([arr], {type:'image/jpeg'}));
+    }
+  });
+}
+
+function makeUploadJpeg(){
+  var maxBytes = 160*1024, dim = 1200;
+  function attempt(){
+    var c = shrinkCanvas(photoCanvas, dim);
+    var q = 0.86;
+    function next(){
+      if (q < 0.4){
+        if (dim <= 500) return toBlob(c, 0.4);
+        dim = Math.round(dim*0.78);
+        return attempt();
+      }
+      return toBlob(c, q).then(function(b){
+        if (b && b.size <= maxBytes) return b;
+        q -= 0.08;
+        return next();
+      });
+    }
+    return next();
+  }
+  return attempt();
+}
+
+function startPolling(){
+  stopPolling();
+  pollStop = Date.now() + 40*60*1000;
+  function tick(){
+    if (Date.now() > pollStop) return;
+    if (document.hidden){ pollTimer = setTimeout(tick, 6000); return; }
+    fetch(API + '/api/results?session=' + encodeURIComponent(session))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d && d.results) mergeResults(d.results); })
+      .catch(function(){})
+      .then(function(){ pollTimer = setTimeout(tick, 6000); });
+  }
+  pollTimer = setTimeout(tick, 6000);
+}
+
+function refreshResults(){
+  // 공개 웹: 이 브라우저의 세션(localStorage hs-session) 결과만 조회한다. 다른 손님 결과는 절대 가져오지 않는다.
+  var seqAtStart = photoSeq;
+  fetch(API + '/api/results?session=' + encodeURIComponent(session))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (photoSeq !== seqAtStart) return;
+      if (!d || !d.results || !d.results.length) return;
+      uploadDone = true;
+      mergeResults(d.results);
+      startPolling();
+      if (!photoCanvas) restorePhoto(session);
+    })
+    .catch(function(){});
+}
+
+function restorePhoto(s){
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      photoW = c.width; photoH = c.height;
+      setPhoto(c);
+    }catch(e){}
+  };
+  img.src = API + '/api/photo/' + encodeURIComponent(s) + '?v=' + Date.now();
+}
+
+function stopPolling(){
+  if (pollTimer){ clearTimeout(pollTimer); pollTimer = null; }
+}
+
+function mergeResults(list){
+  var wrap = $('aiResults');
+  var seen = {};
+  Array.prototype.forEach.call(wrap.children, function(el){ seen[el.dataset.style] = el; });
+  var added = 0;
+  list.forEach(function(item){
+    if (seen[item.style]) return;
+    var st = byId[item.style];
+    var box = document.createElement('button');
+    box.className = 'res';
+    box.dataset.style = item.style;
+    var img = document.createElement('img');
+    img.src = item.url;
+    img.alt = st ? st.name : item.style;
+    var cap = document.createElement('span');
+    cap.textContent = st ? st.name : item.style;
+    box.appendChild(img); box.appendChild(cap);
+    box.addEventListener('click', function(){
+      var name = 'hair-ai-' + (st ? st.id : item.style) + '.jpg';
+      var src = resultBlobs[item.style] || item.url;
+      openLightbox(src, 'AI 변환 · ' + (st ? st.name : item.style), src, name);
+    });
+    wrap.appendChild(box);    added++;
+    // 다운로드용 blob 미리 준비
+    fetch(item.url).then(function(r){ return r.blob(); }).then(function(b){
+      resultBlobs[item.style] = URL.createObjectURL(b);
+    }).catch(function(){});
+  });
+  if (added){
+    status('변환 결과가 도착했어요. <b>눌러서 크게 보고 저장</b>할 수 있어요.');
+    updateAI();
+    var badge = $('resultBadge');
+    if (badge){
+      badge.hidden = false;
+      badge.textContent = 'AI 변환 결과 ' + wrap.children.length + '건 보기';
+    }
+  }
+}
+
+/* ---------- init ---------- */
+function init(){
+  try{
+    var s = localStorage.getItem('style');
+    if (s && byId[s]) state.styleId = s;
+    var c = localStorage.getItem('color');
+    if (c && COLORS.some(function(x){ return x.id === c; })) state.colorId = c;
+    var a = localStorage.getItem('aiSel');
+    if (a){
+      state.aiSel = a.split(',').filter(function(id){ return !!byId[id]; }).slice(0,3);
+    }
+  }catch(e){}
+
+  buildSwatches();
+  buildChips();
+  buildGrid();
+  wireKnobs();
+  wireDrag();
+  wireHold();
+  wireSave();
+  wireAI();
+  syncKnobs();
+  updatePlaque();
+  updateAI();
+
+  if (window.matchMedia('(max-width: 879px)').matches){
+    $('adjToggle').setAttribute('aria-expanded','false');
+    $('knobs').hidden = true;
+  }
+
+  // sessionStorage에 남은 사진 복원
+  try{
+    var saved = sessionStorage.getItem('hs-photo');
+    if (saved){
+      var img = new Image();
+      img.onload = function(){
+        var c2 = document.createElement('canvas');
+        c2.width = img.naturalWidth; c2.height = img.naturalHeight;
+        c2.getContext('2d').drawImage(img, 0, 0);
+        setPhoto(c2);
+      };
+      img.src = saved;
+    }
+  }catch(e){}
+
+  if (state.styleId){
+    var st = byId[state.styleId];
+    loadHair(st).then(function(){ if (photoCanvas) { compose(); drawView(); } }).catch(function(){});
+  }
+
+  // 같은 세션으로 이미 요청한 변환 결과가 있으면 이어서 보여준다
+  refreshResults();
+
+  window.addEventListener('resize', function(){ fitView(); });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(fitView, 260);
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) fitView();
+  });
+  fitView();
+
+  function bindFile(el){
+    if (!el) return;
+    var last = null;
+    el.addEventListener('click', function(){ last = null; });
+    function handle(e){
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var key = f.name + '|' + f.size + '|' + f.lastModified;
+      if (key === last) return;
+      last = key;
+      loadFile(f);
+      e.target.value = '';
+    }
+    el.addEventListener('change', handle);
+    el.addEventListener('input', handle);
+  }
+  if ($('resultBadge')) $('resultBadge').addEventListener('click', function(){
+    var last = $('aiResults').lastElementChild;
+    if (last) last.click();
+  });
+  bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
+  if ($('photoBtn')) $('photoBtn').addEventListener('click', function(){ $('file').click(); });
+}
+
+init();
+})();
+</script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
