@@ -773,7 +773,7 @@ function loadFile(file){
   var targetSession = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   var settled = false;
   status('사진을 불러오는 중…');
-  var timer = setTimeout(function(){ if (!settled) finishFail(); }, 15000);
+  var timer = setTimeout(function(){ if (!settled) finishFail(); }, 45000);
   function done(){ settled = true; clearTimeout(timer); }
   function fail(msg){ if (settled || mySeq !== photoSeq) return; done(); status(msg); }
 
@@ -894,19 +894,42 @@ function loadFile(file){
     }catch(e){ report(); }
   }
 
-  // 1) FileReader(가장 호환성이 좋다) → 2) createImageBitmap → 3) blob URL → 4) heic2any
-  if (window.FileReader){
-    try{
-      var fr = new FileReader();
-      fr.onload = function(){
-        fromSrc(fr.result, function(){ tryBitmap(); });
-      };
-      fr.onerror = function(){ tryBitmap(); };
-      fr.readAsDataURL(file);
+  // HEIC 여부 먼저 확인 → 대용량(>3MB)은 createImageBitmap 축소 디코딩 우선 → 일반 사진은 FileReader
+  function startDecode(){
+    if (file.size > 3*1024*1024 && window.createImageBitmap){
+      tryBitmap();
       return;
-    }catch(e){}
+    }
+    if (window.FileReader){
+      try{
+        var fr = new FileReader();
+        fr.onload = function(){
+          fromSrc(fr.result, function(){ tryBitmap(); });
+        };
+        fr.onerror = function(){ tryBitmap(); };
+        fr.readAsDataURL(file);
+        return;
+      }catch(e){}
+    }
+    tryBitmap();
   }
-  tryBitmap();
+
+  try{
+    var frHead = new FileReader();
+    frHead.onload = function(){
+      var b = new Uint8Array(frHead.result), h = '';
+      for (var i = 0; i < b.length; i++) h += String.fromCharCode(b[i]);
+      if (/ftyp(heic|heix|hevc|mif1|msf1)/.test(h) || /\.(heic|heif)$/i.test(file.name || '')){
+        tryHeic();
+      } else {
+        startDecode();
+      }
+    };
+    frHead.onerror = startDecode;
+    frHead.readAsArrayBuffer(file.slice(0, 24));
+  }catch(e){
+    startDecode();
+  }
 }
 /* end photo */
 
