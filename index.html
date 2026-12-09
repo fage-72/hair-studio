@@ -230,16 +230,18 @@ input[type=range]::-moz-range-thumb{
 }
 .tile[data-sel="true"]{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
 .tile[data-sel="true"] .nm{color:var(--ink); font-weight:600}
-.tile .ai-num{
-  position:absolute; top:5px; left:5px; min-width:17px; height:17px; border-radius:9px;
-  background:var(--rose); color:#fff; font-size:10.5px; line-height:17px; padding:0 4px;
-  display:none;
+.tile .no{
+  position:absolute; top:4px; left:4px; min-width:17px; height:16px; border-radius:8px;
+  background:rgba(255,255,255,.94); border:1px solid var(--line-2); color:var(--ink-60);
+  font-size:10px; line-height:15px; font-weight:600; letter-spacing:-.2px; padding:0 4px;
+  text-align:center; pointer-events:none;
 }
-.tile[data-ai="true"] .ai-num{display:block}
+.tile[data-sel="true"] .no{border-color:var(--brass); color:var(--ink); background:rgba(255,252,244,.98)}
 .tile[data-ai="true"]{box-shadow:0 0 0 2px var(--rose) inset}
 .tile .chk{
-  position:absolute; top:5px; right:5px; width:17px; height:17px; border-radius:50%;
+  position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:50%;
   border:1px solid var(--line-2); background:var(--paper); display:none;
+  color:#fff; font-size:10.5px; line-height:17px; text-align:center; font-weight:600;
 }
 body.aimode .tile .chk{display:block}
 .tile[data-ai="true"] .chk{background:var(--rose); border-color:var(--rose)}
@@ -426,7 +428,7 @@ body.aimode .tile .chk{display:block}
     <section class="sec">
       <div class="sec-head">
         <span class="sec-title">스타일 <em>Style</em></span>
-        <span class="sec-note" id="count">24종</span>
+        <span class="sec-note" id="count">34종</span>
       </div>
       <div class="chips" id="chips"></div>
       <div class="grid" id="grid"></div>
@@ -467,30 +469,40 @@ body.aimode .tile .chk{display:block}
 var API = 'https://hair-studio.shootjh.workers.dev';
 
 var CATALOG = [
-  {id:"bob-classic", name:"클래식 단발", cat:"단발", opening:{cx:0.5117, cy:0.5238, w:0.3684, h:0.5383}},
-  {id:"bob-bang", name:"단발 시스루뱅", cat:"단발", opening:{cx:0.5018, cy:0.6081, w:0.4043, h:0.5271}},
-  {id:"pixie", name:"숏컷 픽시", cat:"단발", opening:{cx:0.5048, cy:0.6810, w:0.4904, h:0.4490}},
-  {id:"medium-layer", name:"레이어드 미디엄", cat:"미디엄", opening:{cx:0.5003, cy:0.5618, w:0.3110, h:0.7416}},
-  {id:"medium-wave", name:"웨이브 미디엄", cat:"미디엄", opening:{cx:0.5043, cy:0.5548, w:0.3589, h:0.7767}},
-  {id:"medium-c", name:"C컬 미디엄", cat:"미디엄", opening:{cx:0.5093, cy:0.5547, w:0.3461, h:0.6962}},
-  {id:"long-straight", name:"긴 생머리", cat:"장발", opening:{cx:0.4981, cy:0.5315, w:0.2313, h:0.8381}},
-  {id:"long-wave", name:"긴 웨이브", cat:"장발", opening:{cx:0.4907, cy:0.5316, w:0.2041, h:0.7903}},
-  {id:"long-layer", name:"층진 장발", cat:"장발", opening:{cx:0.4989, cy:0.4965, w:0.2169, h:0.8309}},
-  {id:"hime", name:"히메컷", cat:"장발", opening:{cx:0.5002, cy:0.5894, w:0.1683, h:0.7520}},
-  {id:"bangs-full", name:"풀뱅 장발", cat:"장발", opening:{cx:0.4949, cy:0.5574, w:0.2089, h:0.6571}},
-  {id:"bangs-side", name:"사이드뱅 미디엄", cat:"미디엄", opening:{cx:0.4940, cy:0.5685, w:0.3429, h:0.6922}},
-  {id:"perm-body", name:"바디퍼머", cat:"펌", opening:{cx:0.4920, cy:0.5040, w:0.2974, h:0.7408}},
-  {id:"perm-volume", name:"볼륨매직", cat:"펌", opening:{cx:0.4923, cy:0.4735, w:0.2424, h:0.7384}},
-  {id:"perm-curly", name:"컬리펌", cat:"펌", opening:{cx:0.4969, cy:0.5646, w:0.2855, h:0.7193}},
-  {id:"perm-hippie", name:"히피펌", cat:"펌", opening:{cx:0.5017, cy:0.5435, w:0.3596, h:0.6994}},
-  {id:"short-wave", name:"숏 웨이브", cat:"단발", opening:{cx:0.4992, cy:0.5218, w:0.4306, h:0.6188}},
-  {id:"medium-shag", name:"샤기컷", cat:"미디엄", opening:{cx:0.4987, cy:0.5388, w:0.2775, h:0.6156}},
-  {id:"long-hime", name:"히메 장발", cat:"장발", opening:{cx:0.5004, cy:0.5807, w:0.1651, h:0.7313}},
-  {id:"short-bob-bang", name:"숏보브", cat:"단발", opening:{cx:0.4991, cy:0.6179, w:0.3971, h:0.4131}},
-  {id:"men-two-block", name:"투블럭", cat:"남성", opening:{cx:0.4911, cy:0.5562, w:0.4872, h:0.3246}},
-  {id:"men-dandy", name:"댄디컷", cat:"남성", opening:{cx:0.5130, cy:0.6212, w:0.4833, h:0.4601}},
-  {id:"men-regent", name:"리젠트", cat:"남성", opening:{cx:0.4966, cy:0.5983, w:0.4856, h:0.5167}},
-  {id:"men-pomade", name:"포마드", cat:"남성", opening:{cx:0.5003, cy:0.5871, w:0.5734, h:0.2751}}
+  {no:1, id:"bob-classic", name:"클래식 단발", cat:"단발", opening:{cx:0.5117, cy:0.5238, w:0.3684, h:0.5383}},
+  {no:2, id:"bob-bang", name:"단발 시스루뱅", cat:"단발", opening:{cx:0.5018, cy:0.6081, w:0.4043, h:0.5271}},
+  {no:3, id:"pixie", name:"숏컷 픽시", cat:"단발", opening:{cx:0.5048, cy:0.6810, w:0.4904, h:0.4490}},
+  {no:4, id:"medium-layer", name:"레이어드 미디엄", cat:"미디엄", opening:{cx:0.5003, cy:0.5618, w:0.3110, h:0.7416}},
+  {no:5, id:"medium-wave", name:"웨이브 미디엄", cat:"미디엄", opening:{cx:0.5043, cy:0.5548, w:0.3589, h:0.7767}},
+  {no:6, id:"medium-c", name:"C컬 미디엄", cat:"미디엄", opening:{cx:0.5093, cy:0.5547, w:0.3461, h:0.6962}},
+  {no:7, id:"long-straight", name:"긴 생머리", cat:"장발", opening:{cx:0.4981, cy:0.5315, w:0.2313, h:0.8381}},
+  {no:8, id:"long-wave", name:"긴 웨이브", cat:"장발", opening:{cx:0.4907, cy:0.5316, w:0.2041, h:0.7903}},
+  {no:9, id:"long-layer", name:"층진 장발", cat:"장발", opening:{cx:0.4989, cy:0.4965, w:0.2169, h:0.8309}},
+  {no:10, id:"hime", name:"히메컷", cat:"장발", opening:{cx:0.5002, cy:0.5894, w:0.1683, h:0.7520}},
+  {no:11, id:"bangs-full", name:"풀뱅 장발", cat:"장발", opening:{cx:0.4949, cy:0.5574, w:0.2089, h:0.6571}},
+  {no:12, id:"bangs-side", name:"사이드뱅 미디엄", cat:"미디엄", opening:{cx:0.4940, cy:0.5685, w:0.3429, h:0.6922}},
+  {no:13, id:"perm-body", name:"바디퍼머", cat:"펌", opening:{cx:0.4920, cy:0.5040, w:0.2974, h:0.7408}},
+  {no:14, id:"perm-volume", name:"볼륨매직", cat:"펌", opening:{cx:0.4923, cy:0.4735, w:0.2424, h:0.7384}},
+  {no:15, id:"perm-curly", name:"컬리펌", cat:"펌", opening:{cx:0.4969, cy:0.5646, w:0.2855, h:0.7193}},
+  {no:16, id:"perm-hippie", name:"히피펌", cat:"펌", opening:{cx:0.5017, cy:0.5435, w:0.3596, h:0.6994}},
+  {no:17, id:"short-wave", name:"숏 웨이브", cat:"단발", opening:{cx:0.4992, cy:0.5218, w:0.4306, h:0.6188}},
+  {no:18, id:"medium-shag", name:"샤기컷", cat:"미디엄", opening:{cx:0.4987, cy:0.5388, w:0.2775, h:0.6156}},
+  {no:19, id:"long-hime", name:"히메 장발", cat:"장발", opening:{cx:0.5004, cy:0.5807, w:0.1651, h:0.7313}},
+  {no:20, id:"short-bob-bang", name:"숏보브", cat:"단발", opening:{cx:0.4991, cy:0.6179, w:0.3971, h:0.4131}},
+  {no:21, id:"men-two-block", name:"투블럭", cat:"남성", opening:{cx:0.4911, cy:0.5562, w:0.4872, h:0.3246}},
+  {no:22, id:"men-dandy", name:"댄디컷", cat:"남성", opening:{cx:0.5130, cy:0.6212, w:0.4833, h:0.4601}},
+  {no:23, id:"men-regent", name:"리젠트", cat:"남성", opening:{cx:0.4966, cy:0.5983, w:0.4856, h:0.5167}},
+  {no:24, id:"men-pomade", name:"포마드", cat:"남성", opening:{cx:0.5003, cy:0.5871, w:0.5734, h:0.2751}},
+  {no:25, id:"tassel-cut", name:"태슬컷", cat:"단발", opening:{cx:0.5039, cy:0.6558, w:0.5359, h:0.7233}},
+  {no:26, id:"wind-cut", name:"윈드컷", cat:"단발", opening:{cx:0.515, cy:0.6596, w:0.492, h:0.6794}},
+  {no:27, id:"hush-cut", name:"허쉬컷", cat:"미디엄", opening:{cx:0.4967, cy:0.5892, w:0.3206, h:0.7584}},
+  {no:28, id:"perm-build", name:"빌드펌", cat:"펌", opening:{cx:0.5041, cy:0.5799, w:0.3405, h:0.7775}},
+  {no:29, id:"perm-elisabeth", name:"엘리자벳펌", cat:"펌", opening:{cx:0.5008, cy:0.4875, w:0.201, h:0.8581}},
+  {no:30, id:"perm-jelly", name:"젤리펌", cat:"펌", opening:{cx:0.502, cy:0.5167, w:0.2368, h:0.8206}},
+  {no:31, id:"men-as-perm", name:"애즈펌", cat:"남성", opening:{cx:0.4975, cy:0.6894, w:0.6962, h:0.5805}},
+  {no:32, id:"men-part-perm", name:"가르마펌", cat:"남성", opening:{cx:0.5005, cy:0.7135, w:0.677, h:0.5917}},
+  {no:33, id:"men-shadow-perm", name:"쉐도우펌", cat:"남성", opening:{cx:0.4982, cy:0.7739, w:0.6683, h:0.3716}},
+  {no:34, id:"men-leaf-cut", name:"리프컷", cat:"남성", opening:{cx:0.4971, cy:0.6374, w:0.5526, h:0.6738}}
 ];
 
 var COLORS = [
@@ -998,11 +1010,12 @@ function buildGrid(){
     var nm = document.createElement('span');
     nm.className = 'nm';
     nm.textContent = s.name;
-    var num = document.createElement('span');
-    num.className = 'ai-num';
+    var badge = document.createElement('span');
+    badge.className = 'no';
+    badge.textContent = String(s.no);
     var chk = document.createElement('span');
     chk.className = 'chk';
-    b.appendChild(img); b.appendChild(nm); b.appendChild(num); b.appendChild(chk);
+    b.appendChild(img); b.appendChild(nm); b.appendChild(badge); b.appendChild(chk);
 
     var pressTimer = null, longFired = false;
     b.addEventListener('pointerdown', function(){
@@ -1047,7 +1060,7 @@ function selectStyle(id){
 
 function updatePlaque(){
   var st = style();
-  $('plaqueName').textContent = st ? st.name : '스타일을 골라 주세요';
+  $('plaqueName').textContent = st ? (st.no ? st.no + '. ' + st.name : st.name) : '스타일을 골라 주세요';
   $('plaqueColor').textContent = color().name;
 }
 
@@ -1197,8 +1210,8 @@ function paintAISel(){
   Array.prototype.forEach.call($('grid').children, function(el){
     var i = state.aiSel.indexOf(el.dataset.id);
     el.dataset.ai = String(i >= 0);
-    var num = el.querySelector('.ai-num');
-    if (num) num.textContent = i >= 0 ? String(i+1) : '';
+    var chk = el.querySelector('.chk');
+    if (chk) chk.textContent = i >= 0 ? String(i+1) : '';
   });
 }
 
