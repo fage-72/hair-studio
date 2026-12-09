@@ -423,6 +423,7 @@ input[type=range].wslider{display:block; width:100%; height:30px; margin:0; acce
   display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;
   padding:9px 11px; border:1px solid rgba(174,99,56,.34); background:rgba(174,99,56,.09); border-radius:3px;
 }
+.inv-alert[hidden]{display:none}
 .inv-alert .flag{flex:0 0 auto}
 .inv-alert .btn{margin-left:auto; flex:0 0 auto}
 .inv-g{margin-top:15px; font-size:10px; letter-spacing:.08em; color:var(--ink-40); text-transform:uppercase}
@@ -1954,12 +1955,8 @@ function renderInventory(){
     '<div class="inv-kpi"><span>전체 품목</span><b>' + list.length + '</b></div>';
 
   var al = $('invAlert');
-  if (low.length){
-    al.hidden = false;
-    $('invAlertTxt').textContent = '발주 필요 ' + low.length + ' 품목';
-  } else {
-    al.hidden = true;
-  }
+  $('invAlertTxt').textContent = low.length ? '발주 필요 ' + low.length + ' 품목' : '발주 필요 0';
+  al.hidden = !low.length;
 
   var html = '';
   ['base', 'mix', 'dev'].forEach(function(g){
@@ -2251,6 +2248,14 @@ function resetScale(){
   renderCosts();
 }
 
+function setScaleStatus(){
+  var el = $('scaleStatus');
+  if (!el) return;
+  if (scale.connected){ el.className = 'flag ok'; el.textContent = '저울 연결'; }
+  else if (scale.virtual){ el.className = 'flag calm'; el.textContent = '가상 저울'; }
+  else { el.className = 'flag calm'; el.textContent = '저울 미연결'; }
+}
+
 function setVirtual(on){
   scale.virtual = on;
   var b = $('virtualToggle');
@@ -2260,6 +2265,7 @@ function setVirtual(on){
   }
   var pad = $('scalePad');
   if (pad) pad.classList.toggle('off', !on);
+  setScaleStatus();
   if (on){
     setWeight(0);
     toast('가상 저울을 켰습니다. 슬라이더나 +g 버튼으로 무게를 올려 보세요.');
@@ -2295,8 +2301,7 @@ function onScaleValue(ch, dv){
   scale.raw = g;
   if (!scale.connected){
     scale.connected = true;
-    $('scaleStatus').className = 'flag ok';
-    $('scaleStatus').textContent = '저울 연결';
+    setScaleStatus();
   }
   $('bleHint').textContent = (scale.bleName || '저울') + ' 연결됨 · 무게가 실시간으로 들어옵니다.';
   $('bleHint').classList.add('on');
@@ -2321,8 +2326,7 @@ function bleConnect(){
     scale.bleName = dev.name || '블루투스 저울';
     dev.addEventListener('gattserverdisconnected', function(){
       scale.connected = false;
-      $('scaleStatus').className = 'flag calm';
-      $('scaleStatus').textContent = '저울 미연결';
+      setScaleStatus();
       $('bleHint').textContent = '저울 연결이 끊겼습니다. 다시 연결해 주세요.';
       $('bleHint').classList.remove('on');
     });
@@ -2343,8 +2347,7 @@ function bleConnect(){
     });
     return Promise.all(subs).then(function(){
       scale.connected = true;
-      $('scaleStatus').className = 'flag ok';
-      $('scaleStatus').textContent = '저울 연결';
+      setScaleStatus();
       $('bleHint').textContent = (scale.bleName || '저울') + ' 연결됨' + (subs.length ? ' · 무게가 실시간으로 들어옵니다.' : ' · 알림 스트림을 찾지 못했습니다. 저울의 계량 모드를 켜 보세요.');
       $('bleHint').classList.add('on');
       toast('저울을 연결했습니다.');
