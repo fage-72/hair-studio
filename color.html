@@ -344,6 +344,11 @@ textarea.note.rcp{font:12px/1.6 'JetBrains Mono', ui-monospace, monospace; min-h
 .search input{flex:1; border:0; background:none; outline:none; font-size:13px; min-width:0}
 .search span{color:var(--ink-40); font-size:13px}
 
+@media (max-width:520px){
+  .rectools .search{flex:1 1 100%}
+  .rectools .btn.sm{flex:1 1 0}
+}
+
 .recs{display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin-top:10px}
 .rec{
   display:flex; align-items:center; gap:10px; min-width:0;
