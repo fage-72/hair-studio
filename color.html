@@ -135,8 +135,9 @@ input,select,textarea{font:inherit; color:inherit}
 .shot.has canvas{display:block}
 .shot .ph{text-align:center; padding:16px; color:var(--ink-60); font-size:12.5px; line-height:1.6}
 .shot .ph .big{font-size:24px; color:var(--brass); display:block; margin-bottom:6px}
-.shot-actions{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+.shot-actions{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; position:relative}
 .shot-actions .btn{flex:1 1 0; min-height:40px; font-size:13px}
+.sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
 
 /* ---------- buttons ---------- */
 .btn{
@@ -436,8 +437,8 @@ footer.foot a{color:var(--ink-60)}
           <label class="btn" for="fileCam">카메라로 찍기</label>
           <label class="btn" for="filePhoto">사진첩에서</label>
           <button class="btn" id="clearPhoto" hidden>사진 지우기</button>
-          <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
-          <input id="filePhoto" type="file" accept="image/*" hidden>
+          <input id="fileCam" class="sr" type="file" accept="image/*" capture="environment">
+          <input id="filePhoto" class="sr" type="file" accept="image/*">
         </div>
 
         <div class="field-label"><span>모발 레벨 직접 선택 (1 흑발 ~ 10 밝은 블론드)</span><span id="lvRead">4레벨</span></div>
@@ -741,6 +742,7 @@ var state = {
 };
 var lastR = null;
 var recipeDirty = false;   // 레시피 글을 직접 고쳤는지
+var WARM_LABEL = { red:'붉은기', orange:'주황기', yellow:'노란기', pale:'옅은 노란기' };
 
 function gramsNow(){
   if (state.customGrams != null) return state.customGrams;
@@ -1012,7 +1014,7 @@ function renderRecipe(){
   if (R.neutral){
     rows.push({
       lb:'보색 · 믹스톤',
-      nm:'<span class="dotaccent" style="background:'+R.neutral.hex+'"></span><b>'+R.neutral.name+' 믹스톤</b> <em>'+R.warm+' 중화 · 약 '+Math.round(R.neutral.pct*100)+'%</em>',
+      nm:'<span class="dotaccent" style="background:'+R.neutral.hex+'"></span><b>'+R.neutral.name+' 믹스톤</b> <em>'+(WARM_LABEL[R.warm]||R.warm)+' 중화 · 약 '+Math.round(R.neutral.pct*100)+'%</em>',
       g:R.neutral.g
     });
   } else {
