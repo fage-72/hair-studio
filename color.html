@@ -370,6 +370,92 @@ textarea.note.rcp{font:12px/1.6 'JetBrains Mono', ui-monospace, monospace; min-h
 .empty-rec{font-size:12px; color:var(--ink-40); padding:12px 0 2px; text-align:center}
 .reccount{font-size:11.5px; color:var(--ink-40); font-family:'JetBrains Mono', monospace}
 
+/* ---------- scale ---------- */
+.scale-tools{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px}
+.scale-tools .btn{flex:1 1 132px; min-height:38px; font-size:12.5px; padding:0 8px}
+#virtualToggle[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+.ble-hint{font-size:11.5px; color:var(--ink-40); margin-top:7px; line-height:1.5; word-break:keep-all}
+.ble-hint.on{color:var(--ok)}
+.scale-readout{
+  display:flex; align-items:baseline; gap:6px; margin-top:12px; min-width:0;
+  padding:11px 13px; border:1px solid var(--line); border-radius:3px; background:var(--tile);
+}
+.scale-readout .w{font-family:'JetBrains Mono', ui-monospace, monospace; font-size:31px; font-weight:700; line-height:1.05; letter-spacing:-.02em}
+.scale-readout .u{font-size:13px; color:var(--ink-40)}
+.scale-readout .tgt{margin-left:auto; min-width:0; font-size:10.5px; color:var(--ink-60); text-align:right; line-height:1.35}
+.scale-readout .tgt b{display:block; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink); white-space:nowrap}
+.scalepad{margin-top:9px}
+.scalepad.off{opacity:.42; pointer-events:none}
+input[type=range].wslider{display:block; width:100%; height:30px; margin:0; accent-color:var(--brass)}
+.scale-btns{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; margin-top:5px}
+.scale-btns .btn{min-height:36px; font-size:12px; padding:0 2px}
+.steps{margin-top:13px; border-top:1px solid var(--line)}
+.stp{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; align-items:center; padding:9px 0; opacity:.5}
+.stp.act, .stp.done{opacity:1}
+.stp .nm{min-width:0; font-size:12.5px; line-height:1.35}
+.stp .nm b{font-weight:600}
+.stp .nm em{display:block; font-style:normal; font-size:11px; color:var(--ink-60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stp .vg{font-family:'JetBrains Mono', monospace; font-size:12.5px; font-weight:600; text-align:right; white-space:nowrap}
+.stp.done .vg{color:var(--ok)}
+.stp.over .vg{color:var(--warn)}
+.stp .pb{grid-column:1 / -1; height:4px; border-radius:2px; background:var(--line); overflow:hidden}
+.stp .pb i{display:block; height:100%; width:0; background:var(--brass); transition:width .16s linear}
+.stp.done .pb i{background:var(--ok)}
+.stp.over .pb i{background:var(--warn)}
+.scale-actions{display:flex; gap:6px; margin-top:11px; flex-wrap:wrap}
+.scale-actions .btn{flex:1 1 100%}
+.resid{margin-top:13px; padding-top:11px; border-top:1px dashed var(--line-2)}
+.resid .grams-row{margin-top:5px}
+.cost3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:10px}
+.cost3 > div{border:1px solid var(--line); border-radius:3px; padding:7px 8px; background:var(--tile); min-width:0}
+.cost3 span{display:block; font-size:9.5px; color:var(--ink-40); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cost3 b{display:block; font-family:'JetBrains Mono', monospace; font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rcp-cost{margin-top:10px; font-size:12px; color:var(--ink-60); line-height:1.5; word-break:keep-all}
+.rcp-cost b{color:var(--ink); font-weight:600; font-family:'JetBrains Mono', monospace}
+
+/* ---------- inventory ---------- */
+.card.inv{margin-top:13px; border-top:2px solid var(--brass)}
+#invTop{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:11px}
+.inv-kpi{border:1px solid var(--line); border-radius:3px; padding:8px 9px; background:var(--tile); min-width:0}
+.inv-kpi span{display:block; font-size:9.5px; color:var(--ink-40); text-transform:uppercase; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.inv-kpi b{display:block; font-family:'JetBrains Mono', monospace; font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.inv-alert{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;
+  padding:9px 11px; border:1px solid rgba(174,99,56,.34); background:rgba(174,99,56,.09); border-radius:3px;
+}
+.inv-alert .flag{flex:0 0 auto}
+.inv-alert .btn{margin-left:auto; flex:0 0 auto}
+.inv-g{margin-top:15px; font-size:10px; letter-spacing:.08em; color:var(--ink-40); text-transform:uppercase}
+.irow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line)}
+.imain{min-width:0}
+.imain > b{font-size:13px}
+.imeta{font-size:11px; color:var(--ink-60); margin-top:1px; line-height:1.4; word-break:keep-all}
+.ibar{height:4px; border-radius:2px; background:var(--line); margin-top:5px; overflow:hidden}
+.ibar i{display:block; height:100%; width:0; background:var(--ok)}
+.irow.low .ibar i{background:var(--warn)}
+.irow .istock{font-family:'JetBrains Mono', monospace; font-size:14px; font-weight:600; text-align:right; white-space:nowrap}
+.irow .istock small{font-size:10px; color:var(--ink-40); font-weight:400; margin-left:1px}
+.badge{display:inline-block; font-size:10px; font-weight:600; padding:2px 7px; border-radius:999px; margin-left:5px; vertical-align:1px}
+.badge.low{background:rgba(174,99,56,.14); color:var(--warn); border:1px solid rgba(174,99,56,.4)}
+.iacts{grid-column:1 / -1; display:flex; gap:5px; justify-content:flex-end; flex-wrap:wrap}
+.iacts button{border:1px solid var(--line-2); border-radius:2px; height:30px; padding:0 10px; font-size:11.5px; color:var(--ink-60); white-space:nowrap}
+.iacts button:active{background:var(--line)}
+.iedit{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; margin-top:6px}
+.iedit label{
+  display:flex; align-items:center; gap:4px; min-width:0;
+  border:1px solid var(--line); border-radius:3px; padding:0 7px; height:34px;
+  font-size:10.5px; color:var(--ink-40);
+}
+.iedit label input{flex:1 1 auto; min-width:0; width:100%; border:0; background:none; outline:none; text-align:right; font:600 12px 'JetBrains Mono', monospace; color:var(--ink)}
+.iedit label span{flex:0 0 auto; font-size:10px}
+.inv-add{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line-2)}
+.inv-addgrid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; margin-top:7px}
+.inv-addgrid .tf{height:38px}
+.inv-addgrid .tf .u{font-size:10.5px; color:var(--ink-40); flex:0 0 auto}
+.inv-foot{display:flex; gap:6px; flex-wrap:wrap; margin-top:13px}
+.inv-foot .btn{flex:1 1 auto; min-width:0; font-size:11.5px; padding:0 8px; text-align:center}
+@media (max-width:420px){ .inv-foot .btn{flex:1 1 46%} }
+
 /* ---------- toast ---------- */
 .toast{
   position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
@@ -538,6 +624,8 @@ footer.foot a{color:var(--ink-60)}
 
           <div class="rows" id="rows"></div>
 
+          <p class="rcp-cost" id="rcpCost">예상 약제 원가 — <b>—</b></p>
+
           <ul class="notes" id="notes"></ul>
 
           <div class="rcp-actions">
@@ -548,6 +636,57 @@ footer.foot a{color:var(--ink-60)}
           <p class="disc">
             <b>미용사 참고용 표준 배합 가이드.</b> 염모제 브랜드의 점도·발색 속도, 모질·손상도, 실내 온도에 따라 ±10% 가감이 필요합니다. 민감성 두피는 패치 테스트 후 진행하세요. 목표 레벨이 3단계 이상 밝을 때의 배합은 탈색 후 톤다운 기준이므로, 실제 모발 상태를 확인하고 적용하세요.
           </p>
+        </section>
+
+        <!-- 3-1. 실시간 계량 -->
+        <section class="card" id="card-scale">
+          <div class="card-head">
+            <span class="step">⚖</span>
+            <div style="flex:1 1 auto; min-width:0">
+              <div class="rcp-head">
+                <h2 style="flex:0 0 auto">실시간 계량 모드 <em>Scale</em></h2>
+                <span class="flag calm" id="scaleStatus">저울 미연결</span>
+              </div>
+              <p class="sub">블루투스 저울을 연결하거나 가상 저울로 계량하세요. 목표 무게 ±1g에서 알림음이 울리고 초록으로 바뀝니다.</p>
+            </div>
+          </div>
+
+          <div class="scale-tools">
+            <button class="btn" id="bleConnect">🔗 블루투스 저울 연결</button>
+            <button class="btn" id="virtualToggle" aria-pressed="false">가상 저울 켜기</button>
+          </div>
+          <p class="ble-hint" id="bleHint">아이폰 사파리는 Web Bluetooth를 지원하지 않습니다. 그때는 가상 저울을 켜서 사용하세요.</p>
+
+          <div class="scale-readout">
+            <span class="w" id="scaleW">0.0</span><span class="u">g</span>
+            <span class="tgt" id="scaleTgt">계량 준비</span>
+          </div>
+
+          <div class="scalepad off" id="scalePad">
+            <input class="wslider" id="scaleSlider" type="range" min="0" max="300" step="0.5" value="0" aria-label="가상 저울 무게(g)">
+            <div class="scale-btns">
+              <button class="btn" data-add="1">+1g</button>
+              <button class="btn" data-add="5">+5g</button>
+              <button class="btn" data-add="10">+10g</button>
+              <button class="btn" id="tareBtn">영점(Tare)</button>
+            </div>
+          </div>
+
+          <div class="steps" id="scaleSteps"></div>
+
+          <div class="scale-actions">
+            <button class="btn main" id="nextStep">다음 약제 (자동 영점)</button>
+          </div>
+
+          <div class="resid">
+            <div class="field-label"><span>시술 후 잔량 (남은 약)</span><span id="residPct">로스 0%</span></div>
+            <div class="grams-row">
+              <span class="ginput"><input id="residInput" type="number" min="0" step="1" value="0" aria-label="시술 후 잔량(g)"><span>g</span></span>
+              <button class="btn sm" id="residFromScale">저울 값 사용</button>
+            </div>
+          </div>
+
+          <div class="cost3" id="scaleCost"></div>
         </section>
 
         <!-- 4. 시술 차트 -->
@@ -594,6 +733,48 @@ footer.foot a{color:var(--ink-60)}
     </div>
 
   </div>
+
+  <!-- ================= 재고 ================= -->
+  <section class="card inv" id="card-inv">
+    <div class="card-head">
+      <span class="step">📦</span>
+      <div style="flex:1 1 auto; min-width:0">
+        <div class="rcp-head">
+          <h2 style="flex:0 0 auto">매장 재고 · 원가 관리 <em>Stock</em></h2>
+          <span class="reccount" id="invCount">0 품목</span>
+        </div>
+        <p class="sub">튜브 용량과 입고가로 1g당 단가를 계산합니다. 시술을 저장하면 사용량이 자동 차감되고, 안전재고 이하 품목은 발주 목록으로 모입니다.</p>
+      </div>
+    </div>
+
+    <div id="invTop"></div>
+
+    <div class="inv-alert" id="invAlert" hidden>
+      <span class="flag" id="invAlertTxt">발주 필요 0</span>
+      <button class="btn sm" id="orderCopy">발주 목록 복사</button>
+    </div>
+
+    <div id="invList"></div>
+
+    <div class="inv-add">
+      <div class="field-label"><span>새 품목 추가</span></div>
+      <div class="inv-addgrid">
+        <div class="tf"><label for="addName">이름</label><input id="addName" placeholder="예: 7N 내추럴" autocomplete="off"></div>
+        <div class="tf"><label for="addSafety">안전</label><input id="addSafety" type="number" inputmode="numeric" placeholder="160"><span class="u">g</span></div>
+        <div class="tf"><label for="addCap">용량</label><input id="addCap" type="number" inputmode="numeric" placeholder="80"><span class="u">g</span></div>
+        <div class="tf"><label for="addPrice">입고가</label><input id="addPrice" type="number" inputmode="numeric" placeholder="6000"><span class="u">원</span></div>
+        <div class="tf"><label for="addStock">현재고</label><input id="addStock" type="number" inputmode="numeric" placeholder="400"><span class="u">g</span></div>
+        <button class="btn sm" id="addBtn">+ 품목 추가</button>
+      </div>
+    </div>
+
+    <div class="inv-foot">
+      <button class="btn sm" id="invExport">JSON 백업 (차트+재고)</button>
+      <label class="btn sm" for="invImportFile" style="cursor:pointer">복원</label>
+      <input id="invImportFile" class="sr" type="file" accept="application/json,.json">
+      <button class="btn sm" id="invReset">기본값으로</button>
+    </div>
+  </section>
 </div>
 
 <footer class="foot">
@@ -1067,6 +1248,11 @@ function renderRecipe(){
   if (!recipeDirty) $('recRecipe').value = recipeLines().join('\n');
   /* 발색 색은 직접 고치기 전까지 목표 색을 따라간다 */
   if (!actualDirty) $('recActual').value = rgb2hex(t[0],t[1],t[2]);
+
+  /* 계랑 단계 · 원가 */
+  buildScaleSteps();
+  renderScale();
+  renderCosts();
 }
 
 function renderAll(){
@@ -1403,16 +1589,42 @@ function saveRecord(){
   var rec = makeRecord();
   var idx = -1;
   for (var i=0;i<list.length;i++) if (list[i].id === rec.id) idx = i;
+
+  /* 원가 · 자동 차감량 */
+  var cost = scaleCost();
+  if (cost){
+    rec.cost = {
+      expected: Math.round(cost.exp),
+      actual: Math.round(cost.actual),
+      waste: Math.round(cost.waste),
+      usedGrams: Math.round(cost.usedTotal*10)/10,
+      lossPct: Math.round(cost.lossPct*10)/10,
+      residual: Math.round(cost.resid*10)/10
+    };
+    rec.invUsed = cost.rows.filter(function(r){ return r.code && r.eff > 0; })
+      .map(function(r){ return { code:r.code, g:r.eff }; });
+  }
+
   if (idx >= 0){
     rec.date = list[idx].date;
+    if (list[idx].invUsed) restoreInventory(list[idx].invUsed);
     list[idx] = rec;
   } else {
     list.unshift(rec);
   }
   if (!writeRecords(list)) return;
+
+  if (rec.invUsed && rec.invUsed.length) applyDeduct(rec.invUsed);
+
   state.recordId = rec.id;
   renderRecords();
-  $('recHint').textContent = '저장됨 · ' + fmtDate(rec.date) + ' ' + rec.name + ' (다시 저장하면 이 기록을 수정합니다)';
+  var hint = '저장됨 · ' + fmtDate(rec.date) + ' ' + rec.name + ' (다시 저장하면 이 기록을 수정합니다)';
+  if (rec.cost){
+    hint += '\n약제 원가 ' + won(rec.cost.actual) + '원 (예상 ' + won(rec.cost.expected)
+      + '원 · 로스 ' + won(rec.cost.waste) + '원)';
+  }
+  if (rec.invUsed && rec.invUsed.length) hint += ' · 재고 ' + rec.invUsed.length + '개 품목 자동 차감';
+  $('recHint').textContent = hint;
   $('recSave').textContent = '수정 저장';
   toast(idx >= 0 ? '기록을 수정했습니다.' : '시술 기록을 저장했습니다.');
 }
@@ -1429,6 +1641,7 @@ function clearForm(){
   renderRecipe();
   $('recHint').textContent = '새 시술입니다. 이름과 메모를 적고 저장하세요.';
   $('recSave').textContent = '이 시술 저장';
+  resetScale();
   renderRecords();
   $('recName').focus();
 }
@@ -1462,6 +1675,7 @@ function loadRecord(rec){
   syncTargetInputs();
   paintPresets();
   renderAll();
+  resetScale();
   if (rec.recipeText){ $('recRecipe').value = rec.recipeText; recipeDirty = true; }
   var hint = '불러온 기록 · ' + fmtDate(rec.date) + ' ' + rec.name + ' — 수정 후 ‘수정 저장’을 누르면 반영됩니다.';
   if (rec.actualHex && rec.targetRgb){
@@ -1488,6 +1702,7 @@ function recLine(rec){
   if (r.baseCode) parts.push(r.baseCode);
   if (r.neutralName) parts.push(r.neutralName + ' ' + r.neutralG + 'g');
   if (r.total) parts.push(r.total + 'g');
+  if (rec.cost && rec.cost.actual != null) parts.push('약제 ' + won(rec.cost.actual) + '원');
   return parts.join(' · ');
 }
 
@@ -1536,9 +1751,10 @@ function renderRecords(){
       if (!confirm('‘' + (rec.name||'이름 없음') + '’ 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
       var arr = readRecords().filter(function(x){ return x.id !== rec.id; });
       writeRecords(arr);
+      if (rec.invUsed) restoreInventory(rec.invUsed);
       if (state.recordId === rec.id){ state.recordId = null; $('recSave').textContent = '이 시술 저장'; }
       renderRecords();
-      toast('삭제했습니다.');
+      toast(rec.invUsed ? '삭제했습니다. 사용했던 약제를 재고에 되돌렸습니다.' : '삭제했습니다.');
     });
     acts.appendChild(lb); acts.appendChild(db);
 
@@ -1549,7 +1765,10 @@ function renderRecords(){
 
 function exportJSON(){
   var list = readRecords();
-  var payload = { app:'hair-color-recipe', v:1, savedAt:new Date().toISOString(), records:list };
+  var payload = {
+    app:'hair-color-recipe', v:2, savedAt:new Date().toISOString(),
+    records:list, inventory:readInventory()
+  };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
   var url = URL.createObjectURL(blob);
   var d = new Date();
@@ -1579,17 +1798,597 @@ function importJSON(file){
       list.push(r); ids[r.id] = true; added++;
     });
     list.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
-    if (writeRecords(list)) {
-      renderRecords();
-      toast(added + '건을 복원했습니다.');
+    if (!writeRecords(list)) return;
+    renderRecords();
+
+    /* 재고도 함께 복원 (파일에 있을 때) */
+    var invN = 0;
+    if (data && Array.isArray(data.inventory) && data.inventory.length){
+      var inv = readInventory(), byCode = {};
+      inv.forEach(function(it){ byCode[it.code] = it; });
+      data.inventory.forEach(function(x){
+        if (!x || !x.code) return;
+        var cur = byCode[String(x.code)];
+        if (cur){
+          if (x.name) cur.name = String(x.name);
+          if (isFinite(+x.cap)) cur.cap = +x.cap;
+          if (isFinite(+x.price)) cur.price = +x.price;
+          if (isFinite(+x.stock)) cur.stock = Math.max(0, +x.stock);
+          if (isFinite(+x.safety)) cur.safety = Math.max(0, +x.safety);
+        } else {
+          var nu = { code:String(x.code), name:String(x.name || x.code), alias:[],
+            group:x.group || 'base', cap:+x.cap || 80, price:+x.price || 0,
+            stock:Math.max(0, +x.stock || 0), safety:Math.max(0, +x.safety || 0) };
+          inv.push(nu); byCode[nu.code] = nu;
+        }
+        invN++;
+      });
+      writeInventory(inv);
+      renderInventory();
+      renderCosts();
     }
+    toast(added + '건 복원' + (invN ? ' · 재고 ' + invN + '품목 복원' : '') + '했습니다.');
   };
   fr.onerror = function(){ toast('파일을 읽을 수 없습니다.'); };
   fr.readAsText(file);
 }
 
 /* =========================================================
-   11. init
+   11. inventory — 매장 재고 · 원가
+   ========================================================= */
+var INV_KEY = 'hs-color-inv-v1';
+var invEditing = null;
+
+function won(n){ return Math.round(n || 0).toLocaleString('ko-KR'); }
+function fmtG(n){ var v = Math.round((n || 0) * 10) / 10; return (v % 1 === 0) ? String(v) : v.toFixed(1); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+  });
+}
+function cpgOf(it){ return (it && it.cap > 0) ? (it.price / it.cap) : 0; }
+function invGroupLabel(g){ return g === 'mix' ? '믹스톤' : g === 'dev' ? '산화제' : '염모제 베이스'; }
+
+/* 초기 재고: 레시피에 등장하는 베이스 호수 + 믹스톤 + 산화제 */
+function seedInventory(){
+  var seed = [], byCode = {};
+  PRESETS.forEach(function(p){
+    var hex = hex2rgb(p.hex);
+    var lv = clamp(Math.round(levelExact(hex[0], hex[1], hex[2])), 1, 10);
+    var code = lv + p.tone.code;
+    if (byCode[code]){ byCode[code].alias.push(p.name); return; }
+    var it = { code:code, name:p.name, alias:[], group:'base', cap:80, price:6000, stock:400, safety:160 };
+    byCode[code] = it; seed.push(it);
+  });
+  seed.push({ code:'6N', name:'6N 내추럴', alias:['새치 커버'], group:'base', cap:80, price:6000, stock:320, safety:160 });
+  seed.push({ code:'BL', name:'블루 믹스톤', alias:['보색 중화'], group:'mix', cap:60, price:9000, stock:120, safety:60 });
+  seed.push({ code:'VI', name:'바이올렛 믹스톤', alias:['보색 중화'], group:'mix', cap:60, price:9000, stock:120, safety:60 });
+  [[3, 2000], [6, 2000], [9, 1000]].forEach(function(x){
+    seed.push({ code:'DEV' + x[0], name:'산화제 ' + x[0] + '%', alias:[], group:'dev', cap:1000, price:12000, stock:x[1], safety:400 });
+  });
+  return seed;
+}
+
+function readInventory(){
+  var raw = safeGet(INV_KEY);
+  if (!raw){
+    var s = seedInventory();
+    safeSet(INV_KEY, JSON.stringify({ v:1, items:s }));
+    return s;
+  }
+  try{
+    var d = JSON.parse(raw);
+    var a = Array.isArray(d) ? d : (d && Array.isArray(d.items) ? d.items : null);
+    if (!a) return seedInventory();
+    return a.filter(function(it){ return it && it.code; }).map(function(it){
+      return {
+        code:String(it.code), name:String(it.name || it.code), alias:Array.isArray(it.alias) ? it.alias : [],
+        group:it.group || 'base', cap:+it.cap || 0, price:+it.price || 0,
+        stock:Math.max(0, +it.stock || 0), safety:Math.max(0, +it.safety || 0)
+      };
+    });
+  }catch(e){ return seedInventory(); }
+}
+
+function writeInventory(list){
+  var clean = list.map(function(it){
+    return {
+      code:String(it.code), name:String(it.name || it.code), alias:it.alias || [],
+      group:it.group || 'base', cap:+it.cap || 0, price:+it.price || 0,
+      stock:Math.max(0, +it.stock || 0), safety:Math.max(0, +it.safety || 0)
+    };
+  });
+  return safeSet(INV_KEY, JSON.stringify({ v:1, items:clean }));
+}
+
+function invRowHTML(it){
+  var cg = cpgOf(it);
+  var low = it.stock <= it.safety;
+  var denom = it.safety > 0 ? it.safety * 2 : (it.cap > 0 ? it.cap : 100);
+  var pct = clamp(Math.round(it.stock / denom * 100), 0, 100);
+  var alias = (it.alias && it.alias.length) ? ' · ' + it.alias.join(' · ') : '';
+  var h = '<div class="irow' + (low ? ' low' : '') + '" data-code="' + esc(it.code) + '">';
+
+  if (invEditing === it.code){
+    h += '<div class="imain"><b>' + esc(it.name) + '</b>'
+      + '<div class="imeta">' + esc(it.code) + alias + ' · 1g당 ' + won(cg) + '원</div>'
+      + '<div class="iedit">'
+      + '<label>용량<input class="ie" data-f="cap" type="number" inputmode="numeric" value="' + it.cap + '"><span>g</span></label>'
+      + '<label>입고가<input class="ie" data-f="price" type="number" inputmode="numeric" value="' + it.price + '"><span>원</span></label>'
+      + '<label>현재고<input class="ie" data-f="stock" type="number" inputmode="numeric" value="' + fmtG(it.stock) + '"><span>g</span></label>'
+      + '<label>안전<input class="ie" data-f="safety" type="number" inputmode="numeric" value="' + it.safety + '"><span>g</span></label>'
+      + '</div></div>'
+      + '<div class="iacts">'
+      + '<button type="button" data-act="cancel" data-code="' + esc(it.code) + '">취소</button>'
+      + '<button type="button" data-act="save" data-code="' + esc(it.code) + '">저장</button>'
+      + '</div>';
+  } else {
+    h += '<div class="imain"><b>' + esc(it.name) + '</b>'
+      + (low ? '<span class="badge low">발주 필요</span>' : '')
+      + '<div class="imeta">' + esc(it.code) + alias + ' · ' + it.cap + 'g ' + won(it.price) + '원 · 1g당 ' + won(cg) + '원</div>'
+      + '<div class="ibar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="imeta">안전 ' + it.safety + 'g</div></div>'
+      + '<div class="istock">' + fmtG(it.stock) + '<small>g</small></div>'
+      + '<div class="iacts">'
+      + '<button type="button" data-act="plus" data-code="' + esc(it.code) + '">+1튜브</button>'
+      + '<button type="button" data-act="edit" data-code="' + esc(it.code) + '">수정</button>'
+      + '</div>';
+  }
+  return h + '</div>';
+}
+
+function renderInventory(){
+  var wrap = $('invList');
+  if (!wrap) return;
+  var list = readInventory();
+  var asset = 0, low = [];
+  list.forEach(function(it){
+    asset += it.stock * cpgOf(it);
+    if (it.stock <= it.safety) low.push(it);
+  });
+
+  $('invCount').textContent = list.length + ' 품목';
+  $('invTop').innerHTML =
+    '<div class="inv-kpi"><span>재고 자산</span><b>' + won(asset) + '원</b></div>' +
+    '<div class="inv-kpi"><span>발주 필요</span><b>' + low.length + ' 품목</b></div>' +
+    '<div class="inv-kpi"><span>전체 품목</span><b>' + list.length + '</b></div>';
+
+  var al = $('invAlert');
+  if (low.length){
+    al.hidden = false;
+    $('invAlertTxt').textContent = '발주 필요 ' + low.length + ' 품목';
+  } else {
+    al.hidden = true;
+  }
+
+  var html = '';
+  ['base', 'mix', 'dev'].forEach(function(g){
+    var items = list.filter(function(it){ return (it.group || 'base') === g; });
+    if (!items.length) return;
+    html += '<div class="inv-g">' + invGroupLabel(g) + ' · ' + items.length + '</div>';
+    items.forEach(function(it){ html += invRowHTML(it); });
+  });
+  wrap.innerHTML = html;
+}
+
+function orderText(){
+  var list = readInventory().filter(function(it){ return it.stock <= it.safety; });
+  if (!list.length) return '';
+  list.sort(function(a, b){
+    var ka = a.safety > 0 ? a.stock / a.safety : 99;
+    var kb = b.safety > 0 ? b.stock / b.safety : 99;
+    return ka - kb;
+  });
+  var d = new Date();
+  var L = ['[조색 스튜디오 발주 목록] ' + d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate())];
+  list.forEach(function(it){
+    var tubes = Math.max(1, Math.ceil(Math.max(0, it.safety - it.stock) / (it.cap || 1)) + 1);
+    L.push('· ' + it.code + ' ' + it.name + ' — 재고 ' + fmtG(it.stock) + 'g / 안전 ' + it.safety + 'g → ' + tubes + '튜브 (' + it.cap + 'g ' + won(it.price) + '원)');
+  });
+  L.push('※ 여유 1튜브 포함. 입고되면 재고 관리에서 +1튜브로 반영하세요.');
+  return L.join('\n');
+}
+
+function applyDeduct(used){
+  if (!used || !used.length) return;
+  var list = readInventory(), byCode = {}, changed = false;
+  list.forEach(function(it){ byCode[it.code] = it; });
+  used.forEach(function(u){
+    var it = byCode[u.code];
+    if (!it) return;
+    it.stock = Math.max(0, Math.round((it.stock - u.g) * 10) / 10);
+    changed = true;
+  });
+  if (changed){ writeInventory(list); renderInventory(); }
+}
+
+function restoreInventory(used){
+  if (!used || !used.length) return;
+  var list = readInventory(), byCode = {}, changed = false;
+  list.forEach(function(it){ byCode[it.code] = it; });
+  used.forEach(function(u){
+    var it = byCode[u.code];
+    if (!it) return;
+    it.stock = Math.round((it.stock + (+u.g || 0)) * 10) / 10;
+    changed = true;
+  });
+  if (changed){ writeInventory(list); renderInventory(); }
+}
+
+function wireInventory(){
+  $('invList').addEventListener('click', function(e){
+    var t = e.target;
+    var b = (t && t.closest) ? t.closest('[data-act]') : null;
+    if (!b) return;
+    var code = b.getAttribute('data-code'), act = b.getAttribute('data-act');
+    var list = readInventory(), it = null;
+    for (var i = 0; i < list.length; i++) if (list[i].code === code) it = list[i];
+    if (act === 'plus' && it){
+      it.stock = Math.round((it.stock + it.cap) * 10) / 10;
+      writeInventory(list); renderInventory();
+      toast(it.name + ' 1튜브(' + it.cap + 'g) 입고 → 재고 ' + fmtG(it.stock) + 'g');
+    } else if (act === 'edit'){
+      invEditing = code; renderInventory();
+    } else if (act === 'cancel'){
+      invEditing = null; renderInventory();
+    } else if (act === 'save' && it){
+      var row = b.closest('.irow');
+      var ins = row ? row.querySelectorAll('.ie') : [];
+      Array.prototype.forEach.call(ins, function(inp){
+        var f = inp.getAttribute('data-f'), v = +inp.value;
+        if (!isFinite(v) || v < 0) return;
+        if (f === 'cap') it.cap = Math.max(1, Math.round(v));
+        else if (f === 'price') it.price = Math.round(v);
+        else if (f === 'stock') it.stock = Math.round(v * 10) / 10;
+        else if (f === 'safety') it.safety = Math.round(v);
+      });
+      invEditing = null;
+      writeInventory(list); renderInventory();
+      toast('재고 정보를 저장했습니다.');
+    }
+  });
+
+  $('addBtn').addEventListener('click', function(){
+    var name = $('addName').value.trim();
+    if (!name){ toast('품목 이름을 적어 주세요.'); $('addName').focus(); return; }
+    var list = readInventory();
+    var code = name.replace(/\s+/g, '').toUpperCase();
+    var dup = list.filter(function(x){ return x.code === code; })[0];
+    if (dup){ toast('같은 이름의 품목이 이미 있습니다.'); return; }
+    var cap = Math.max(1, Math.round(+$('addCap').value || 80));
+    var price = Math.max(0, Math.round(+$('addPrice').value || 0));
+    var stock = Math.max(0, Math.round((+$('addStock').value || 0) * 10) / 10);
+    var safety = Math.max(0, Math.round(+$('addSafety').value || 0));
+    list.push({ code:code, name:name, alias:[], group:'base', cap:cap, price:price, stock:stock, safety:safety });
+    if (!writeInventory(list)) return;
+    renderInventory();
+    ['addName', 'addCap', 'addPrice', 'addStock', 'addSafety'].forEach(function(id){ $(id).value = ''; });
+    toast(name + ' 품목을 추가했습니다.');
+  });
+
+  $('orderCopy').addEventListener('click', function(){
+    var txt = orderText();
+    if (!txt){ toast('발주할 품목이 없습니다.'); return; }
+    copyText(txt);
+  });
+
+  $('invExport').addEventListener('click', exportJSON);
+  $('invImportFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) importJSON(f);
+    e.target.value = '';
+  });
+
+  $('invReset').addEventListener('click', function(){
+    if (!confirm('재고 목록을 처음 기본값으로 되돌릴까요? 지금까지 수정한 재고·단가가 사라집니다.')) return;
+    writeInventory(seedInventory());
+    renderInventory();
+    toast('기본 재고로 되돌렸습니다.');
+  });
+}
+
+/* =========================================================
+   12. scale — 실시간 계량
+   ========================================================= */
+var scale = {
+  virtual:false, connected:false, device:null, bleName:'',
+  raw:0, offset:0, weight:0,
+  steps:[], idx:0, measured:{}, dinged:{}, residual:0
+};
+
+function buildScaleSteps(){
+  var R = lastR;
+  if (!R){ scale.steps = []; return; }
+  var s = [];
+  if (R.baseG > 0) s.push({ key:'base', name:'메인 베이스 염모제', sub:R.baseCode + ' ' + R.tone.name, g:R.baseG, code:R.baseCode });
+  if (R.neutral && R.neutral.g > 0) s.push({ key:'mix', name:'보색 믹스톤', sub:R.neutral.name + ' 믹스톤', g:R.neutral.g, code:R.neutral.code });
+  if (state.gray > 0 && R.natG > 0) s.push({ key:'nat', name:'새치 내추럴 베이스', sub:R.tLv + 'N 내추럴', g:R.natG, code:R.tLv + 'N' });
+  if (R.devG > 0) s.push({ key:'dev', name:'산화제', sub:R.dev + '% · 염모제 1 : ' + R.ratio, g:R.devG, code:'DEV' + R.dev });
+  scale.steps = s;
+  if (scale.idx > s.length - 1) scale.idx = Math.max(0, s.length - 1);
+}
+
+function scaleCost(){
+  if (!lastR || !scale.steps.length) return null;
+  var list = readInventory(), byCode = {};
+  list.forEach(function(it){ byCode[it.code] = it; });
+  var rows = [], missing = [], exp = 0, planTotal = 0, usedTotal = 0;
+  scale.steps.forEach(function(st){
+    var it = byCode[st.code];
+    var cg = it ? cpgOf(it) : 0;
+    var used = (scale.measured[st.key] != null) ? scale.measured[st.key] : st.g;
+    exp += st.g * cg;
+    planTotal += st.g;
+    usedTotal += used;
+    if (!it && st.code && missing.indexOf(st.code) < 0) missing.push(st.code);
+    rows.push({ key:st.key, code:st.code, plan:st.g, used:used, cg:cg });
+  });
+  var resid = clamp(scale.residual || 0, 0, usedTotal);
+  var actual = 0, waste = 0;
+  rows.forEach(function(r){
+    var share = usedTotal > 0 ? (r.used / usedTotal) : 0;
+    var eff = Math.max(0, r.used - resid * share);
+    r.eff = Math.round(eff * 10) / 10;
+    actual += eff * r.cg;
+    waste += (r.used - eff) * r.cg;
+  });
+  return {
+    exp:exp, actual:actual, waste:waste, planTotal:planTotal, usedTotal:usedTotal,
+    resid:resid, lossPct: usedTotal > 0 ? resid / usedTotal * 100 : 0,
+    rows:rows, missing:missing, avg: planTotal > 0 ? exp / planTotal : 0
+  };
+}
+
+function renderCosts(){
+  var c = scaleCost();
+  if (!c) return;
+  var rc = $('rcpCost');
+  if (rc){
+    rc.innerHTML = '예상 약제 원가 <b>' + won(c.exp) + '원</b> · 총 ' + fmtG(c.planTotal)
+      + 'g · 1g당 평균 <b>' + won(c.avg) + '원</b>'
+      + (c.missing.length ? ' · <span style="color:var(--warn)">재고 미등록: ' + esc(c.missing.join(', ')) + '</span>' : '');
+  }
+  var sc = $('scaleCost');
+  if (sc){
+    sc.innerHTML =
+      '<div><span>예상 원가</span><b>' + won(c.exp) + '원</b></div>' +
+      '<div><span>실제 사용 원가</span><b>' + won(c.actual) + '원</b></div>' +
+      '<div><span>로스 금액</span><b>' + won(c.waste) + '원</b></div>';
+  }
+  var rp = $('residPct');
+  if (rp) rp.textContent = '로스 ' + (Math.round(c.lossPct * 10) / 10) + '% · ' + fmtG(c.resid) + 'g';
+}
+
+function renderScale(){
+  var box = $('scaleSteps');
+  if (!box) return;
+  var html = '';
+  scale.steps.forEach(function(st, i){
+    var m = scale.measured[st.key];
+    var done = (m != null);
+    var act = (i === scale.idx) && !done;
+    var w = done ? m : (act ? scale.weight : 0);
+    var pct = st.g > 0 ? clamp(w / st.g * 100, 0, 100) : 0;
+    var over = act && (w - st.g > 1);
+    var okNow = act && !over && w > 0 && Math.abs(w - st.g) <= 1;
+    var vg;
+    if (done) vg = '✓ ' + fmtG(m) + 'g';
+    else if (act) vg = (okNow ? '✓ ' : '') + fmtG(w) + ' / ' + fmtG(st.g) + 'g';
+    else vg = '대기 ' + fmtG(st.g) + 'g';
+    html += '<div class="stp' + (act ? ' act' : '') + (done ? ' done' : '') + (over ? ' over' : '') + '">'
+      + '<div class="nm"><b>' + (i + 1) + '. ' + esc(st.name) + '</b><em>' + esc(st.sub)
+      + ' · 목표 ' + fmtG(st.g) + 'g</em></div>'
+      + '<div class="vg">' + vg + '</div>'
+      + '<div class="pb"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
+  });
+  box.innerHTML = html;
+  var st = scale.steps[scale.idx];
+  var tg = $('scaleTgt');
+  if (tg) tg.innerHTML = st ? (esc(st.name) + '<b>목표 ' + fmtG(st.g) + 'g</b>') : '계량 준비';
+  var wEl = $('scaleW');
+  if (wEl) wEl.textContent = (Math.round(scale.weight * 10) / 10).toFixed(1);
+}
+
+var AC = null;
+function ding(){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    AC = AC || new Ctx();
+    if (AC.state === 'suspended') AC.resume();
+    var t0 = AC.currentTime;
+    [880, 1318.5].forEach(function(f, i){
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      var t = t0 + i * 0.11;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t); o.stop(t + 0.24);
+    });
+  }catch(e){}
+}
+
+function setWeight(g, src){
+  scale.weight = Math.max(0, Math.round((g || 0) * 10) / 10);
+  var st = scale.steps[scale.idx];
+  if (st && scale.measured[st.key] == null){
+    var d = scale.weight - st.g;
+    if (scale.weight > 0 && Math.abs(d) <= 1){
+      if (!scale.dinged[st.key]){ scale.dinged[st.key] = true; ding(); }
+    } else if (d < -1){
+      scale.dinged[st.key] = false;
+    }
+  }
+  var sl = $('scaleSlider');
+  if (sl && src !== 'slider') sl.value = String(clamp(Math.round(scale.weight * 2) / 2, 0, 300));
+  renderScale();
+  renderCosts();
+}
+
+function nextStep(){
+  var st = scale.steps[scale.idx];
+  if (!st) return;
+  if (scale.weight > 0.2) scale.measured[st.key] = Math.round(scale.weight * 10) / 10;
+  if (scale.idx < scale.steps.length - 1){
+    scale.idx++;
+    setWeight(0);
+    toast('다음 · ' + scale.steps[scale.idx].name + ' ' + fmtG(scale.steps[scale.idx].g) + 'g');
+  } else {
+    setWeight(0);
+    toast('모든 약제를 계량했습니다.\n시술 후 잔량을 입력하면 로스율과 실제 원가가 계산됩니다.');
+  }
+  renderScale();
+  renderCosts();
+}
+
+function resetScale(){
+  scale.idx = 0; scale.measured = {}; scale.dinged = {}; scale.residual = 0; scale.weight = 0;
+  var ri = $('residInput'); if (ri) ri.value = '0';
+  var sl = $('scaleSlider'); if (sl) sl.value = '0';
+  renderScale();
+  renderCosts();
+}
+
+function setVirtual(on){
+  scale.virtual = on;
+  var b = $('virtualToggle');
+  if (b){
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? '가상 저울 끄기' : '가상 저울 켜기';
+  }
+  var pad = $('scalePad');
+  if (pad) pad.classList.toggle('off', !on);
+  if (on){
+    setWeight(0);
+    toast('가상 저울을 켰습니다. 슬라이더나 +g 버튼으로 무게를 올려 보세요.');
+  }
+}
+
+function decodeWeight(uuid, dv){
+  if (!dv) return null;
+  var u = String(uuid).toLowerCase();
+  try{
+    if (u.indexOf('2a9d') >= 0){                        /* Weight Measurement */
+      var flags = dv.getUint8(0);
+      var imp = flags & 0x01;
+      var v = dv.getUint16(1, true);
+      var kg = imp ? (v * 0.01 * 0.45359237) : (v * 0.005);
+      return kg * 1000;
+    }
+    if (u.indexOf('2a9e') >= 0) return null;           /* Weight Scale Feature */
+  }catch(e){ return null; }
+  try{
+    if (dv.byteLength === 2) return dv.getUint16(0, true) / 10;
+    if (dv.byteLength >= 3){
+      var a = dv.getUint16(0, true);
+      if (a > 0 && a < 30000) return a <= 5000 ? a : a / 10;
+    }
+  }catch(e){}
+  return null;
+}
+
+function onScaleValue(ch, dv){
+  var g = decodeWeight(ch.uuid, dv);
+  if (g == null || !isFinite(g)) return;
+  scale.raw = g;
+  if (!scale.connected){
+    scale.connected = true;
+    $('scaleStatus').className = 'flag ok';
+    $('scaleStatus').textContent = '저울 연결';
+  }
+  $('bleHint').textContent = (scale.bleName || '저울') + ' 연결됨 · 무게가 실시간으로 들어옵니다.';
+  $('bleHint').classList.add('on');
+  setWeight(g - scale.offset, 'ble');
+}
+
+function bleConnect(){
+  var hint = $('bleHint');
+  if (!navigator.bluetooth){
+    hint.textContent = '이 브라우저는 Web Bluetooth를 지원하지 않습니다(iOS 사파리 등). 가상 저울을 켜서 사용하세요.';
+    hint.classList.remove('on');
+    toast('이 브라우저에서는 블루투스 저울을 쓸 수 없습니다.\n가상 저울을 켜 주세요.');
+    setVirtual(true);
+    return;
+  }
+  hint.textContent = '저울을 고르는 창이 뜹니다. 저울 전원을 켠 뒤 목록에서 선택하세요.';
+  navigator.bluetooth.requestDevice({
+    acceptAllDevices: true,
+    optionalServices: [0x181D, 0x181C, 0xFFE0, 0xFFE1, 0x180F]
+  }).then(function(dev){
+    scale.device = dev;
+    scale.bleName = dev.name || '블루투스 저울';
+    dev.addEventListener('gattserverdisconnected', function(){
+      scale.connected = false;
+      $('scaleStatus').className = 'flag calm';
+      $('scaleStatus').textContent = '저울 미연결';
+      $('bleHint').textContent = '저울 연결이 끊겼습니다. 다시 연결해 주세요.';
+      $('bleHint').classList.remove('on');
+    });
+    return dev.gatt.connect().then(function(server){ return server.getPrimaryServices(); });
+  }).then(function(services){
+    return Promise.all(services.map(function(svc){
+      return svc.getCharacteristics().catch(function(){ return []; });
+    }));
+  }).then(function(groups){
+    var all = [], subs = [];
+    groups.forEach(function(arr){ arr.forEach(function(c){ all.push(c); }); });
+    all.forEach(function(ch){
+      var p = ch.properties || {};
+      if (!p.notify && !p.indicate) return;
+      subs.push(ch.startNotifications().then(function(){
+        ch.addEventListener('characteristicvaluechanged', function(ev){ onScaleValue(ch, ev.target.value); });
+      }).catch(function(){}));
+    });
+    return Promise.all(subs).then(function(){
+      scale.connected = true;
+      $('scaleStatus').className = 'flag ok';
+      $('scaleStatus').textContent = '저울 연결';
+      $('bleHint').textContent = (scale.bleName || '저울') + ' 연결됨' + (subs.length ? ' · 무게가 실시간으로 들어옵니다.' : ' · 알림 스트림을 찾지 못했습니다. 저울의 계량 모드를 켜 보세요.');
+      $('bleHint').classList.add('on');
+      toast('저울을 연결했습니다.');
+    });
+  }).catch(function(err){
+    var n = err && err.name;
+    var msg = n === 'NotFoundError' ? '저울을 고르지 않았습니다.'
+            : n === 'SecurityError' ? '블루투스 권한이 막혔습니다. 주소창의 권한 설정을 확인하세요.'
+            : '저울 연결에 실패했습니다.';
+    hint.textContent = msg + ' 가상 저울로 계속할 수 있습니다.';
+    hint.classList.remove('on');
+    toast(msg);
+  });
+}
+
+function wireScale(){
+  $('bleConnect').addEventListener('click', bleConnect);
+  $('virtualToggle').addEventListener('click', function(){ setVirtual(!scale.virtual); });
+  $('scaleSlider').addEventListener('input', function(){ setWeight(+this.value, 'slider'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#scalePad .btn[data-add]'), function(b){
+    b.addEventListener('click', function(){ setWeight(scale.weight + (+b.getAttribute('data-add'))); });
+  });
+  $('tareBtn').addEventListener('click', function(){
+    if (scale.connected){ scale.offset = scale.raw; setWeight(0); toast('영점을 잡았습니다.'); }
+    else if (scale.virtual){ setWeight(0); }
+    else toast('먼저 저울을 연결하거나 가상 저울을 켜 주세요.');
+  });
+  $('nextStep').addEventListener('click', nextStep);
+  $('residInput').addEventListener('input', function(){
+    var v = +this.value;
+    scale.residual = (isFinite(v) && v > 0) ? v : 0;
+    renderCosts();
+  });
+  $('residFromScale').addEventListener('click', function(){
+    if (!scale.weight){ toast('저울에 무게가 없습니다. 남은 약을 올려 주세요.'); return; }
+    scale.residual = scale.weight;
+    $('residInput').value = String(Math.round(scale.weight * 10) / 10);
+    renderCosts();
+    toast('잔량 ' + fmtG(scale.weight) + 'g으로 계산했습니다.');
+  });
+}
+
+/* =========================================================
+   13. init
    ========================================================= */
 function init(){
   buildLevels();
@@ -1602,6 +2401,8 @@ function init(){
 
   wireTarget();
   wireShot();
+  wireInventory();
+  wireScale();
 
   $('denseChip').addEventListener('click', function(){
     state.dense = !state.dense;
@@ -1644,6 +2445,8 @@ function init(){
   });
 
   renderRecords();
+  renderInventory();
+  resetScale();
   if (window.matchMedia('(max-width: 979px)').matches){
     // 모바일: 레벨 버튼이 보이도록 첫 화면 유지
   }
