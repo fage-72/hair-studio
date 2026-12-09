@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF7F2">
+<title>조색 스튜디오 · RGB 조색 레시피</title>
+<meta name="description" content="미용사용 RGB 컬러 조색 레시피 계산기. 모발 사진 스포이드로 현재 레벨·언더톤을 진단하고, 12가지 살롱 컬러 프리셋에서 목표 색을 골라 염모제·믹스톤·산화제 배합(g)을 계산합니다. 손님 시술 차트 저장·불러오기, JSON 백업 지원.">
+<style>
+:root{
+  --ivory:#FAF7F2; --ink:#1E1D1B; --brass:#A8844A;
+  --paper:#FFFFFF; --paper-2:#F4EEE5; --tile:#F7F2EA;
+  --line:rgba(30,29,27,.13); --line-2:rgba(30,29,27,.30);
+  --ink-60:rgba(30,29,27,.62); --ink-40:rgba(30,29,27,.42);
+  --rose:#C08A7D; --ok:#4F7A5E; --warn:#AE6338;
+  --shadow:0 18px 44px -34px rgba(74,52,28,.55);
+  --glow:rgba(255,255,255,.7);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ivory:#17120F; --ink:#F3EADC; --brass:#C7A26E;
+    --paper:#221C18; --paper-2:#1B1613; --tile:#2A2320;
+    --line:rgba(243,234,220,.15); --line-2:rgba(243,234,220,.30);
+    --ink-60:rgba(243,234,220,.64); --ink-40:rgba(243,234,220,.42);
+    --rose:#D49E90; --ok:#8FB69C; --warn:#D89064;
+    --shadow:0 20px 46px -34px rgba(0,0,0,.9);
+    --glow:rgba(255,255,255,.05);
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100dvh;
+  background:
+    radial-gradient(120% 48% at 50% -8%, var(--glow), transparent 62%),
+    var(--ivory);
+  color:var(--ink);
+  font-family:'Pretendard', -apple-system, system-ui, 'Malgun Gothic', sans-serif;
+  font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0; list-style:none}
+a{color:inherit}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+input,select,textarea{font:inherit; color:inherit}
+.mono{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(9px + env(safe-area-inset-top)) 16px 9px;
+  background:var(--ivory);
+  border-bottom:1px solid var(--line);
+}
+@supports (background: color-mix(in srgb, red 50%, transparent)){
+  .topbar{background:color-mix(in srgb, var(--ivory) 88%, transparent); backdrop-filter:saturate(1.4) blur(10px)}
+}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.brand .mark{
+  width:30px; height:30px; border-radius:50%; flex:0 0 auto;
+  border:1px solid var(--line-2); background:var(--paper);
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.brand h1{font-family:'Hahmlet', 'Nanum Myeongjo', serif; font-weight:500; font-size:16.5px; letter-spacing:.01em; white-space:nowrap}
+.brand .sub{
+  font-family:'Barlow Condensed', 'Arial Narrow', sans-serif; font-size:9.5px;
+  letter-spacing:.24em; color:var(--ink-40); text-transform:uppercase; margin-top:1px; white-space:nowrap;
+}
+.back{
+  display:inline-flex; align-items:center; gap:5px; flex:0 0 auto;
+  border:1px solid var(--line); border-radius:2px; padding:7px 10px;
+  font-size:12px; color:var(--ink-60); text-decoration:none; white-space:nowrap;
+}
+.back:active{background:var(--line)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1140px; margin:0 auto; padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
+.grid{display:grid; gap:13px; grid-template-columns:minmax(0,1fr)}
+@media (min-width: 980px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start}
+  .col-right{position:sticky; top:70px}
+}
+.stack > * + *{margin-top:13px}
+
+.notice{
+  display:flex; gap:9px; align-items:flex-start;
+  padding:10px 12px; margin-bottom:13px;
+  background:rgba(168,132,74,.09);
+  border:1px solid rgba(168,132,74,.26);
+  border-radius:3px;
+  font-size:12px; line-height:1.5; color:var(--ink-60);
+}
+.notice b{color:var(--ink); font-weight:600}
+.notice .ic{color:var(--brass); flex:0 0 auto; font-size:13px; line-height:1.35}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:15px 15px 17px;
+  box-shadow:var(--shadow);
+}
+.card-head{display:flex; align-items:flex-start; gap:9px}
+.step{
+  flex:0 0 auto; width:21px; height:21px; margin-top:1px; border-radius:50%;
+  background:var(--brass); color:#fff; font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+.card h2{
+  font-family:'Hahmlet', 'Nanum Myeongjo', serif; font-weight:500;
+  font-size:16px; letter-spacing:.01em; line-height:1.3;
+}
+.card h2 em{
+  font-style:normal; font-family:'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size:10px; letter-spacing:.22em; color:var(--ink-40); text-transform:uppercase; margin-left:7px;
+}
+.card .sub{font-size:12px; color:var(--ink-60); margin-top:4px; line-height:1.5}
+
+/* ---------- photo ---------- */
+.shot{
+  position:relative; margin-top:12px;
+  border:1px dashed var(--line-2); border-radius:3px;
+  background:
+    repeating-linear-gradient(45deg, rgba(168,132,74,.04) 0 8px, transparent 8px 16px),
+    var(--tile);
+  aspect-ratio:4/3; max-height:330px;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.shot canvas{position:absolute; inset:0; width:100%; height:100%; display:none; touch-action:manipulation}
+.shot.has canvas{display:block}
+.shot .ph{text-align:center; padding:16px; color:var(--ink-60); font-size:12.5px; line-height:1.6}
+.shot .ph .big{font-size:24px; color:var(--brass); display:block; margin-bottom:6px}
+.shot-actions{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+.shot-actions .btn{flex:1 1 0; min-height:40px; font-size:13px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:42px; padding:0 14px;
+  border:1px solid var(--line-2); border-radius:3px;
+  font-size:13.5px; color:var(--ink); background:transparent;
+  transition:background .14s, color .14s, border-color .14s;
+}
+.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+.btn.brass{background:var(--brass); border-color:var(--brass); color:#fff; font-weight:600}
+.btn.sm{min-height:34px; padding:0 10px; font-size:12px}
+.btn[disabled]{opacity:.42; pointer-events:none}
+
+/* ---------- level selector ---------- */
+.levels{display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:4px; margin-top:7px}
+.lvbtn{
+  position:relative; height:46px; border-radius:2px; overflow:hidden;
+  border:1px solid rgba(0,0,0,.18);
+  display:flex; align-items:flex-end; justify-content:center;
+  font-family:'JetBrains Mono', monospace; font-size:10.5px; font-weight:700;
+  padding-bottom:4px;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+.lvbtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--brass), 0 0 0 3px var(--paper); z-index:1}
+.lvbtn[aria-pressed="true"]::after{
+  content:'▲'; position:absolute; top:1px; left:0; right:0; text-align:center;
+  font-size:8px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.curline{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px;
+  font-size:12px; color:var(--ink-60);
+}
+.curline b{color:var(--ink); font-weight:600; font-size:12.5px}
+.dot-swatch{width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.2); display:inline-block; vertical-align:-3px}
+
+/* ---------- chips ---------- */
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
+.chip{
+  border:1px solid var(--line); border-radius:999px;
+  padding:7px 12px; font-size:12.5px; color:var(--ink-60); background:transparent;
+  min-height:34px; display:inline-flex; align-items:center;
+}
+.chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+.field-label{
+  display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  margin-top:13px; font-size:11px; letter-spacing:.05em; color:var(--ink-40);
+}
+.grams-row{display:flex; gap:6px; align-items:center; margin-top:7px; flex-wrap:wrap}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+input[type=number]{-moz-appearance:textfield; appearance:textfield}
+.ginput{
+  display:inline-flex; align-items:center; gap:5px;
+  border:1px solid var(--line); border-radius:3px; padding:0 9px; height:34px; background:var(--paper);
+}
+.ginput input{width:52px; border:0; background:none; outline:none; text-align:right; font:600 13px 'JetBrains Mono', monospace}
+.ginput span{font-size:11px; color:var(--ink-40)}
+
+/* ---------- presets & target ---------- */
+.presets{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; margin-top:9px}
+@media (max-width:420px){ .presets{grid-template-columns:repeat(3, minmax(0,1fr))} }
+.preset{
+  border:1px solid var(--line); border-radius:3px; padding:5px 5px 6px;
+  background:var(--paper); text-align:left; min-width:0;
+}
+.preset .sw{
+  display:block; height:34px; border-radius:2px;
+  border:1px solid rgba(0,0,0,.14);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.25), inset 0 -3px 6px rgba(0,0,0,.12);
+}
+.preset .nm{
+  display:block; font-size:10.5px; color:var(--ink-60); margin-top:5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.02em;
+}
+.preset[aria-pressed="true"]{border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass)}
+.preset[aria-pressed="true"] .nm{color:var(--ink); font-weight:600}
+
+.pickrow{display:flex; gap:7px; align-items:stretch; margin-top:11px}
+input[type=color]{
+  width:54px; min-height:44px; padding:2px; border:1px solid var(--line-2);
+  border-radius:3px; background:var(--paper); cursor:pointer;
+}
+.rgb3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; flex:1 1 auto; min-width:0}
+.numfield{
+  display:flex; align-items:center; gap:5px; min-width:0;
+  border:1px solid var(--line); border-radius:3px; padding:0 8px; height:44px; background:var(--paper);
+}
+.numfield span{font-size:10.5px; color:var(--ink-40); font-family:'JetBrains Mono', monospace; flex:0 0 auto}
+.numfield input{
+  width:100%; min-width:0; border:0; background:none; outline:none;
+  text-align:right; font:600 13px 'JetBrains Mono', monospace; padding:0;
+}
+.numfield:focus-within{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
+.target-line{
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:11px;
+  padding:9px 11px; background:var(--tile); border:1px solid var(--line); border-radius:3px;
+  font-size:12px; color:var(--ink-60);
+}
+.target-line .sw{width:26px; height:26px; border-radius:3px; border:1px solid rgba(0,0,0,.18); flex:0 0 auto}
+.target-line .code{font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink); font-weight:600}
+.target-line .hex{cursor:copy; border-bottom:1px dotted var(--ink-40)}
+.target-line .sep{color:var(--ink-40)}
+
+/* ---------- recipe ---------- */
+.card.recipe{border-top:2px solid var(--brass)}
+.rcp-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.flag{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px;
+  background:rgba(174,99,56,.12); color:var(--warn); border:1px solid rgba(174,99,56,.34);
+}
+.flag.ok{background:rgba(79,122,94,.10); color:var(--ok); border-color:rgba(79,122,94,.32)}
+.flag.calm{background:rgba(168,132,74,.10); color:var(--brass); border-color:rgba(168,132,74,.34)}
+
+.flow{
+  display:flex; align-items:center; gap:8px; margin-top:12px;
+  padding:10px 11px; border:1px solid var(--line); border-radius:3px; background:var(--paper-2);
+}
+.flow .sw{width:34px; height:34px; border-radius:3px; border:1px solid rgba(0,0,0,.18); flex:0 0 auto}
+.flow .arrow{color:var(--ink-40); font-size:13px}
+.flow .txt{font-size:11.5px; color:var(--ink-60); line-height:1.45; min-width:0}
+.flow .txt b{display:block; color:var(--ink); font-size:12.5px; font-weight:600}
+
+.summary{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; margin-top:10px}
+@media (min-width:680px){ .summary{grid-template-columns:repeat(4, minmax(0,1fr))} }
+.sum{
+  border:1px solid var(--line); border-radius:3px; padding:8px 9px; background:var(--tile);
+  min-width:0;
+}
+.sum span{display:block; font-size:10px; letter-spacing:.05em; color:var(--ink-40); text-transform:uppercase}
+.sum b{display:block; font-family:'JetBrains Mono', monospace; font-size:15px; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sum small{display:block; font-size:10.5px; color:var(--ink-60); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+.rows{margin-top:12px; border-top:1px solid var(--line)}
+.row{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px;
+  align-items:center; padding:11px 0; border-bottom:1px solid var(--line);
+}
+.row .lb{font-size:10.5px; letter-spacing:.05em; color:var(--ink-40); text-transform:uppercase}
+.row .nm{font-size:13.5px; margin-top:1px; line-height:1.4}
+.row .nm b{font-weight:600}
+.row .nm em{font-style:normal; font-size:11.5px; color:var(--ink-60)}
+.row .g{font-family:'JetBrains Mono', monospace; font-size:15px; font-weight:600; white-space:nowrap; text-align:right}
+.row .g small{font-size:11px; font-weight:400; color:var(--ink-40); margin-left:1px}
+.row.dim .nm, .row.dim .g{color:var(--ink-40); font-weight:400}
+.row.total{border-bottom:0; padding-bottom:4px}
+.row.total .g{color:var(--brass); font-size:17px}
+.dotaccent{
+  display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px;
+  border:1px solid rgba(0,0,0,.2); vertical-align:1px;
+}
+
+.notes{
+  margin-top:12px; padding:10px 12px;
+  background:var(--tile); border:1px solid var(--line); border-radius:3px;
+  font-size:12px; color:var(--ink-60); line-height:1.55;
+}
+.notes li{position:relative; padding-left:11px}
+.notes li + li{margin-top:6px}
+.notes li::before{content:'·'; position:absolute; left:0; color:var(--brass); font-weight:700}
+.notes b{color:var(--ink); font-weight:600}
+.rcp-actions{display:flex; gap:6px; margin-top:12px; flex-wrap:wrap}
+.rcp-actions .btn{flex:1 1 130px}
+
+.disc{
+  margin-top:11px; padding-top:10px; border-top:1px dashed var(--line-2);
+  font-size:11px; color:var(--ink-40); line-height:1.6;
+}
+.disc b{color:var(--ink-60); font-weight:600}
+
+/* ---------- records ---------- */
+.recform{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px}
+.recform .full{grid-column:1 / -1}
+.tf{
+  display:flex; align-items:center; gap:6px; height:42px; padding:0 10px;
+  border:1px solid var(--line); border-radius:3px; background:var(--paper);
+}
+.tf input{flex:1 1 auto; min-width:0; border:0; background:none; outline:none; font-size:13.5px}
+.tf:focus-within{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
+.tf label{font-size:11px; color:var(--ink-40); flex:0 0 auto}
+textarea.note{
+  display:block; width:100%; min-height:66px; resize:vertical;
+  border:1px solid var(--line); border-radius:3px; background:var(--paper);
+  padding:10px; font-size:13px; line-height:1.5; outline:none;
+}
+textarea.note:focus{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
+textarea.note.rcp{font:12px/1.6 'JetBrains Mono', ui-monospace, monospace; min-height:122px; white-space:pre; overflow:auto}
+.actualrow{display:flex; align-items:center; gap:7px}
+.actualrow input[type=color]{width:44px; min-height:38px}
+.actualrow .tf{flex:1 1 auto}
+.hintline{font-size:11.5px; color:var(--ink-40); margin-top:8px; line-height:1.5}
+.rec-actions{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+.rec-actions .btn{flex:1 1 100px}
+
+.rectools{display:flex; gap:6px; align-items:center; margin-top:16px; flex-wrap:wrap}
+.search{
+  display:flex; align-items:center; gap:6px; flex:1 1 170px; height:38px; padding:0 10px;
+  border:1px solid var(--line); border-radius:3px; background:var(--paper);
+}
+.search input{flex:1; border:0; background:none; outline:none; font-size:13px; min-width:0}
+.search span{color:var(--ink-40); font-size:13px}
+
+.recs{display:grid; gap:7px; margin-top:10px}
+.rec{
+  display:flex; align-items:center; gap:10px;
+  border:1px solid var(--line); border-radius:3px; padding:9px 10px;
+  background:var(--paper);
+}
+.rec[data-on="true"]{border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass)}
+.rec .sw{width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,0,0,.16); flex:0 0 auto}
+.rec .info{flex:1 1 auto; min-width:0}
+.rec .info b{font-size:13px}
+.rec .info .meta{font-size:11px; color:var(--ink-40); margin-left:5px; font-family:'JetBrains Mono', monospace}
+.rec .info .ln{font-size:11.5px; color:var(--ink-60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px}
+.rec .acts{display:flex; gap:4px; flex:0 0 auto}
+.rec .acts button{
+  border:1px solid var(--line-2); border-radius:2px; padding:0 8px; height:32px;
+  font-size:11.5px; color:var(--ink-60); white-space:nowrap;
+}
+.rec .acts button:active{background:var(--line)}
+.empty-rec{font-size:12px; color:var(--ink-40); padding:12px 0 2px; text-align:center}
+.reccount{font-size:11.5px; color:var(--ink-40); font-family:'JetBrains Mono', monospace}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 12px); z-index:90;
+  max-width:88vw; padding:10px 15px; border-radius:8px;
+  background:rgba(30,29,27,.95); color:#FAF7F2;
+  font-size:13px; line-height:1.45; white-space:pre-wrap;
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+  box-shadow:0 10px 26px rgba(0,0,0,.22);
+}
+.toast.on{opacity:1; transform:translate(-50%, 0)}
+
+footer.foot{
+  max-width:1140px; margin:0 auto; padding:0 16px calc(30px + env(safe-area-inset-bottom));
+  font-size:11px; color:var(--ink-40); line-height:1.6; text-align:center;
+}
+footer.foot a{color:var(--ink-60)}
+
+@media (max-width:380px){
+  .brand h1{font-size:15px}
+  .brand .sub{font-size:9px}
+  .card{padding:13px 12px 15px}
+  .wrap{padding:12px 11px 60px}
+  .lvbtn{height:42px; font-size:9.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">🎨</span>
+    <div>
+      <h1>조색 스튜디오</h1>
+      <div class="sub">Color Recipe</div>
+    </div>
+  </div>
+  <a class="back" href="index.html">← 헤어 미리보기</a>
+</header>
+
+<div class="wrap">
+
+  <div class="notice">
+    <span class="ic">✳</span>
+    <div><b>미용사 참고용 표준 배합 가이드</b>입니다. 브랜드·손상도·모질에 따라 가감하세요. 사진은 브라우저 안에서만 처리되고 서버로 전송되지 않습니다.</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ================= LEFT ================= -->
+    <div class="stack">
+
+      <!-- 1. 현재 모발 -->
+      <section class="card" id="card-now">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>현재 모발 진단 <em>Now</em></h2>
+            <p class="sub">사진을 올리고 모발을 터치하면 그 픽셀의 RGB로 현재 레벨과 언더톤을 추정합니다. 사진 없이 레벨만 직접 골라도 됩니다.</p>
+          </div>
+        </div>
+
+        <div class="shot" id="shot">
+          <div class="ph" id="shotPh">
+            <span class="big">📷</span>
+            모발 사진을 올려 주세요<br>
+            <span style="font-size:11.5px;color:var(--ink-40)">정면·자연광에서 찍은 사진이 정확합니다</span>
+          </div>
+          <canvas id="shotCanvas" aria-label="모발 사진, 터치해서 색 추출"></canvas>
+        </div>
+        <div class="shot-actions">
+          <label class="btn" for="fileCam">카메라로 찍기</label>
+          <label class="btn" for="filePhoto">사진첩에서</label>
+          <button class="btn" id="clearPhoto" hidden>사진 지우기</button>
+          <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+          <input id="filePhoto" type="file" accept="image/*" hidden>
+        </div>
+
+        <div class="field-label"><span>모발 레벨 직접 선택 (1 흑발 ~ 10 밝은 블론드)</span><span id="lvRead">4레벨</span></div>
+        <div class="levels" id="levels" role="group" aria-label="현재 모발 레벨"></div>
+        <div class="curline">
+          <span class="dot-swatch" id="curSw"></span>
+          <span id="curHex" class="mono" style="font-size:11.5px">rgb(80, 56, 37)</span>
+          <span class="sep" style="color:var(--ink-40)">·</span>
+          <span>현재 <b id="curLvTxt">4레벨</b></span>
+          <span class="sep" style="color:var(--ink-40)">·</span>
+          <span id="curUnder">붉은기·주황기 중</span>
+        </div>
+
+        <div class="field-label"><span>새치(흰머리) 비율</span></div>
+        <div class="chips" id="grayChips" role="group" aria-label="새치 비율"></div>
+
+        <div class="field-label"><span>기장·모량</span><span id="gramsRead">미디엄 · 80g</span></div>
+        <div class="grams-row" id="gramsRow" role="group" aria-label="기장과 모량"></div>
+        <div class="grams-row">
+          <button class="chip" id="denseChip" aria-pressed="false">숱 많음 +20g</button>
+          <span class="ginput"><input id="gramsCustom" type="number" min="10" max="300" step="5" placeholder="직접" aria-label="모발량 직접 입력"><span>g</span></span>
+        </div>
+
+        <div class="field-label"><span>손상도 (산화제 선택에 반영)</span></div>
+        <div class="chips" id="dmgChips" role="group" aria-label="손상도"></div>
+      </section>
+
+      <!-- 2. 목표 색 -->
+      <section class="card" id="card-target">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>목표 색상 <em>Target</em></h2>
+            <p class="sub">인기 살롱 컬러 12종에서 고르거나, 컬러 피커·RGB 숫자로 직접 지정하세요.</p>
+          </div>
+        </div>
+
+        <div class="presets" id="presets" role="group" aria-label="살롱 컬러 프리셋"></div>
+
+        <div class="pickrow">
+          <input id="tColor" type="color" value="#6b5f52" aria-label="목표 색 컬러 피커">
+          <div class="rgb3">
+            <span class="numfield"><span>R</span><input id="tR" type="number" min="0" max="255" value="107" aria-label="목표 빨강"></span>
+            <span class="numfield"><span>G</span><input id="tG" type="number" min="0" max="255" value="95" aria-label="목표 초록"></span>
+            <span class="numfield"><span>B</span><input id="tB" type="number" min="0" max="255" value="82" aria-label="목표 파랑"></span>
+          </div>
+        </div>
+
+        <div class="target-line">
+          <span class="sw" id="tSw"></span>
+          <span id="tRgbTxt" class="mono">RGB(107, 95, 82)</span>
+          <span class="sep">·</span>
+          <span class="hex mono" id="tHex" title="눌러서 복사">#6B5F52</span>
+          <span class="sep">·</span>
+          <span class="code" id="tCode">6A</span>
+          <span id="tName" style="font-size:11.5px">애쉬 브라운</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ================= RIGHT ================= -->
+    <div class="col-right">
+      <div class="stack">
+
+        <!-- 3. 레시피 -->
+        <section class="card recipe" id="card-recipe">
+          <div class="card-head">
+            <span class="step">3</span>
+            <div style="flex:1 1 auto; min-width:0">
+              <div class="rcp-head">
+                <h2 style="flex:0 0 auto">염모제 배합 레시피 <em>Recipe</em></h2>
+                <span class="flag ok" id="flagMain">표준 배합</span>
+              </div>
+              <p class="sub" id="rcpSub">현재 레벨·새치·모량·목표 RGB로 계산한 표준 배합입니다.</p>
+            </div>
+          </div>
+
+          <div class="flow">
+            <span class="sw" id="flowCur"></span>
+            <span class="arrow">→</span>
+            <span class="sw" id="flowTgt"></span>
+            <div class="txt">
+              <b id="flowTxt">4 → 6레벨 · 6A 애쉬</b>
+              <span id="flowSub">80g 모발 · 새치 0%</span>
+            </div>
+          </div>
+
+          <div class="summary" id="summary"></div>
+
+          <div class="rows" id="rows"></div>
+
+          <ul class="notes" id="notes"></ul>
+
+          <div class="rcp-actions">
+            <button class="btn" id="copyBtn">레시피 복사</button>
+            <button class="btn brass" id="saveBtn">시술 기록에 저장</button>
+          </div>
+
+          <p class="disc">
+            <b>미용사 참고용 표준 배합 가이드.</b> 염모제 브랜드의 점도·발색 속도, 모질·손상도, 실내 온도에 따라 ±10% 가감이 필요합니다. 민감성 두피는 패치 테스트 후 진행하세요. 목표 레벨이 3단계 이상 밝을 때의 배합은 탈색 후 톤다운 기준이므로, 실제 모발 상태를 확인하고 적용하세요.
+          </p>
+        </section>
+
+        <!-- 4. 시술 차트 -->
+        <section class="card" id="card-chart">
+          <div class="card-head">
+            <span class="step">4</span>
+            <div style="flex:1 1 auto; min-width:0">
+              <div class="rcp-head">
+                <h2 style="flex:0 0 auto">손님 시술 기록 <em>Chart</em></h2>
+                <span class="reccount" id="recCount">0건</span>
+              </div>
+              <p class="sub">이 브라우저에만 저장됩니다. 다음 방문 때 불러와 지난 처방·발색을 그대로 참고하세요.</p>
+            </div>
+          </div>
+
+          <div class="recform">
+            <div class="tf"><label for="recName">손님</label><input id="recName" type="text" placeholder="이름" autocomplete="off"></div>
+            <div class="tf"><label for="recContact">연락</label><input id="recContact" type="text" placeholder="끝 4자리 등" autocomplete="off" inputmode="numeric"></div>
+            <div class="full actualrow">
+              <input id="recActual" type="color" value="#6b5f52" aria-label="실제 발색 색">
+              <div class="tf" style="flex:1 1 auto"><label for="recActualNote">발색</label><input id="recActualNote" type="text" placeholder="실제 발색 메모 (예: 조금 밝게, 붉은기 남음)"></div>
+            </div>
+            <textarea class="note rcp full" id="recRecipe" spellcheck="false" aria-label="사용한 최종 레시피, 직접 수정 가능" placeholder="사용한 레시피 (계산되면 자동으로 채워집니다 · 직접 고쳐도 됩니다)"></textarea>
+            <textarea class="note full" id="recNote" placeholder="시술 메모 — 두피 상태, 방치 시간, 다음 방문 보정 사항"></textarea>
+            <div class="rec-actions full">
+              <button class="btn main" id="recSave">이 시술 저장</button>
+              <button class="btn" id="recNew">새 시술</button>
+              <button class="btn" id="recRefill">레시피 다시 채우기</button>
+            </div>
+            <div class="hintline full" id="recHint">저장하면 레시피·목표 RGB·발색 메모가 함께 기록됩니다.</div>
+          </div>
+
+          <div class="rectools">
+            <div class="search"><span>⌕</span><input id="recSearch" type="search" placeholder="이름·연락처·메모로 찾기" aria-label="시술 기록 검색"></div>
+            <button class="btn sm" id="exportBtn">JSON 백업</button>
+            <label class="btn sm" for="importFile" style="cursor:pointer">복원</label>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+          </div>
+
+          <div class="recs" id="recs"></div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="foot">
+  표준 배합 가이드 · 브랜드·손상도에 따라 가감 &nbsp;·&nbsp; <a href="index.html">← 헤어 미리보기로</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/heic2any.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   0. helpers
+   ========================================================= */
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function p2(n){ return (n<10?'0':'')+n; }
+function luma(r,g,b){ return 0.299*r + 0.587*g + 0.114*b; }
+function hex2rgb(h){
+  h = String(h||'').replace('#','').trim();
+  if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return [0,0,0];
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgb2hex(r,g,b){
+  function x(v){ v = clamp(Math.round(v),0,255).toString(16); return v.length<2?'0'+v:v; }
+  return '#'+x(r)+x(g)+x(b);
+}
+function rgbCss(c){ return 'rgb('+Math.round(c[0])+', '+Math.round(c[1])+', '+Math.round(c[2])+')'; }
+function rgbTxt(c){ return 'RGB('+Math.round(c[0])+', '+Math.round(c[1])+', '+Math.round(c[2])+')'; }
+function comma(n){ return String(Math.round(n*10)/10); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+function safeSet(k, v){
+  try{ localStorage.setItem(k, v); return true; }
+  catch(e){ toast('저장 공간을 쓸 수 없습니다. (시크릿 모드 확인)'); return false; }
+}
+function safeGet(k){
+  try{ return localStorage.getItem(k); }catch(e){ return null; }
+}
+
+/* =========================================================
+   1. hair level table & color analysis
+   ========================================================= */
+var LEVEL_COLORS = [
+  [20,17,15],[38,29,23],[58,42,30],[80,56,37],[105,73,47],
+  [134,97,64],[162,124,83],[190,153,107],[214,183,141],[236,217,182]
+];
+var LEVEL_LUMA = LEVEL_COLORS.map(function(c){ return luma(c[0],c[1],c[2]); });
+
+function levelExact(r,g,b){
+  var L = luma(r,g,b), i, t;
+  if (L <= LEVEL_LUMA[0]) return 1;
+  if (L >= LEVEL_LUMA[9]) return 10;
+  for (i=0;i<9;i++){
+    if (L >= LEVEL_LUMA[i] && L <= LEVEL_LUMA[i+1]){
+      t = (L-LEVEL_LUMA[i]) / (LEVEL_LUMA[i+1]-LEVEL_LUMA[i]);
+      return (i+1) + t;
+    }
+  }
+  return 5;
+}
+function levelOf(r,g,b){ return clamp(Math.round(levelExact(r,g,b)),1,10); }
+
+function hsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn;
+  var h = 0, s = 0, l = (mx+mn)/2;
+  if (d > 0.0001){
+    s = (l > 0.5) ? d/(2-mx-mn) : d/(mx+mn);
+    if (mx === r) h = ((g-b)/d) + (g < b ? 6 : 0);
+    else if (mx === g) h = ((b-r)/d) + 2;
+    else h = ((r-g)/d) + 4;
+    h *= 60;
+  }
+  return { h:h, s:s, l:l };
+}
+
+function undertoneOf(r,g,b){
+  var c = hsl(r,g,b), key, label;
+  if (b > r+10 && b >= g) { key='blue'; label='푸른기'; }
+  else if (c.s < 0.08)    { key='neutral'; label='중성(무채)'; }
+  else if (c.h < 12 || c.h >= 330) { key='red'; label='붉은기'; }
+  else if (c.h < 45)      { key='orange'; label='붉은기·주황기'; }
+  else if (c.h < 70)      { key='yellow'; label='노란기'; }
+  else                    { key='green'; label='카키·녹색기'; }
+  var strength = c.s < 0.09 ? '매우 약' : c.s < 0.18 ? '약' : c.s < 0.30 ? '중' : '강';
+  return { key:key, label:label, strength:strength, hue:c.h, sat:c.s };
+}
+
+/* 목표 색의 반사빛 계열 (염모제 호수 뒤 알파벳) */
+function toneOf(r,g,b,level){
+  var c = hsl(r,g,b), h = c.h, s = c.s;
+  if (level <= 2 && s < 0.35) return { code:'N',  name:'내추럴 블랙', cool:0.20, warm:0.20 };
+  if (s < 0.10)               return { code:'A',  name:'애쉬',        cool:0.95, warm:0.05 };
+  if (h >= 200 && h < 268)    return { code:'B',  name:'블루',        cool:1.00, warm:0.00 };
+  if (h >= 268 && h < 315)    return { code:'V',  name:'바이올렛',    cool:1.00, warm:0.05 };
+  if (h >= 315 || h < 14)     return { code:'R',  name:'레드',        cool:0.20, warm:0.90 };
+  if (h < 24)                 return { code:'O',  name:'오렌지',      cool:0.10, warm:0.90 };
+  if (h < 46)                 return { code:'BE', name:'베이지',      cool:0.40, warm:0.50 };
+  if (h < 72)                 return { code:'G',  name:'골드',        cool:0.05, warm:0.75 };
+  return                             { code:'M',  name:'매트·카키',   cool:0.55, warm:0.20 };
+}
+
+/* =========================================================
+   2. presets
+   ========================================================= */
+var PRESETS = [
+  { id:'ashbrown',    name:'애쉬 브라운',   hex:'#6B5F52', tone:{code:'A', name:'애쉬',        cool:0.95, warm:0.05} },
+  { id:'milkbeige',   name:'밀크티 베이지', hex:'#A98F6E', tone:{code:'BE',name:'베이지',      cool:0.40, warm:0.50} },
+  { id:'kotori',      name:'코토리 베이지', hex:'#C2A588', tone:{code:'BE',name:'베이지',      cool:0.38, warm:0.50} },
+  { id:'khakiash',    name:'카키 애쉬',     hex:'#6C6B55', tone:{code:'M', name:'매트·카키',   cool:0.60, warm:0.20} },
+  { id:'violetash',   name:'바이올렛 애쉬', hex:'#6E5A6B', tone:{code:'V', name:'바이올렛',    cool:1.00, warm:0.05} },
+  { id:'rosepink',    name:'로즈 핑크',     hex:'#B87A7A', tone:{code:'R', name:'레드·로즈',   cool:0.20, warm:0.85} },
+  { id:'choco',       name:'초코 브라운',   hex:'#4A332A', tone:{code:'NB',name:'내추럴 브라운',cool:0.15, warm:0.55} },
+  { id:'blueblack',   name:'딥 블루 블랙',  hex:'#1E2430', tone:{code:'B', name:'블루',        cool:1.00, warm:0.00} },
+  { id:'orangebrown', name:'오렌지 브라운', hex:'#8C5636', tone:{code:'O', name:'오렌지',      cool:0.05, warm:0.90} },
+  { id:'ashgray',     name:'애쉬 그레이',   hex:'#8C8A85', tone:{code:'A', name:'애쉬',        cool:1.00, warm:0.00} },
+  { id:'naturalblack',name:'내추럴 블랙',   hex:'#1B1A19', tone:{code:'N', name:'내추럴',      cool:0.20, warm:0.20} },
+  { id:'mattbrown',   name:'매트 브라운',   hex:'#5B4A3F', tone:{code:'M', name:'매트',        cool:0.52, warm:0.25} }
+];
+var PRESET_BY_ID = {};
+PRESETS.forEach(function(p){ PRESET_BY_ID[p.id] = p; });
+
+var GRAYS  = [{v:0,l:'0%'},{v:0.10,l:'10%'},{v:0.30,l:'30%'},{v:0.50,l:'50%'},{v:0.70,l:'70%+'}];
+var DAMAGE = [{v:'healthy',l:'건강'},{v:'normal',l:'보통'},{v:'damaged',l:'손상'}];
+var LENGTHS = [{v:60,l:'숏 60g'},{v:80,l:'미디엄 80g'},{v:110,l:'롱 110g'}];
+
+/* =========================================================
+   3. state
+   ========================================================= */
+var state = {
+  current: [80,56,37],
+  currentLevel: 4,
+  fromPhoto: false,
+  gray: 0,
+  baseGrams: 80,
+  dense: false,
+  customGrams: null,
+  damage: 'normal',
+  target: [107,95,82],
+  preset: PRESET_BY_ID['ashbrown'],
+  recordId: null
+};
+var lastR = null;
+var recipeDirty = false;   // 레시피 글을 직접 고쳤는지
+
+function gramsNow(){
+  if (state.customGrams != null) return state.customGrams;
+  return state.baseGrams + (state.dense ? 20 : 0);
+}
+function curUnder(){ return undertoneOf(state.current[0], state.current[1], state.current[2]); }
+function damageLabel(){
+  for (var i=0;i<DAMAGE.length;i++) if (DAMAGE[i].v === state.damage) return DAMAGE[i].l;
+  return '보통';
+}
+
+/* =========================================================
+   4. recipe engine
+   ========================================================= */
+function computeRecipe(){
+  var cur = state.currentLevel;
+  var t = state.target;
+  var tExact = levelExact(t[0],t[1],t[2]);
+  var tLv = clamp(Math.round(tExact),1,10);
+  var tone = state.preset ? state.preset.tone : toneOf(t[0],t[1],t[2],tLv);
+  var diff = tLv - cur;
+  var grams = gramsNow();
+
+  /* --- 산화제 --- */
+  var dev;
+  if (diff <= 0) dev = 3;
+  else if (diff <= 2) dev = 6;
+  else dev = 9;
+  if (state.gray > 0 && diff <= 0) dev = 6;
+  if (state.damage === 'damaged' && dev > 6) dev = 6;
+  var ratio = (dev === 9) ? 1.5 : 1;
+
+  /* --- 총 염모제량 --- */
+  var dye = grams * 0.55;
+  if (state.gray > 0) dye *= 1.06;
+  var dyeTotal = Math.max(10, Math.round(dye));
+
+  /* --- 보색 믹스톤 --- */
+  var warm = tLv <= 4 ? 'red' : tLv <= 6 ? 'orange' : tLv <= 8 ? 'yellow' : 'pale';
+  var need = tone.cool;
+  var neutral = null;
+  if (need >= 0.25 && !(tLv <= 2 && tone.code === 'N')){
+    var isBlue = (warm === 'red' || warm === 'orange');
+    var mix = isBlue
+      ? { code:'BL', name:'블루', hex:'#2F4E8C' }
+      : { code:'VI', name:'바이올렛', hex:'#5C3F86' };
+    var pct = 0.04 + 0.08*need + (state.gray > 0 ? 0.02 : 0) + Math.max(0, diff)*0.015;
+    pct = clamp(pct, 0.03, 0.16);
+    neutral = { code:mix.code, name:mix.name, hex:mix.hex, g:Math.max(1, Math.round(dyeTotal*pct)), pct:pct };
+  }
+
+  /* --- 새치용 내추럴 베이스 --- */
+  var grayShare = 0;
+  if (state.gray > 0) grayShare = clamp(state.gray*0.75, 0.12, 0.55);
+  var natG = Math.round(dyeTotal*grayShare);
+
+  /* --- 합이 60%를 넘지 않게 --- */
+  var extras = (neutral ? neutral.g : 0) + natG;
+  var cap = Math.round(dyeTotal*0.60);
+  if (extras > cap && extras > 0){
+    var k = cap/extras;
+    if (neutral) neutral.g = Math.max(1, Math.round(neutral.g*k));
+    natG = Math.max(0, Math.round(natG*k));
+  }
+  var baseG = Math.max(1, dyeTotal - (neutral ? neutral.g : 0) - natG);
+  var devG = Math.round(dyeTotal*ratio);
+  var total = dyeTotal + devG;
+
+  var baseCode = String(tLv) + tone.code;
+
+  /* --- 안내 --- */
+  var notes = [];
+  if (diff >= 3) notes.push('목표가 현재보다 <b>'+diff+'레벨 밝습니다</b>. 9%로는 도달이 어려워 <b>탈색(블리치) 선행</b>을 권장합니다. 탈색 후 남은 노란기 위에 아래 배합으로 톤다운하세요.');
+  if (diff >= 5) notes.push('5레벨 이상 차이는 2회 탈색 또는 블리치 1회 + 톤다운이 안전합니다. 모발 손상이 크면 1~2주 간격으로 나눠 진행하세요.');
+  if (diff < 0) notes.push('어둡게 하는 시술입니다. 3%로 톤온톤 배합하고 <b>10분 단위</b>로 발색을 확인하세요. 너무 어두워지면 되돌리기 어렵습니다.');
+  if (state.gray >= 0.5) notes.push('새치 50% 이상: 내추럴 베이스 비중을 늘렸습니다. 새치 부위는 목표보다 0.5~1레벨 밝게 잡으면 커버가 좋습니다.');
+  if (state.gray > 0 && diff >= 3) notes.push('새치가 있는 모발을 3레벨 이상 밝히면 새치 부위만 더 밝게 뜰 수 있습니다. 탈색 후 새치 부위 발색을 먼저 확인하세요.');
+  if (state.damage === 'damaged') notes.push('손상모: 산화제를 6% 이하로 낮췄습니다. 3%로 나누어 시술하거나 단백질 처방을 병행하세요.');
+  if (total > 110) notes.push('배합량이 110g을 넘습니다. 2회로 나누어 배합하면 발색 편차와 흘러내림을 줄일 수 있습니다.');
+  if (tone.cool >= 0.25 && neutral) notes.push('목표의 '+tone.name+' 톤을 살리려면 '+neutral.name+' 믹스톤을 <b>10분 전</b>에 넣어 섞으세요. 미리 섞으면 발색이 약해집니다.');
+  if (!notes.length) notes.push('표준 배합 범위입니다. 브랜드 점도와 모질에 따라 ±10% 조정하세요.');
+
+  var time = dev === 3 ? '25~30분' : dev === 6 ? '30~35분' : '35~40분';
+  if (state.gray >= 0.3) time += ' · 새치 +5분';
+
+  return {
+    tLv:tLv, tExact:tExact, tone:tone, diff:diff, dev:dev, ratio:ratio,
+    dyeTotal:dyeTotal, baseG:baseG, baseCode:baseCode, neutral:neutral, natG:natG,
+    devG:devG, total:total, grams:grams, warm:warm, notes:notes, time:time,
+    grayShare:grayShare
+  };
+}
+
+/* =========================================================
+   5. render: inputs
+   ========================================================= */
+function buildLevels(){
+  var wrap = $('levels');
+  wrap.innerHTML = '';
+  for (var i=1;i<=10;i++){
+    var c = LEVEL_COLORS[i-1];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lvbtn';
+    b.dataset.lv = String(i);
+    b.textContent = String(i);
+    b.style.background = rgbCss(c);
+    b.style.color = luma(c[0],c[1],c[2]) > 150 ? '#2A2118' : '#FFF9F0';
+    b.setAttribute('aria-pressed', String(i === state.currentLevel));
+    b.addEventListener('click', function(){
+      var lv = +this.dataset.lv;
+      state.currentLevel = lv;
+      state.current = LEVEL_COLORS[lv-1].slice();
+      state.fromPhoto = false;
+      paintLevels();
+      renderAll();
+    });
+    wrap.appendChild(b);
+  }
+}
+function paintLevels(){
+  Array.prototype.forEach.call($('levels').children, function(el){
+    el.setAttribute('aria-pressed', String(+el.dataset.lv === state.currentLevel));
+  });
+  var c = state.current;
+  $('curSw').style.background = rgbCss(c);
+  $('curHex').textContent = rgbTxt(c);
+  $('curLvTxt').textContent = state.currentLevel + '레벨';
+  $('lvRead').textContent = state.currentLevel + '레벨';
+  var u = curUnder();
+  $('curUnder').textContent = u.label + ' ' + u.strength;
+}
+
+function buildChips(el, list, getVal, isOn, onPick){
+  el.innerHTML = '';
+  list.forEach(function(item){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = item.l;
+    b.dataset.v = String(item.v);
+    b.setAttribute('aria-pressed', String(isOn(item.v)));
+    b.addEventListener('click', function(){ onPick(item.v); });
+    el.appendChild(b);
+  });
+}
+function paintChipGroup(el, isOn){
+  Array.prototype.forEach.call(el.children, function(c){
+    var v = c.dataset.v;
+    var val = (v === 'true' || v === 'false') ? (v === 'true')
+            : (isNaN(+v) ? v : +v);
+    c.setAttribute('aria-pressed', String(isOn(val)));
+  });
+}
+
+function buildGrays(){
+  buildChips($('grayChips'), GRAYS, null, function(v){ return state.gray === v; }, function(v){
+    state.gray = v; renderAll();
+  });
+}
+function buildLengths(){
+  buildChips($('gramsRow'), LENGTHS, null, function(v){ return state.customGrams == null && state.baseGrams === v; }, function(v){
+    state.baseGrams = v;
+    state.customGrams = null;
+    $('gramsCustom').value = '';
+    renderAll();
+  });
+}
+function buildDamage(){
+  buildChips($('dmgChips'), DAMAGE, null, function(v){ return state.damage === v; }, function(v){
+    state.damage = v; renderAll();
+  });
+}
+
+function buildPresets(){
+  var wrap = $('presets');
+  wrap.innerHTML = '';
+  PRESETS.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset';
+    b.dataset.id = p.id;
+    var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = p.hex;
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
+    b.appendChild(sw); b.appendChild(nm);
+    b.addEventListener('click', function(){
+      state.preset = p;
+      state.target = hex2rgb(p.hex);
+      paintPresets();
+      syncTargetInputs();
+      renderAll();
+    });
+    wrap.appendChild(b);
+  });
+  paintPresets();
+}
+function paintPresets(){
+  Array.prototype.forEach.call($('presets').children, function(el){
+    el.setAttribute('aria-pressed', String(!!state.preset && el.dataset.id === state.preset.id));
+  });
+}
+
+function syncTargetInputs(){
+  var c = state.target;
+  $('tColor').value = rgb2hex(c[0],c[1],c[2]);
+  $('tR').value = Math.round(c[0]);
+  $('tG').value = Math.round(c[1]);
+  $('tB').value = Math.round(c[2]);
+}
+
+function paintTargetMeta(){
+  var c = state.target;
+  var lv = clamp(Math.round(levelExact(c[0],c[1],c[2])),1,10);
+  var tone = state.preset ? state.preset.tone : toneOf(c[0],c[1],c[2],lv);
+  $('tSw').style.background = rgbCss(c);
+  $('tRgbTxt').textContent = rgbTxt(c);
+  $('tHex').textContent = rgb2hex(c[0],c[1],c[2]).toUpperCase();
+  $('tCode').textContent = lv + tone.code;
+  $('tName').textContent = state.preset ? state.preset.name : tone.name + ' (' + lv + '레벨)';
+}
+
+/* =========================================================
+   6. render: recipe
+   ========================================================= */
+function renderRecipe(){
+  var R = computeRecipe();
+  lastR = R;
+  var t = state.target, cur = state.current;
+  var grams = gramsNow();
+
+  /* flag */
+  var flag = $('flagMain');
+  if (R.diff >= 3){
+    flag.className = 'flag';
+    flag.textContent = '⚠ 탈색 선행 권장';
+  } else if (R.diff < 0){
+    flag.className = 'flag calm';
+    flag.textContent = '톤다운 배합';
+  } else {
+    flag.className = 'flag ok';
+    flag.textContent = '표준 배합';
+  }
+  $('rcpSub').textContent = '현재 ' + state.currentLevel + '레벨 · 새치 ' + Math.round(state.gray*100) + '% · ' + grams + 'g · 목표 ' + R.tLv + '레벨 기준';
+
+  /* flow */
+  $('flowCur').style.background = rgbCss(cur);
+  $('flowTgt').style.background = rgbCss(t);
+  $('flowTxt').textContent = state.currentLevel + ' → ' + R.tLv + '레벨 · ' + R.baseCode + ' ' + R.tone.name;
+  $('flowSub').textContent = grams + 'g 모발 · 새치 ' + Math.round(state.gray*100) + '% · 손상도 ' + damageLabel();
+
+  /* summary */
+  var sum = [
+    ['LEVEL', state.currentLevel + '→' + R.tLv, (R.diff>0?'+'+R.diff:R.diff)+' 레벨'],
+    ['BASE', R.baseCode, R.tone.name],
+    ['DEV', R.dev + '%', '1 : ' + R.ratio],
+    ['TOTAL', R.total + 'g', '방치 ' + R.time]
+  ];
+  $('summary').innerHTML = sum.map(function(s){
+    return '<div class="sum"><span>'+s[0]+'</span><b>'+s[1]+'</b><small>'+s[2]+'</small></div>';
+  }).join('');
+
+  /* rows */
+  var rows = [];
+  rows.push({
+    lb:'메인 베이스 염모제',
+    nm:'<b>'+R.baseCode+'</b> <em>'+R.tone.name+' '+R.tLv+'레벨</em>',
+    g:R.baseG
+  });
+  if (R.neutral){
+    rows.push({
+      lb:'보색 · 믹스톤',
+      nm:'<span class="dotaccent" style="background:'+R.neutral.hex+'"></span><b>'+R.neutral.name+' 믹스톤</b> <em>'+R.warm+' 중화 · 약 '+Math.round(R.neutral.pct*100)+'%</em>',
+      g:R.neutral.g
+    });
+  } else {
+    rows.push({
+      lb:'보색 · 믹스톤',
+      nm:'<b>없음</b> <em>목표가 웜톤이라 중화 불필요</em>',
+      g:null, dim:true
+    });
+  }
+  if (state.gray > 0){
+    rows.push({
+      lb:'새치 커버 내추럴 베이스',
+      nm:'<b>'+R.tLv+'N</b> <em>내추럴 · 새치 '+Math.round(state.gray*100)+'% 커버</em>',
+      g:R.natG
+    });
+  } else {
+    rows.push({
+      lb:'새치 커버 내추럴 베이스',
+      nm:'<b>해당 없음</b> <em>새치 0%</em>',
+      g:null, dim:true
+    });
+  }
+  rows.push({
+    lb:'산화제 (크림)',
+    nm:'<b>'+R.dev+'%</b> <em>염모제 : 산화제 = 1 : '+R.ratio+'</em>',
+    g:R.devG
+  });
+
+  $('rows').innerHTML = rows.map(function(r){
+    return '<div class="row'+(r.dim?' dim':'')+'">'
+      + '<div><div class="lb">'+r.lb+'</div><div class="nm">'+r.nm+'</div></div>'
+      + '<div class="g">'+(r.g==null?'—':r.g+'<small>g</small>')+'</div></div>';
+  }).join('') + '<div class="row total"><div><div class="lb">총 배합량</div><div class="nm"><em>염모제 '+R.dyeTotal+'g + 산화제 '+R.devG+'g</em></div></div><div class="g">'+R.total+'<small>g</small></div></div>';
+
+  /* notes */
+  $('notes').innerHTML = R.notes.map(function(n){ return '<li>'+n+'</li>'; }).join('');
+
+  /* 최종 레시피 글 (직접 고치기 전에는 자동 갱신) */
+  if (!recipeDirty) $('recRecipe').value = recipeLines().join('\n');
+}
+
+function renderAll(){
+  paintLevels();
+  paintChipGroup($('grayChips'), function(v){ return state.gray === v; });
+  paintChipGroup($('gramsRow'), function(v){ return state.customGrams == null && state.baseGrams === v; });
+  paintChipGroup($('dmgChips'), function(v){ return state.damage === v; });
+  $('denseChip').setAttribute('aria-pressed', String(state.dense && state.customGrams == null));
+  $('gramsRead').textContent = (state.customGrams != null ? '직접 입력' : (state.baseGrams===60?'숏':state.baseGrams===110?'롱':'미디엄'))
+    + ' · ' + gramsNow() + 'g';
+  paintTargetMeta();
+  renderRecipe();
+}
+
+/* =========================================================
+   7. target input events
+   ========================================================= */
+function applyTarget(c, fromPreset){
+  state.target = [c[0],c[1],c[2]];
+  if (!fromPreset) state.preset = null;
+  paintPresets();
+  syncTargetInputs();
+  renderAll();
+}
+function readTargetInputs(){
+  var r = clamp(+$('tR').value || 0, 0, 255);
+  var g = clamp(+$('tG').value || 0, 0, 255);
+  var b = clamp(+$('tB').value || 0, 0, 255);
+  return [r,g,b];
+}
+function wireTarget(){
+  $('tColor').addEventListener('input', function(){
+    applyTarget(hex2rgb(this.value), false);
+  });
+  ['tR','tG','tB'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      if ($('tR').value === '' || $('tG').value === '' || $('tB').value === '') return;
+      state.preset = null;
+      applyTarget(readTargetInputs(), false);
+    });
+    $(id).addEventListener('blur', function(){
+      var c = readTargetInputs();
+      applyTarget(c, false);
+    });
+  });
+  $('tHex').addEventListener('click', function(){
+    var txt = rgb2hex(state.target[0],state.target[1],state.target[2]).toUpperCase();
+    copyText(txt);
+  });
+}
+
+/* =========================================================
+   8. photo + eyedropper
+   ========================================================= */
+var srcCanvas = null;         // natural size (capped)
+var shotCanvas = $('shotCanvas');
+var sctx = shotCanvas.getContext('2d', { willReadFrequently:true });
+var drawInfo = { scale:1, x:0, y:0 };
+var marker = null;            // {u,v} in source pixels
+
+function shotRect(){
+  var box = $('shot').getBoundingClientRect();
+  return { w: box.width, h: box.height };
+}
+function layoutShot(){
+  var box = shotRect();
+  if (!box.w || !box.h) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  shotCanvas.width = Math.max(1, Math.round(box.w*dpr));
+  shotCanvas.height = Math.max(1, Math.round(box.h*dpr));
+  drawShot();
+}
+function drawShot(){
+  if (!srcCanvas) return;
+  var W = shotCanvas.width, H = shotCanvas.height;
+  sctx.setTransform(1,0,0,1,0,0);
+  sctx.clearRect(0,0,W,H);
+  var k = Math.min(W/srcCanvas.width, H/srcCanvas.height);
+  var w = srcCanvas.width*k, h = srcCanvas.height*k;
+  var x = (W-w)/2, y = (H-h)/2;
+  drawInfo = { scale:k, x:x, y:y };
+  sctx.imageSmoothingQuality = 'high';
+  sctx.drawImage(srcCanvas, x, y, w, h);
+  if (marker){
+    var mx = x + marker.u*k, my = y + marker.v*k;
+    sctx.save();
+    sctx.beginPath(); sctx.arc(mx,my, 13*dpr(), 0, Math.PI*2);
+    sctx.strokeStyle = 'rgba(255,255,255,.95)'; sctx.lineWidth = 2.5*dpr(); sctx.stroke();
+    sctx.beginPath(); sctx.arc(mx,my, 13*dpr(), 0, Math.PI*2);
+    sctx.strokeStyle = 'rgba(30,29,27,.75)'; sctx.lineWidth = 1*dpr(); sctx.stroke();
+    sctx.beginPath(); sctx.arc(mx,my, 2.2*dpr(), 0, Math.PI*2);
+    sctx.fillStyle = 'rgba(255,255,255,.95)'; sctx.fill();
+    sctx.restore();
+  }
+}
+function dpr(){ return Math.min(2, window.devicePixelRatio || 1); }
+
+function useSourceCanvas(c){
+  srcCanvas = c;
+  marker = null;
+  $('shot').classList.add('has');
+  $('shotPh').style.display = 'none';
+  $('clearPhoto').hidden = false;
+  layoutShot();
+}
+
+function loadPhotoFile(file){
+  if (!file) return;
+  if (!/^image\//.test(file.type || '') && !/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name||'')){
+    toast('이미지 파일이 아닙니다.');
+    return;
+  }
+  toast('사진을 불러오는 중…');
+  var url;
+  try{ url = URL.createObjectURL(file); }catch(e){ toast('사진을 열 수 없습니다.'); return; }
+  var img = new Image();
+  img.onload = function(){ acceptImage(img); try{ URL.revokeObjectURL(url); }catch(e){} };
+  img.onerror = function(){
+    try{ URL.revokeObjectURL(url); }catch(e){}
+    heicFallback(file);
+  };
+  img.src = url;
+}
+
+function acceptImage(img){
+  var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h){ toast('사진을 열 수 없습니다. 다른 사진으로 시도해 주세요.'); return; }
+  var k = Math.min(1, 1600/Math.max(w,h));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w*k));
+  c.height = Math.max(1, Math.round(h*k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  useSourceCanvas(c);
+  toast('모발 부분을 터치하면 그 색을 읽어 레벨을 추정합니다.');
+}
+
+function heicFallback(file){
+  if (!window.heic2any){
+    toast('이 사진 형식을 브라우저에서 열 수 없습니다. JPG로 변환해 올려 주세요.');
+    return;
+  }
+  toast('사진을 변환하는 중…');
+  try{
+    window.heic2any({ blob:file, toType:'image/jpeg', quality:0.88 }).then(function(out){
+      var blob = Array.isArray(out) ? out[0] : out;
+      var u = URL.createObjectURL(blob);
+      var im = new Image();
+      im.onload = function(){ acceptImage(im); try{ URL.revokeObjectURL(u); }catch(e){} };
+      im.onerror = function(){ toast('사진을 열 수 없습니다.'); };
+      im.src = u;
+    }).catch(function(){
+      toast('HEIC 사진을 변환하지 못했습니다. 휴대폰 카메라 설정에서 ‘고효율 이미지’를 끄고 다시 찍어 주세요.');
+    });
+  }catch(e){
+    toast('사진을 열 수 없습니다.');
+  }
+}
+
+function sampleAt(u,v){
+  var half = 3;
+  var x0 = clamp(Math.round(u)-half, 0, srcCanvas.width-1);
+  var y0 = clamp(Math.round(v)-half, 0, srcCanvas.height-1);
+  var w = Math.min(half*2+1, srcCanvas.width-x0);
+  var h = Math.min(half*2+1, srcCanvas.height-y0);
+  var d;
+  try{ d = srcCanvas.getContext('2d').getImageData(x0,y0,w,h).data; }
+  catch(e){ toast('이 사진에서는 색을 읽을 수 없습니다.'); return null; }
+  var r=0,g=0,b=0,n=0;
+  for (var i=0;i<d.length;i+=4){
+    if (d[i+3] < 40) continue;
+    r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++;
+  }
+  if (!n) return null;
+  return [r/n, g/n, b/n];
+}
+
+function wireShot(){
+  shotCanvas.addEventListener('click', function(e){
+    if (!srcCanvas) return;
+    var rect = shotCanvas.getBoundingClientRect();
+    var px = (e.clientX-rect.left) * (shotCanvas.width/rect.width);
+    var py = (e.clientY-rect.top) * (shotCanvas.height/rect.height);
+    var u = (px - drawInfo.x)/drawInfo.scale;
+    var v = (py - drawInfo.y)/drawInfo.scale;
+    if (u < 0 || v < 0 || u > srcCanvas.width || v > srcCanvas.height){
+      toast('사진 안쪽의 모발을 터치해 주세요.');
+      return;
+    }
+    var c = sampleAt(u,v);
+    if (!c){ toast('색을 읽지 못했습니다. 다른 부분을 터치해 주세요.'); return; }
+    var L = luma(c[0],c[1],c[2]);
+    if (L > 242){ toast('하이라이트(너무 밝은 부분)입니다. 모발 중간 톤을 터치해 주세요.'); return; }
+    if (L < 8){ toast('너무 어두운 부분입니다. 모발 중간 톤을 터치해 주세요.'); return; }
+    marker = { u:u, v:v };
+    var lv = levelOf(c[0],c[1],c[2]);
+    state.current = [Math.round(c[0]), Math.round(c[1]), Math.round(c[2])];
+    state.currentLevel = lv;
+    state.fromPhoto = true;
+    drawShot();
+    renderAll();
+    var u2 = curUnder();
+    toast('픽셀 ' + rgbTxt(c) + ' → ' + lv + '레벨 · ' + u2.label + ' ' + u2.strength);
+  });
+
+  $('fileCam').addEventListener('change', onFile);
+  $('filePhoto').addEventListener('change', onFile);
+  function onFile(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) loadPhotoFile(f);
+    e.target.value = '';
+  }
+  $('clearPhoto').addEventListener('click', function(){
+    srcCanvas = null; marker = null;
+    $('shot').classList.remove('has');
+    $('shotPh').style.display = '';
+    $('clearPhoto').hidden = true;
+    toast('사진을 지웠습니다. 레벨은 직접 선택할 수 있습니다.');
+  });
+  window.addEventListener('resize', function(){ if (srcCanvas) layoutShot(); });
+}
+
+/* =========================================================
+   9. copy
+   ========================================================= */
+function copyText(txt){
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); toast('복사했습니다.'); }
+    catch(e){ toast('복사에 실패했습니다.'); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('복사했습니다.'); }, fallback);
+  } else fallback();
+}
+
+function recipeLines(){
+  var R = lastR; if (!R) return [];
+  var L = [];
+  L.push('· 메인 베이스  ' + R.baseCode + ' ' + R.tone.name + '  ' + R.baseG + 'g');
+  L.push('· 믹스톤      ' + (R.neutral ? R.neutral.name + ' 믹스톤  ' + R.neutral.g + 'g' : '없음'));
+  L.push('· 새치 베이스  ' + (state.gray > 0 ? R.tLv + 'N 내추럴  ' + R.natG + 'g' : '해당 없음'));
+  L.push('· 산화제      ' + R.dev + '%  ' + R.devG + 'g  (1:' + R.ratio + ')');
+  L.push('· 총 배합량   ' + R.total + 'g  /  방치 ' + R.time);
+  if (R.diff >= 3) L.push('※ ' + R.diff + '레벨 차이 — 탈색 선행 권장');
+  return L;
+}
+
+function recipeBody(){
+  var v = $('recRecipe').value.trim();
+  if (recipeDirty && v) return v;
+  return recipeLines().join('\n');
+}
+
+function recipeText(){
+  var R = lastR; if (!R) return '';
+  var d = new Date();
+  var name = $('recName').value.trim() || '손님';
+  var t = state.target;
+  var u = curUnder();
+  var L = [];
+  L.push('[조색 레시피] ' + d.getFullYear() + '.' + p2(d.getMonth()+1) + '.' + p2(d.getDate()) + ' · ' + name);
+  L.push('현재 ' + state.currentLevel + '레벨 (' + u.label + ' ' + u.strength + ') → 목표 ' + R.tLv + '레벨 ' + rgb2hex(t[0],t[1],t[2]).toUpperCase() + ' ' + R.tone.name);
+  L.push('모발 ' + R.grams + 'g · 새치 ' + Math.round(state.gray*100) + '% · 손상도 ' + damageLabel());
+  L.push('');
+  L.push(recipeBody());
+  L.push('※ 미용사 참고용 표준 배합. 브랜드·손상도에 따라 가감.');
+  return L.join('\n');
+}
+
+/* =========================================================
+   10. records
+   ========================================================= */
+var KEY = 'hs-color-charts-v1';
+
+function readRecords(){
+  try{
+    var raw = safeGet(KEY);
+    if (!raw) return [];
+    var a = JSON.parse(raw);
+    return Array.isArray(a) ? a : [];
+  }catch(e){ return []; }
+}
+function writeRecords(a){
+  return safeSet(KEY, JSON.stringify(a));
+}
+function fmtDate(iso){
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '.' + p2(d.getMonth()+1) + '.' + p2(d.getDate());
+}
+
+function makeRecord(){
+  var R = lastR;
+  var now = new Date().toISOString();
+  return {
+    id: state.recordId || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2,5)),
+    date: now,
+    updated: now,
+    name: $('recName').value.trim() || '이름 없음',
+    contact: $('recContact').value.trim(),
+    note: $('recNote').value.trim(),
+    recipeText: $('recRecipe').value.trim(),
+    actualHex: $('recActual').value,
+    actualNote: $('recActualNote').value.trim(),
+    currentRgb: state.current.slice(),
+    currentLevel: state.currentLevel,
+    undertone: curUnder().label,
+    gray: state.gray,
+    grams: gramsNow(),
+    damage: state.damage,
+    targetRgb: state.target.slice(),
+    targetHex: rgb2hex(state.target[0],state.target[1],state.target[2]),
+    targetName: state.preset ? state.preset.name : R.tone.name,
+    recipe: {
+      baseCode: R.baseCode, baseName: R.tone.name, baseG: R.baseG,
+      neutralCode: R.neutral ? R.neutral.code : null,
+      neutralName: R.neutral ? R.neutral.name : null,
+      neutralG: R.neutral ? R.neutral.g : 0,
+      natG: R.natG, dev: R.dev, ratio: R.ratio, devG: R.devG,
+      dyeTotal: R.dyeTotal, total: R.total, tLv: R.tLv, diff: R.diff, time: R.time
+    }
+  };
+}
+
+function saveRecord(){
+  if (!lastR) return;
+  var list = readRecords();
+  var rec = makeRecord();
+  var idx = -1;
+  for (var i=0;i<list.length;i++) if (list[i].id === rec.id) idx = i;
+  if (idx >= 0){
+    rec.date = list[idx].date;
+    list[idx] = rec;
+  } else {
+    list.unshift(rec);
+  }
+  if (!writeRecords(list)) return;
+  state.recordId = rec.id;
+  renderRecords();
+  $('recHint').textContent = '저장됨 · ' + fmtDate(rec.date) + ' ' + rec.name + ' (다시 저장하면 이 기록을 수정합니다)';
+  $('recSave').textContent = '수정 저장';
+  toast(idx >= 0 ? '기록을 수정했습니다.' : '시술 기록을 저장했습니다.');
+}
+
+function clearForm(){
+  state.recordId = null;
+  $('recName').value = '';
+  $('recContact').value = '';
+  $('recNote').value = '';
+  $('recActualNote').value = '';
+  $('recRecipe').value = '';
+  recipeDirty = false;
+  renderRecipe();
+  $('recHint').textContent = '새 시술입니다. 이름과 메모를 적고 저장하세요.';
+  $('recSave').textContent = '이 시술 저장';
+  renderRecords();
+  $('recName').focus();
+}
+
+function loadRecord(rec){
+  state.recordId = rec.id;
+  state.currentLevel = clamp(rec.currentLevel || levelOf(rec.currentRgb[0],rec.currentRgb[1],rec.currentRgb[2]),1,10);
+  state.current = (rec.currentRgb || LEVEL_COLORS[state.currentLevel-1]).slice();
+  state.gray = GRAYS.some(function(g){ return g.v === rec.gray; }) ? rec.gray : 0;
+  state.damage = rec.damage || 'normal';
+  state.customGrams = null;
+  state.dense = false;
+  var gv = rec.grams || 80;
+  var hit = LENGTHS.filter(function(l){ return l.v === gv; })[0];
+  if (hit){ state.baseGrams = gv; }
+  else { state.baseGrams = 80; state.customGrams = gv; $('gramsCustom').value = gv; }
+  state.target = (rec.targetRgb || [107,95,82]).slice();
+  var m = null;
+  PRESETS.forEach(function(p){ if (p.hex.toLowerCase() === rgb2hex(state.target[0],state.target[1],state.target[2]).toLowerCase()) m = p; });
+  state.preset = m;
+  if (m) state.preset = m;
+  $('recName').value = rec.name === '이름 없음' ? '' : rec.name;
+  $('recContact').value = rec.contact || '';
+  $('recNote').value = rec.note || '';
+  $('recActualNote').value = rec.actualNote || '';
+  if (rec.actualHex) $('recActual').value = rec.actualHex;
+  recipeDirty = false;
+  marker = null;
+  if (srcCanvas) drawShot();
+  syncTargetInputs();
+  paintPresets();
+  renderAll();
+  if (rec.recipeText){ $('recRecipe').value = rec.recipeText; recipeDirty = true; }
+  var hint = '불러온 기록 · ' + fmtDate(rec.date) + ' ' + rec.name + ' — 수정 후 ‘수정 저장’을 누르면 반영됩니다.';
+  if (rec.actualHex && rec.targetRgb){
+    var a = hex2rgb(rec.actualHex);
+    var dd = [a[0]-rec.targetRgb[0], a[1]-rec.targetRgb[1], a[2]-rec.targetRgb[2]];
+    if (Math.abs(dd[0])+Math.abs(dd[1])+Math.abs(dd[2]) >= 6){
+      hint += '\n지난 발색 실측 ' + String(rec.actualHex).toUpperCase() + ' — 목표 대비 ' +
+        'R' + (dd[0]>=0?'+':'') + Math.round(dd[0]) + ' G' + (dd[1]>=0?'+':'') + Math.round(dd[1]) +
+        ' B' + (dd[2]>=0?'+':'') + Math.round(dd[2]) + ' → 반대 방향으로 조금 조정하세요.';
+    }
+  }
+  $('recHint').textContent = hint;
+  $('recSave').textContent = '수정 저장';
+  renderRecords();
+  if (window.matchMedia('(max-width: 979px)').matches){
+    $('card-recipe').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  toast('기록을 불러왔습니다.');
+}
+
+function recLine(rec){
+  var r = rec.recipe || {};
+  var parts = [(rec.currentLevel||'?') + '→' + (r.tLv||'?')];
+  if (r.baseCode) parts.push(r.baseCode);
+  if (r.neutralName) parts.push(r.neutralName + ' ' + r.neutralG + 'g');
+  if (r.total) parts.push(r.total + 'g');
+  return parts.join(' · ');
+}
+
+function renderRecords(){
+  var list = readRecords();
+  var q = ($('recSearch').value || '').trim().toLowerCase();
+  var wrap = $('recs');
+  wrap.innerHTML = '';
+  var shown = list.filter(function(rec){
+    if (!q) return true;
+    var hay = [rec.name, rec.contact, rec.note, rec.actualNote, rec.targetName, fmtDate(rec.date), recLine(rec)]
+      .join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  $('recCount').textContent = list.length + '건';
+  if (!shown.length){
+    var e = document.createElement('div');
+    e.className = 'empty-rec';
+    e.textContent = q ? '찾는 기록이 없습니다.' : '저장된 시술 기록이 없습니다. 위 레시피를 계산한 뒤 ‘이 시술 저장’을 누르세요.';
+    wrap.appendChild(e);
+    return;
+  }
+  shown.forEach(function(rec){
+    var row = document.createElement('div');
+    row.className = 'rec';
+    row.dataset.on = String(rec.id === state.recordId);
+
+    var sw = document.createElement('span');
+    sw.className = 'sw';
+    sw.style.background = rec.targetHex || '#ccc';
+
+    var info = document.createElement('div');
+    info.className = 'info';
+    var b = document.createElement('b'); b.textContent = rec.name || '이름 없음';
+    var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = fmtDate(rec.date);
+    var ln = document.createElement('div'); ln.className = 'ln';
+    ln.textContent = recLine(rec) + (rec.actualNote ? ' · ' + rec.actualNote : '');
+    info.appendChild(b); info.appendChild(meta); info.appendChild(ln);
+
+    var acts = document.createElement('div');
+    acts.className = 'acts';
+    var lb = document.createElement('button'); lb.type = 'button'; lb.textContent = '불러오기';
+    lb.addEventListener('click', function(){ loadRecord(rec); });
+    var db = document.createElement('button'); db.type = 'button'; db.textContent = '삭제';
+    db.addEventListener('click', function(){
+      if (!confirm('‘' + (rec.name||'이름 없음') + '’ 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+      var arr = readRecords().filter(function(x){ return x.id !== rec.id; });
+      writeRecords(arr);
+      if (state.recordId === rec.id){ state.recordId = null; $('recSave').textContent = '이 시술 저장'; }
+      renderRecords();
+      toast('삭제했습니다.');
+    });
+    acts.appendChild(lb); acts.appendChild(db);
+
+    row.appendChild(sw); row.appendChild(info); row.appendChild(acts);
+    wrap.appendChild(row);
+  });
+}
+
+function exportJSON(){
+  var list = readRecords();
+  var payload = { app:'hair-color-recipe', v:1, savedAt:new Date().toISOString(), records:list };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  var url = URL.createObjectURL(blob);
+  var d = new Date();
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'hair-color-charts-' + d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()) + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+  toast(list.length + '건을 JSON으로 백업합니다.');
+}
+
+function importJSON(file){
+  var fr = new FileReader();
+  fr.onload = function(){
+    var data;
+    try{ data = JSON.parse(fr.result); }
+    catch(e){ toast('JSON 파일을 읽을 수 없습니다.'); return; }
+    var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : null);
+    if (!incoming){ toast('시술 기록 형식이 아닙니다.'); return; }
+    var list = readRecords();
+    var ids = {};
+    list.forEach(function(r){ ids[r.id] = true; });
+    var added = 0;
+    incoming.forEach(function(r){
+      if (!r || !r.id || ids[r.id]) return;
+      if (!r.recipe || !r.targetRgb) return;
+      list.push(r); ids[r.id] = true; added++;
+    });
+    list.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+    if (writeRecords(list)) {
+      renderRecords();
+      toast(added + '건을 복원했습니다.');
+    }
+  };
+  fr.onerror = function(){ toast('파일을 읽을 수 없습니다.'); };
+  fr.readAsText(file);
+}
+
+/* =========================================================
+   11. init
+   ========================================================= */
+function init(){
+  buildLevels();
+  buildGrays();
+  buildLengths();
+  buildDamage();
+  buildPresets();
+  syncTargetInputs();
+  renderAll();
+
+  wireTarget();
+  wireShot();
+
+  $('denseChip').addEventListener('click', function(){
+    state.dense = !state.dense;
+    state.customGrams = null;
+    $('gramsCustom').value = '';
+    renderAll();
+  });
+  $('gramsCustom').addEventListener('input', function(){
+    var v = +this.value;
+    if (!this.value || !isFinite(v) || v <= 0){ state.customGrams = null; renderAll(); return; }
+    state.customGrams = clamp(Math.round(v), 5, 300);
+    renderAll();
+  });
+
+  $('copyBtn').addEventListener('click', function(){ copyText(recipeText()); });
+  $('saveBtn').addEventListener('click', function(){
+    saveRecord();
+    if (window.matchMedia('(max-width: 979px)').matches){
+      $('card-chart').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  });
+  $('recSave').addEventListener('click', saveRecord);
+  $('recNew').addEventListener('click', clearForm);
+  $('recRecipe').addEventListener('input', function(){ recipeDirty = true; });
+  $('recRefill').addEventListener('click', function(){
+    recipeDirty = false;
+    $('recRecipe').value = recipeLines().join('\n');
+    toast('계산된 레시피로 다시 채웠습니다.');
+  });
+  $('recSearch').addEventListener('input', renderRecords);
+  $('exportBtn').addEventListener('click', exportJSON);
+  $('importFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) importJSON(f);
+    e.target.value = '';
+  });
+
+  renderRecords();
+  if (window.matchMedia('(max-width: 979px)').matches){
+    // 모바일: 레벨 버튼이 보이도록 첫 화면 유지
+  }
+  layoutShot();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
