@@ -742,6 +742,7 @@ var state = {
 };
 var lastR = null;
 var recipeDirty = false;   // 레시피 글을 직접 고쳤는지
+var actualDirty = false;   // 발색 색을 직접 고쳤는지
 var WARM_LABEL = { red:'붉은기', orange:'주황기', yellow:'노란기', pale:'옅은 노란기' };
 
 function gramsNow(){
@@ -857,6 +858,7 @@ function buildLevels(){
       state.currentLevel = lv;
       state.current = LEVEL_COLORS[lv-1].slice();
       state.fromPhoto = false;
+      recipeDirty = false;
       paintLevels();
       renderAll();
     });
@@ -900,7 +902,7 @@ function paintChipGroup(el, isOn){
 
 function buildGrays(){
   buildChips($('grayChips'), GRAYS, null, function(v){ return state.gray === v; }, function(v){
-    state.gray = v; renderAll();
+    state.gray = v; recipeDirty = false; renderAll();
   });
 }
 function buildLengths(){
@@ -908,12 +910,13 @@ function buildLengths(){
     state.baseGrams = v;
     state.customGrams = null;
     $('gramsCustom').value = '';
+    recipeDirty = false;
     renderAll();
   });
 }
 function buildDamage(){
   buildChips($('dmgChips'), DAMAGE, null, function(v){ return state.damage === v; }, function(v){
-    state.damage = v; renderAll();
+    state.damage = v; recipeDirty = false; renderAll();
   });
 }
 
@@ -931,6 +934,7 @@ function buildPresets(){
     b.addEventListener('click', function(){
       state.preset = p;
       state.target = hex2rgb(p.hex);
+      recipeDirty = false;
       paintPresets();
       syncTargetInputs();
       renderAll();
@@ -1054,6 +1058,8 @@ function renderRecipe(){
 
   /* 최종 레시피 글 (직접 고치기 전에는 자동 갱신) */
   if (!recipeDirty) $('recRecipe').value = recipeLines().join('\n');
+  /* 발색 색은 직접 고치기 전까지 목표 색을 따라간다 */
+  if (!actualDirty) $('recActual').value = rgb2hex(t[0],t[1],t[2]);
 }
 
 function renderAll(){
@@ -1074,6 +1080,7 @@ function renderAll(){
 function applyTarget(c, fromPreset){
   state.target = [c[0],c[1],c[2]];
   if (!fromPreset) state.preset = null;
+  recipeDirty = false;
   paintPresets();
   syncTargetInputs();
   renderAll();
@@ -1411,6 +1418,7 @@ function clearForm(){
   $('recActualNote').value = '';
   $('recRecipe').value = '';
   recipeDirty = false;
+  actualDirty = false;
   renderRecipe();
   $('recHint').textContent = '새 시술입니다. 이름과 메모를 적고 저장하세요.';
   $('recSave').textContent = '이 시술 저장';
@@ -1439,7 +1447,8 @@ function loadRecord(rec){
   $('recContact').value = rec.contact || '';
   $('recNote').value = rec.note || '';
   $('recActualNote').value = rec.actualNote || '';
-  if (rec.actualHex) $('recActual').value = rec.actualHex;
+  if (rec.actualHex){ $('recActual').value = rec.actualHex; actualDirty = true; }
+  else actualDirty = false;
   recipeDirty = false;
   marker = null;
   if (srcCanvas) drawShot();
@@ -1591,10 +1600,12 @@ function init(){
     state.dense = !state.dense;
     state.customGrams = null;
     $('gramsCustom').value = '';
+    recipeDirty = false;
     renderAll();
   });
   $('gramsCustom').addEventListener('input', function(){
     var v = +this.value;
+    recipeDirty = false;
     if (!this.value || !isFinite(v) || v <= 0){ state.customGrams = null; renderAll(); return; }
     state.customGrams = clamp(Math.round(v), 5, 300);
     renderAll();
@@ -1610,6 +1621,8 @@ function init(){
   $('recSave').addEventListener('click', saveRecord);
   $('recNew').addEventListener('click', clearForm);
   $('recRecipe').addEventListener('input', function(){ recipeDirty = true; });
+  $('recActual').addEventListener('input', function(){ actualDirty = true; });
+  $('recActual').addEventListener('change', function(){ actualDirty = true; });
   $('recRefill').addEventListener('click', function(){
     recipeDirty = false;
     $('recRecipe').value = recipeLines().join('\n');
