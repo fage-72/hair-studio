@@ -58,6 +58,7 @@
     for (i = 0; i < nodes.length; i++) {
       if (rels && rels.indexOf(nodes[i].getAttribute('rel')) === -1) continue;
       nodes[i].setAttribute('href', new URL(href, global.location.origin + '/').pathname);
+      nodes[i].setAttribute('sizes', 'any');
     }
   }
 
