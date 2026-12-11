@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest-admin.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/admin-192.png">
-<script src="store-config.js?v=hs-2026-12-11-5" defer></script>
-<script src="pwa-install.js?v=hs-2026-12-11-5" defer></script>
+<script src="store-config.js?v=hs-2026-12-11-7" defer></script>
+<script src="pwa-install.js?v=hs-2026-12-11-7" defer></script>
 <title>주노헤어 디자이너 · 조색 스튜디오</title>
 <meta name="description" content="미용사용 RGB 컬러 조색 레시피 계산기. 모발 사진 스포이드로 현재 레벨·언더톤을 진단하고, 12가지 살롱 컬러 프리셋에서 목표 색을 골라 염모제·믹스톤·산화제 배합(g)을 계산합니다. 손님 시술 차트 저장·불러오기, JSON 백업 지원.">
 <style>
@@ -698,6 +698,56 @@ footer.foot a{color:var(--ink-60)}
 }
 .sq-note{font-size:11px; color:var(--ink-40); margin-top:6px; line-height:1.5}
 
+/* ---------- 매장별 염모제 브랜드 설정 ---------- */
+.sf-brands{margin-top:2px; padding-top:10px; border-top:1px solid var(--line)}
+.brand-picks{display:flex; flex-wrap:wrap; gap:6px}
+.brand-pick{display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 12px;
+ border:1px solid var(--line-2); border-radius:999px; background:var(--paper); color:var(--ink-60);
+ font-size:12.5px; font-weight:600; font-family:inherit; cursor:pointer}
+.brand-pick em{font-style:normal; font-weight:400; color:var(--ink-40); font-size:10.5px; font-family:'JetBrains Mono', monospace}
+.brand-pick[aria-pressed="true"]{border-color:var(--brass); background:rgba(168,132,74,.13); color:var(--ink)}
+.brand-pick[aria-pressed="true"] em{color:var(--brass)}
+.sf-select{width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line-2); border-radius:3px;
+ background:var(--paper); color:var(--ink); font-size:14px; font-family:inherit}
+.sf-select:focus{outline:none; border-color:var(--brass)}
+.sf-addbrand{display:grid; grid-template-columns:minmax(0,1fr) 104px auto; gap:6px; align-items:center}
+.sf-addbrand input, .sf-addbrand select{width:100%; min-height:40px; padding:0 9px; border:1px solid var(--line-2);
+ border-radius:3px; background:var(--paper); color:var(--ink); font-size:13px; font-family:inherit}
+.sf-addbrand input:focus, .sf-addbrand select:focus{outline:none; border-color:var(--brass)}
+.sf-addbrand .btn{min-height:40px; white-space:nowrap}
+@media (max-width:560px){
+  .sf-addbrand{grid-template-columns:minmax(0,1fr) 96px}
+  .sf-addbrand .btn{grid-column:1 / -1}
+}
+.brand-customs{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+.brand-customs:empty{display:none}
+.brand-custom{display:flex; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--line);
+ border-radius:4px; background:var(--tile); font-size:12.5px}
+.brand-custom b{font-weight:600}
+.brand-custom em{font-style:normal; color:var(--ink-40); font-size:11px; font-family:'JetBrains Mono', monospace}
+.brand-custom button{margin-left:auto; border:1px solid var(--line-2); border-radius:3px; background:var(--paper);
+ color:var(--ink-60); font-size:11.5px; padding:5px 9px; cursor:pointer; font-family:inherit}
+.brand-custom button:active{background:var(--line)}
+.sf-note{font-size:11px; color:var(--ink-40); margin-top:8px; line-height:1.55}
+
+/* ---------- 이번 시술 브랜드 1탭 전환 ---------- */
+.brand-bar{margin:10px 0 3px; padding:9px 10px 10px; border:1px solid var(--line); border-radius:5px; background:var(--tile)}
+.brand-bar[hidden]{display:none}
+.bb-h{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-40);
+ margin-bottom:6px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.bb-h em{font-style:normal; letter-spacing:0; text-transform:none; font-size:10.5px; color:var(--brass);
+ white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bb-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+.bb-pills::-webkit-scrollbar{display:none}
+.bb-pill{flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 13px;
+ border:1px solid var(--line-2); border-radius:999px; background:var(--paper); color:var(--ink-60);
+ font-size:13.5px; font-weight:600; font-family:inherit; cursor:pointer; white-space:nowrap}
+.bb-pill small{font:500 10.5px/1 'JetBrains Mono', monospace; color:var(--ink-40)}
+.bb-pill[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--ivory); box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.bb-pill[aria-pressed="true"] small{color:rgba(255,255,255,.74)}
+.bb-line{margin-top:7px; font-size:11.5px; color:var(--ink-60); line-height:1.55}
+.bb-line b{color:var(--ink); font-weight:600}
+
 @media (max-width:380px){
   .brand h1{font-size:15px}
   .brand .sub{font-size:9px}
@@ -901,6 +951,26 @@ body.help-open{overflow:hidden}
             <input id="sfThreads" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://threads.net/@…"></label>
         </div>
       </div>
+
+      <div class="sf-brands">
+        <div class="sf-sns-h">우리 매장 사용 브랜드 <em>복수 선택 · 시술 화면에 1탭 전환 버튼으로 나옵니다</em></div>
+        <div class="brand-picks" id="sfBrandPick" role="group" aria-label="우리 매장 사용 브랜드"></div>
+        <label class="sf-row" style="margin-top:9px"><span>기본 시술 브랜드</span>
+          <select class="sf-select" id="sfBrandDefault"></select></label>
+
+        <div class="sf-sns-h" style="margin-top:11px">➕ 직접 브랜드 추가 <em>목록에 없는 염모제 · 산화제 비율</em></div>
+        <div class="sf-addbrand">
+          <input id="sfBrandName" type="text" maxlength="20" autocomplete="off" placeholder="브랜드명 (예: 웰라 블론드)" aria-label="추가할 브랜드명">
+          <select id="sfBrandRatio" aria-label="산화제 비율">
+            <option value="1">1 : 1</option>
+            <option value="1.5">1 : 1.5</option>
+            <option value="2">1 : 2</option>
+          </select>
+          <button class="btn sm" id="sfBrandAdd" type="button">➕ 추가</button>
+        </div>
+        <div class="brand-customs" id="sfBrandCustoms"></div>
+        <p class="sf-note" id="sfBrandNote">브랜드 설정은 아래 <b>매장 정보 저장</b>을 누를 때 이 매장에 함께 저장됩니다.</p>
+      </div>
     </div>
 
     <div class="consult-key" id="sfKeyBox" hidden>
@@ -1100,6 +1170,12 @@ body.help-open{overflow:hidden}
           </div>
 
           <div class="summary" id="summary"></div>
+
+          <div class="brand-bar" id="brandBar" hidden>
+            <div class="bb-h"><span>이번 시술 브랜드</span><em id="bbStore"></em></div>
+            <div class="bb-pills" id="brandPills" role="group" aria-label="이번 시술 브랜드"></div>
+            <p class="bb-line" id="bbLine"></p>
+          </div>
 
           <div class="rows" id="rows"></div>
 
@@ -1478,6 +1554,144 @@ function damageLabel(){
 }
 
 /* =========================================================
+   3b. 염모제 브랜드 (매장별 설정 · 시술 1탭 전환)
+   ========================================================= */
+var BRAND_PRESETS = {
+  rgb: { id:'rgb', name:'RGB 원색', full:'RGB 원색 조색', ratio:1, sep:'', series:null },
+  milbon: { id:'milbon', name:'밀본', full:'밀본 올디브 · 어딕시', ratio:1, sep:'',
+    series:{ N:['N','Natural'], A:['sA','Silver'], M:['M','Emerald'], V:['P','Violet'],
+             R:['R','Red'], O:['C','Orange'], G:['Y','Gold'], BE:['CB','Copper Brown'],
+             NB:['N','Natural'], B:['LA','Silver'] } },
+  loreal: { id:'loreal', name:'로레알', full:'로레알 마지렐 · 마지패션', ratio:1.5, sep:'.',
+    series:{ N:['0','내추럴'], A:['1','애쉬'], V:['2','바이올렛'], G:['3','골드'],
+             O:['4','코퍼'], R:['6','레드'], M:['7','매트'], BE:['3','골드'],
+             NB:['0','내추럴'], B:['1','애쉬'] } },
+  wella: { id:'wella', name:'웰라', full:'웰라 콜레스톤', ratio:1, sep:'/',
+    series:{ N:['0','내추럴'], A:['1','애쉬'], V:['2','쿨·바이올렛'], G:['3','골드'],
+             O:['4','코퍼'], R:['6','레드'], M:['7','매트'], BE:['3','골드'],
+             NB:['0','내추럴'], B:['1','애쉬'] } },
+  shiseido: { id:'shiseido', name:'시세이도', full:'시세이도 프리미언스', ratio:1, sep:'',
+    series:{ N:['N','내추럴'], A:['A','애쉬'], V:['P','바이올렛'], M:['M','매트'],
+             R:['R','레드'], O:['O','오렌지'], G:['BG','베이지 골드'], BE:['BG','베이지 골드'],
+             NB:['N','내추럴'], B:['LA','라이트 애쉬'] } },
+  demi: { id:'demi', name:'데미', full:'데미 어솔트 · 아리아', ratio:1, sep:'',
+    series:{ N:['N','내추럴'], A:['A','애쉬'], M:['M','매트'], V:['V','바이올렛'],
+             R:['R','레드'], O:['O','오렌지'], G:['Y','옐로 골드'], BE:['CB','코퍼 브라운'],
+             NB:['N','내추럴'], B:['A','애쉬'] } }
+};
+var BRAND_ORDER = ['rgb','milbon','loreal','wella','shiseido','demi'];
+var BRAND_RATIOS = [1, 1.5, 2];
+
+function defaultBrandSettings(){
+  return { enabled_brands: BRAND_ORDER.slice(), default_brand: 'rgb', custom_brands: [] };
+}
+var BRAND_SETTINGS = defaultBrandSettings();
+var CUR_BRAND = 'rgb';
+
+function brandNameOk(v){
+  return String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+}
+function normalizeBrandSettings(src){
+  var base = defaultBrandSettings();
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return base;
+  var custom = [], taken = {};
+  BRAND_ORDER.forEach(function(k){ taken[k] = 1; });
+  (Array.isArray(src.custom_brands) ? src.custom_brands : []).slice(0, 10).forEach(function(c){
+    if (!c || typeof c !== 'object') return;
+    var name = brandNameOk(c.name);
+    var ratio = Number(c.ratio);
+    if (!name || BRAND_RATIOS.indexOf(ratio) < 0) return;
+    var id = String(c.id || '').trim();
+    if (!/^[a-z0-9][a-z0-9-]{0,23}$/.test(id) || taken[id]) return;
+    taken[id] = 1;
+    custom.push({ id:id, name:name, ratio:ratio });
+  });
+  var enabled = [];
+  (Array.isArray(src.enabled_brands) ? src.enabled_brands : []).slice(0, BRAND_ORDER.length + 10).forEach(function(v){
+    var id = String(v || '').trim();
+    if (!taken[id] || enabled.indexOf(id) >= 0) return;
+    enabled.push(id);
+  });
+  if (!enabled.length) return base;
+  var def = String(src.default_brand || '').trim();
+  if (enabled.indexOf(def) < 0) def = enabled[0];
+  return { enabled_brands: enabled, default_brand: def, custom_brands: custom };
+}
+function brandDef(id){
+  if (BRAND_PRESETS[id]) return BRAND_PRESETS[id];
+  for (var i=0;i<BRAND_SETTINGS.custom_brands.length;i++){
+    var c = BRAND_SETTINGS.custom_brands[i];
+    if (c.id === id) return { id:c.id, name:c.name, full:c.name, ratio:c.ratio, sep:'', note:'직접 추가', series:null, custom:true };
+  }
+  return null;
+}
+function enabledBrandDefs(){
+  var out = [];
+  BRAND_ORDER.forEach(function(id){ if (BRAND_SETTINGS.enabled_brands.indexOf(id) >= 0) out.push(BRAND_PRESETS[id]); });
+  BRAND_SETTINGS.custom_brands.forEach(function(c){ if (BRAND_SETTINGS.enabled_brands.indexOf(c.id) >= 0) out.push(brandDef(c.id)); });
+  return out;
+}
+function currentBrand(){
+  var b = brandDef(CUR_BRAND);
+  if (b) return b;
+  var list = enabledBrandDefs();
+  return list[0] || BRAND_PRESETS.rgb;
+}
+function ratioText(r){ return '1 : ' + r; }
+function brandSeries(brand, toneCode){
+  return (brand && brand.series && brand.series[toneCode]) ? brand.series[toneCode] : null;
+}
+/* 염모제 호수 표기: 로레알 6.1 · 웰라 6/1 · 밀본 6sA */
+function brandBaseCode(brand, lv, toneCode){
+  var s = brandSeries(brand, toneCode);
+  return String(lv) + ((brand && brand.sep) || '') + (s ? s[0] : toneCode);
+}
+function brandSeriesNote(brand, toneCode){
+  var s = brandSeries(brand, toneCode);
+  return s ? (((brand && brand.sep) || '') + s[0] + ' ' + s[1]) : '';
+}
+function setBrand(id){
+  if (!brandDef(id)) return;
+  CUR_BRAND = id;
+  recipeDirty = false;
+  renderBrandBar();
+  renderRecipe();
+  toast(brandDef(id).name + ' · ' + ratioText(brandDef(id).ratio) + ' 기준으로 다시 계산했습니다.');
+}
+function renderBrandBar(){
+  var bar = $('brandBar'), box = $('brandPills'), line = $('bbLine');
+  if (!bar || !box) return;
+  var list = enabledBrandDefs();
+  if (!list.length){ bar.hidden = true; return; }
+  bar.hidden = false;
+  box.innerHTML = '';
+  list.forEach(function(b){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bb-pill';
+    btn.setAttribute('aria-pressed', String(b.id === currentBrand().id));
+    btn.innerHTML = '<span>' + esc(b.name) + '</span><small>' + ratioText(b.ratio) + '</small>';
+    btn.addEventListener('click', function(){ if (b.id !== CUR_BRAND) setBrand(b.id); });
+    box.appendChild(btn);
+  });
+  var cur = currentBrand();
+  if ($('bbStore')) $('bbStore').textContent = storeId();
+  if (line){
+    var codes = cur.series ? Object.keys(cur.series).map(function(k){ return cur.series[k][0]; }) : null;
+    line.innerHTML = '<b>' + esc(cur.full) + '</b> · 염모제 : 산화제 = <b>' + ratioText(cur.ratio) + '</b>'
+      + (codes ? ' · 계열 ' + esc(codes.join(' / ')) : ' · 원색 비율 조색');
+  }
+}
+function applyBrandSettings(settings, useDefault){
+  BRAND_SETTINGS = normalizeBrandSettings(settings);
+  if (useDefault || BRAND_SETTINGS.enabled_brands.indexOf(CUR_BRAND) < 0){
+    CUR_BRAND = BRAND_SETTINGS.default_brand;
+  }
+  renderBrandBar();
+  if (useDefault) renderAll();
+}
+
+/* =========================================================
    4. recipe engine
    ========================================================= */
 function computeRecipe(){
@@ -1490,13 +1704,16 @@ function computeRecipe(){
   var grams = gramsNow();
 
   /* --- 산화제 --- */
+  var brand = currentBrand();
   var dev;
   if (diff <= 0) dev = 3;
   else if (diff <= 2) dev = 6;
   else dev = 9;
   if (state.gray > 0 && diff <= 0) dev = 6;
   if (state.damage === 'damaged' && dev > 6) dev = 6;
-  var ratio = (dev === 9) ? 1.5 : 1;
+  var stdRatio = (dev === 9) ? 1.5 : 1;
+  /* 브랜드가 정한 산화제 비율(1:1 / 1:1.5 / 1:2)이 우선한다 */
+  var ratio = BRAND_RATIOS.indexOf(Number(brand.ratio)) >= 0 ? Number(brand.ratio) : stdRatio;
 
   /* --- 총 염모제량 --- */
   var dye = grams * 0.55;
@@ -1514,7 +1731,8 @@ function computeRecipe(){
       : { code:'VI', name:'바이올렛', hex:'#5C3F86' };
     var pct = 0.04 + 0.08*need + (state.gray > 0 ? 0.02 : 0) + Math.max(0, diff)*0.015;
     pct = clamp(pct, 0.03, 0.16);
-    neutral = { code:mix.code, name:mix.name, hex:mix.hex, g:Math.max(1, Math.round(dyeTotal*pct)), pct:pct };
+    neutral = { code:mix.code, name:mix.name, hex:mix.hex, g:Math.max(1, Math.round(dyeTotal*pct)), pct:pct,
+      series: brandSeriesNote(brand, isBlue ? 'B' : 'V') };
   }
 
   /* --- 새치용 내추럴 베이스 --- */
@@ -1535,6 +1753,9 @@ function computeRecipe(){
   var total = dyeTotal + devG;
 
   var baseCode = String(tLv) + tone.code;
+  var baseBrandCode = brandBaseCode(brand, tLv, tone.code);
+  var seriesNote = brandSeriesNote(brand, tone.code);
+  var natCode = brandBaseCode(brand, tLv, 'N');
 
   /* --- 안내 --- */
   var notes = [];
@@ -1546,6 +1767,8 @@ function computeRecipe(){
   if (state.damage === 'damaged') notes.push('손상모: 산화제를 6% 이하로 낮췄습니다. 3%로 나누어 시술하거나 단백질 처방을 병행하세요.');
   if (total > 110) notes.push('배합량이 110g을 넘습니다. 2회로 나누어 배합하면 발색 편차와 흘러내림을 줄일 수 있습니다.');
   if (tone.cool >= 0.25 && neutral) notes.push('목표의 '+tone.name+' 톤을 살리려면 '+neutral.name+' 믹스톤을 <b>10분 전</b>에 넣어 섞으세요. 미리 섞으면 발색이 약해집니다.');
+  if (dev === 9 && ratio === 1) notes.push('9% 산화제는 보통 <b>1 : 1.5</b>로 풀지만, '+esc(brand.name)+' 기준 <b>1 : 1</b>로 계산했습니다. 브랜드 지침을 확인하세요.');
+  else if (ratio !== stdRatio) notes.push(esc(brand.name)+' 기준 <b>염모제 : 산화제 = 1 : '+ratio+'</b> — 산화제 <b>'+devG+'g</b>으로 계산했습니다.');
   if (!notes.length) notes.push('표준 배합 범위입니다. 브랜드 점도와 모질에 따라 ±10% 조정하세요.');
 
   var time = dev === 3 ? '25~30분' : dev === 6 ? '30~35분' : '35~40분';
@@ -1553,7 +1776,9 @@ function computeRecipe(){
 
   return {
     tLv:tLv, tExact:tExact, tone:tone, diff:diff, dev:dev, ratio:ratio,
-    dyeTotal:dyeTotal, baseG:baseG, baseCode:baseCode, neutral:neutral, natG:natG,
+    dyeTotal:dyeTotal, baseG:baseG, baseCode:baseCode, baseBrandCode:baseBrandCode,
+    seriesNote:seriesNote, natCode:natCode, brand:brand,
+    neutral:neutral, natG:natG,
     devG:devG, total:total, grams:grams, warm:warm, notes:notes, time:time,
     grayShare:grayShare
   };
@@ -1711,18 +1936,18 @@ function renderRecipe(){
     flag.className = 'flag ok';
     flag.textContent = '표준 배합';
   }
-  $('rcpSub').textContent = '현재 ' + state.currentLevel + '레벨 · 새치 ' + Math.round(state.gray*100) + '% · ' + grams + 'g · 목표 ' + R.tLv + '레벨 기준';
+  $('rcpSub').textContent = '현재 ' + state.currentLevel + '레벨 · 새치 ' + Math.round(state.gray*100) + '% · ' + grams + 'g · 목표 ' + R.tLv + '레벨 기준 · ' + R.brand.name;
 
   /* flow */
   $('flowCur').style.background = rgbCss(cur);
   $('flowTgt').style.background = rgbCss(t);
-  $('flowTxt').textContent = state.currentLevel + ' → ' + R.tLv + '레벨 · ' + R.baseCode + ' ' + R.tone.name;
+  $('flowTxt').textContent = state.currentLevel + ' → ' + R.tLv + '레벨 · ' + R.baseBrandCode + ' ' + R.tone.name;
   $('flowSub').textContent = grams + 'g 모발 · 새치 ' + Math.round(state.gray*100) + '% · 손상도 ' + damageLabel();
 
   /* summary */
   var sum = [
     ['LEVEL', state.currentLevel + '→' + R.tLv, (R.diff>0?'+'+R.diff:R.diff)+' 레벨'],
-    ['BASE', R.baseCode, R.tone.name],
+    ['BASE', R.baseBrandCode, R.tone.name],
     ['DEV', R.dev + '%', '1 : ' + R.ratio],
     ['TOTAL', R.total + 'g', '방치 ' + R.time]
   ];
@@ -1734,13 +1959,13 @@ function renderRecipe(){
   var rows = [];
   rows.push({
     lb:'메인 베이스 염모제',
-    nm:'<b>'+R.baseCode+'</b> <em>'+R.tone.name+' '+R.tLv+'레벨</em>',
+    nm:'<b>'+R.baseBrandCode+'</b> <em>'+R.tone.name+' '+R.tLv+'레벨'+(R.seriesNote ? ' · '+esc(R.seriesNote) : '')+'</em>',
     g:R.baseG
   });
   if (R.neutral){
     rows.push({
       lb:'보색 · 믹스톤',
-      nm:'<span class="dotaccent" style="background:'+R.neutral.hex+'"></span><b>'+R.neutral.name+' 믹스톤</b> <em>'+(WARM_LABEL[R.warm]||R.warm)+' 중화 · 약 '+Math.round(R.neutral.pct*100)+'%</em>',
+      nm:'<span class="dotaccent" style="background:'+R.neutral.hex+'"></span><b>'+R.neutral.name+' 믹스톤</b> <em>'+(R.neutral.series ? esc(R.neutral.series)+' · ' : '')+(WARM_LABEL[R.warm]||R.warm)+' 중화 · 약 '+Math.round(R.neutral.pct*100)+'%</em>',
       g:R.neutral.g
     });
   } else {
@@ -1753,7 +1978,7 @@ function renderRecipe(){
   if (state.gray > 0){
     rows.push({
       lb:'새치 커버 내추럴 베이스',
-      nm:'<b>'+R.tLv+'N</b> <em>내추럴 · 새치 '+Math.round(state.gray*100)+'% 커버</em>',
+      nm:'<b>'+R.natCode+'</b> <em>내추럴 · 새치 '+Math.round(state.gray*100)+'% 커버</em>',
       g:R.natG
     });
   } else {
@@ -1765,7 +1990,7 @@ function renderRecipe(){
   }
   rows.push({
     lb:'산화제 (크림)',
-    nm:'<b>'+R.dev+'%</b> <em>염모제 : 산화제 = 1 : '+R.ratio+'</em>',
+    nm:'<b>'+R.dev+'%</b> <em>'+esc(R.brand.name)+' 기준 · 염모제 : 산화제 = 1 : '+R.ratio+'</em>',
     g:R.devG
   });
 
@@ -2037,9 +2262,10 @@ function copyText(txt){
 function recipeLines(){
   var R = lastR; if (!R) return [];
   var L = [];
-  L.push('· 메인 베이스  ' + R.baseCode + ' ' + R.tone.name + '  ' + R.baseG + 'g');
-  L.push('· 믹스톤      ' + (R.neutral ? R.neutral.name + ' 믹스톤  ' + R.neutral.g + 'g' : '없음'));
-  L.push('· 새치 베이스  ' + (state.gray > 0 ? R.tLv + 'N 내추럴  ' + R.natG + 'g' : '해당 없음'));
+  L.push('· 브랜드      ' + R.brand.full + '  (염모제 : 산화제 = 1 : ' + R.ratio + ')');
+  L.push('· 메인 베이스  ' + R.baseBrandCode + ' ' + R.tone.name + (R.seriesNote ? ' (' + R.seriesNote + ')' : '') + '  ' + R.baseG + 'g');
+  L.push('· 믹스톤      ' + (R.neutral ? R.neutral.name + ' 믹스톤' + (R.neutral.series ? ' (' + R.neutral.series + ')' : '') + '  ' + R.neutral.g + 'g' : '없음'));
+  L.push('· 새치 베이스  ' + (state.gray > 0 ? R.natCode + ' 내추럴  ' + R.natG + 'g' : '해당 없음'));
   L.push('· 산화제      ' + R.dev + '%  ' + R.devG + 'g  (1:' + R.ratio + ')');
   L.push('· 총 배합량   ' + R.total + 'g  /  방치 ' + R.time);
   if (R.diff >= 3) L.push('※ ' + R.diff + '레벨 차이 — 탈색 선행 권장');
@@ -2113,8 +2339,10 @@ function makeRecord(){
     targetHex: rgb2hex(state.target[0],state.target[1],state.target[2]),
     targetName: state.preset ? state.preset.name : R.tone.name,
     style: handoffLabel(),
+    brand: { id: R.brand.id, name: R.brand.name, full: R.brand.full, ratio: R.ratio, custom: !!R.brand.custom },
     recipe: {
       baseCode: R.baseCode, baseName: R.tone.name, baseG: R.baseG,
+      brandId: R.brand.id, brandName: R.brand.name, brandBaseCode: R.baseBrandCode,
       neutralCode: R.neutral ? R.neutral.code : null,
       neutralName: R.neutral ? R.neutral.name : null,
       neutralG: R.neutral ? R.neutral.g : 0,
@@ -2215,6 +2443,10 @@ function loadRecord(rec){
   if (srcCanvas) drawShot();
   syncTargetInputs();
   paintPresets();
+  if (rec.brand && rec.brand.id && brandDef(rec.brand.id) && BRAND_SETTINGS.enabled_brands.indexOf(rec.brand.id) >= 0){
+    CUR_BRAND = rec.brand.id;
+    renderBrandBar();
+  }
   renderAll();
   resetScale();
   if (rec.recipeText){ $('recRecipe').value = rec.recipeText; recipeDirty = true; }
@@ -2240,6 +2472,7 @@ function loadRecord(rec){
 function recLine(rec){
   var r = rec.recipe || {};
   var parts = [(rec.currentLevel||'?') + '→' + (r.tLv||'?')];
+  if (rec.brand && rec.brand.name) parts.push(rec.brand.name + (rec.brand.ratio ? ' 1:' + rec.brand.ratio : ''));
   if (r.baseCode) parts.push(r.baseCode);
   if (r.neutralName) parts.push(r.neutralName + ' ' + r.neutralG + 'g');
   if (r.total) parts.push(r.total + 'g');
@@ -2279,7 +2512,7 @@ function renderRecords(){
     info.className = 'info';
     var b = document.createElement('b'); b.textContent = rec.name || '이름 없음';
     var meta = document.createElement('span'); meta.className = 'meta';
-    meta.textContent = fmtDate(rec.date) + (rec.style ? ' · ' + rec.style : '');
+    meta.textContent = fmtDate(rec.date) + (rec.style ? ' · ' + rec.style : '') + (rec.brand && rec.brand.name ? ' · ' + rec.brand.name : '');
     var ln = document.createElement('div'); ln.className = 'ln';
     ln.textContent = recLine(rec) + (rec.actualNote ? ' · ' + rec.actualNote : '');
     info.appendChild(b); info.appendChild(meta); info.appendChild(ln);
@@ -2638,10 +2871,10 @@ function buildScaleSteps(){
   var R = lastR;
   if (!R){ scale.steps = []; return; }
   var s = [];
-  if (R.baseG > 0) s.push({ key:'base', name:'메인 베이스 염모제', sub:R.baseCode + ' ' + R.tone.name, g:R.baseG, code:R.baseCode });
+  if (R.baseG > 0) s.push({ key:'base', name:'메인 베이스 염모제', sub:R.baseBrandCode + ' ' + R.tone.name, g:R.baseG, code:R.baseCode });
   if (R.neutral && R.neutral.g > 0) s.push({ key:'mix', name:'보색 믹스톤', sub:R.neutral.name + ' 믹스톤', g:R.neutral.g, code:R.neutral.code });
-  if (state.gray > 0 && R.natG > 0) s.push({ key:'nat', name:'새치 내추럴 베이스', sub:R.tLv + 'N 내추럴', g:R.natG, code:R.tLv + 'N' });
-  if (R.devG > 0) s.push({ key:'dev', name:'산화제', sub:R.dev + '% · 염모제 1 : ' + R.ratio, g:R.devG, code:'DEV' + R.dev });
+  if (state.gray > 0 && R.natG > 0) s.push({ key:'nat', name:'새치 내추럴 베이스', sub:R.natCode + ' 내추럴', g:R.natG, code:R.tLv + 'N' });
+  if (R.devG > 0) s.push({ key:'dev', name:'산화제', sub:R.dev + '% · ' + R.brand.name + ' 1 : ' + R.ratio, g:R.devG, code:'DEV' + R.dev });
   scale.steps = s;
   if (scale.idx > s.length - 1) scale.idx = Math.max(0, s.length - 1);
 }
@@ -3974,7 +4207,7 @@ function customerLink(){
 
 function isHttpish(v){ return /^https?:\/\//i.test(String(v || '').trim()); }
 
-function fillStoreForm(s){
+function fillStoreForm(s, resetBrand){
   if (!s) return;
   STORE_LOADED = s;
   var name = String(s.name || '').trim();
@@ -3991,6 +4224,120 @@ function fillStoreForm(s){
     var el = $(p[1]);
     if (el) el.value = sns[p[0]] || '';
   });
+  if ($('sfBrandPick')){
+    SF_BRANDS = normalizeBrandSettings(s.brand_settings);
+    renderBrandForm();
+    applyBrandSettings(SF_BRANDS, true);
+  }
+}
+
+/* ---------- 매장 브랜드 설정 폼 ---------- */
+var SF_BRANDS = defaultBrandSettings();
+
+function brandFormList(){
+  var out = [];
+  BRAND_ORDER.forEach(function(id){ out.push(BRAND_PRESETS[id]); });
+  SF_BRANDS.custom_brands.forEach(function(c){ out.push({ id:c.id, name:c.name, ratio:c.ratio, custom:true }); });
+  return out;
+}
+
+function renderBrandForm(){
+  var pick = $('sfBrandPick');
+  if (!pick) return;
+  pick.innerHTML = '';
+  brandFormList().forEach(function(b){
+    var on = SF_BRANDS.enabled_brands.indexOf(b.id) >= 0;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'brand-pick';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.innerHTML = '<span>' + esc(b.name) + '</span><em>' + ratioText(b.ratio) + '</em>';
+    btn.addEventListener('click', function(){ toggleBrand(b.id); });
+    pick.appendChild(btn);
+  });
+
+  var sel = $('sfBrandDefault');
+  if (sel){
+    sel.innerHTML = '';
+    var enabled = [];
+    brandFormList().forEach(function(b){ if (SF_BRANDS.enabled_brands.indexOf(b.id) >= 0) enabled.push(b); });
+    if (!enabled.length) enabled = [BRAND_PRESETS.rgb];
+    enabled.forEach(function(b){
+      var o = document.createElement('option');
+      o.value = b.id;
+      o.textContent = b.name + ' · ' + ratioText(b.ratio);
+      sel.appendChild(o);
+    });
+    if (SF_BRANDS.enabled_brands.indexOf(SF_BRANDS.default_brand) < 0) SF_BRANDS.default_brand = enabled[0].id;
+    sel.value = SF_BRANDS.default_brand;
+  }
+
+  var box = $('sfBrandCustoms');
+  if (box){
+    box.innerHTML = '';
+    SF_BRANDS.custom_brands.forEach(function(c){
+      var row = document.createElement('div');
+      row.className = 'brand-custom';
+      row.innerHTML = '<b>' + esc(c.name) + '</b><em>' + ratioText(c.ratio)
+        + (SF_BRANDS.enabled_brands.indexOf(c.id) >= 0 ? ' · 사용' : ' · 미사용') + '</em>';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '삭제';
+      del.addEventListener('click', function(){ removeCustomBrand(c.id); });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+}
+
+function toggleBrand(id){
+  var i = SF_BRANDS.enabled_brands.indexOf(id);
+  if (i >= 0){
+    if (SF_BRANDS.enabled_brands.length === 1){ sfMsg('브랜드를 하나 이상 선택해야 합니다.', true); return; }
+    SF_BRANDS.enabled_brands.splice(i, 1);
+    if (SF_BRANDS.default_brand === id) SF_BRANDS.default_brand = SF_BRANDS.enabled_brands[0];
+  } else {
+    SF_BRANDS.enabled_brands.push(id);
+  }
+  sfMsg('');
+  renderBrandForm();
+}
+
+function addCustomBrand(){
+  var name = brandNameOk($('sfBrandName').value);
+  if (!name){ sfMsg('브랜드명을 입력하세요.', true); $('sfBrandName').focus(); return; }
+  if (SF_BRANDS.custom_brands.length >= 10){ sfMsg('직접 추가 브랜드는 10개까지입니다.', true); return; }
+  var ratio = Number($('sfBrandRatio').value);
+  if (BRAND_RATIOS.indexOf(ratio) < 0) ratio = 1;
+  var id = 'c-' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 36).toString(36);
+  SF_BRANDS.custom_brands.push({ id:id, name:name, ratio:ratio });
+  SF_BRANDS.enabled_brands.push(id);
+  $('sfBrandName').value = '';
+  renderBrandForm();
+  sfMsg('‘' + name + '’ 브랜드를 추가했습니다. 아래 매장 정보 저장을 누르면 이 매장에 저장됩니다.');
+}
+
+function removeCustomBrand(id){
+  var c = null;
+  SF_BRANDS.custom_brands.forEach(function(x){ if (x.id === id) c = x; });
+  if (!c) return;
+  if (SF_BRANDS.enabled_brands.length === 1 && SF_BRANDS.enabled_brands.indexOf(id) >= 0){
+    sfMsg('브랜드를 하나 이상 선택해야 합니다.', true); return;
+  }
+  SF_BRANDS.custom_brands = SF_BRANDS.custom_brands.filter(function(x){ return x.id !== id; });
+  SF_BRANDS.enabled_brands = SF_BRANDS.enabled_brands.filter(function(x){ return x !== id; });
+  if (SF_BRANDS.default_brand === id) SF_BRANDS.default_brand = SF_BRANDS.enabled_brands[0] || 'rgb';
+  renderBrandForm();
+  sfMsg('‘' + c.name + '’ 브랜드를 목록에서 뺐습니다. 매장 정보 저장을 눌러 반영하세요.');
+}
+
+function brandFormPayload(){
+  var def = $('sfBrandDefault') ? $('sfBrandDefault').value : SF_BRANDS.default_brand;
+  return {
+    enabled_brands: SF_BRANDS.enabled_brands.slice(),
+    default_brand: SF_BRANDS.enabled_brands.indexOf(def) >= 0 ? def : SF_BRANDS.enabled_brands[0],
+    custom_brands: SF_BRANDS.custom_brands.map(function(c){ return { id:c.id, name:c.name, ratio:c.ratio }; })
+  };
 }
 
 function loadStoreForm(){
@@ -4050,6 +4397,7 @@ function saveStoreForm(){
     naver_booking_url: book,
     sns: sns
   };
+  if ($('sfBrandPick')) body.brand_settings = brandFormPayload();
   var btn = $('sfSave');
   btn.disabled = true;
   sfMsg('저장 중…');
@@ -4085,8 +4433,15 @@ function wireStore(){
   if (!$('card-store')) return;
   $('sfSave').addEventListener('click', saveStoreForm);
   $('sfReset').addEventListener('click', function(){
-    if (STORE_LOADED) { fillStoreForm(STORE_LOADED); sfMsg('마지막으로 저장된 값으로 되돌렸습니다.'); }
+    if (STORE_LOADED) { fillStoreForm(STORE_LOADED, true); sfMsg('마지막으로 저장된 값으로 되돌렸습니다.'); }
     else loadStoreForm();
+  });
+  if ($('sfBrandAdd')) $('sfBrandAdd').addEventListener('click', addCustomBrand);
+  if ($('sfBrandName')) $('sfBrandName').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); addCustomBrand(); }
+  });
+  if ($('sfBrandDefault')) $('sfBrandDefault').addEventListener('change', function(){
+    SF_BRANDS.default_brand = this.value;
   });
   $('sfKeySave').addEventListener('click', function(){
     var k = $('sfKey').value.trim();
@@ -4217,6 +4572,8 @@ function init(){
   wireConsult();
   wireStore();
   wireHelp();
+  renderBrandForm();
+  renderBrandBar();
   checkStoreLock();
   takeHandoffPhoto();
   if ($('fromClose')) $('fromClose').addEventListener('click', function(){
