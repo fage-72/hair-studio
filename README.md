@@ -99,4 +99,20 @@ python3 tools/make-icons.py <원본.png> icons/admin    # 디자이너용
 
 ### 상담 데이터의 지점 표시
 
-상담을 보낼 때 `store_id`(`POST /api/consult`)가, 목록을 불러올 때 `store_id` 쿼리(`GET /api/consults?limit=30&store_id=juno`)가 함께 전달됩니다. 현재 Worker는 이 값을 저장하지 않아도 그대로 동작하며, 나중에 Worker·D1에 `store_id` 열을 추가하면 지점별로 상담을 나눠 볼 수 있습니다.
+상담은 `consults.store_id` 로 지점별로 저장·분리됩니다(`POST /api/consult` 의 `store_id`, `GET /api/consults?store=<지점ID>`). 매장 정보·관리자 코드는 D1 `store_profiles` 에 있습니다.
+
+### 👑 총괄 관리자 페이지 (`master.html`)
+
+주소: **https://hair.sajangtip.com/master.html** (마스터 코드로 입장)
+
+- **새 매장 오픈**: 매장 ID · 매장명 · 매장 확인 코드(자동 생성) · 만료일(`+1개월`/`+3개월`/`+1년`/`무제한`/직접 입력) · 구독 메모 → 바로 손님 화면이 열립니다.
+- **등록된 매장 목록**: 상태 배지(이용 중 / 만료됨 / 일시정지), 만료일 D-day, 누적 상담 수, 매장 확인 코드, 손님용 링크 · QR · 복사, 매장 관리자 링크, **+1개월 연장 / 일시정지↔다시 열기 / 만료일 변경 / 삭제**.
+- **자동 잠금**: 만료일이 지나면(다음 날 0시, KST) 손님 화면과 매장 관리자 화면이 잠기고 상담 접수·조회가 `403 store_expired` 로 막힙니다. `active=0` 이면 `403 store_suspended`.
+
+마스터 API (마스터 코드 또는 `X-Worker-Key` 만):
+
+| 메서드 | 경로 | 하는 일 |
+|---|---|---|
+| `GET` | `/api/master/stores` | 전체 매장 + 상태·상담 수·관리자 코드 |
+| `POST` | `/api/master/store` | 매장 신규 오픈·수정 (`store_id`, `name`, `admin_code`, `active`, `expires_at`, `plan_note`) |
+| `DELETE` | `/api/master/store?store=<id>` | 테스트 매장 삭제 (`juno` 는 삭제 불가) |

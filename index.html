@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest-client.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/client-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/client-192.png">
-<script src="store-config.js?v=hs-2026-12-11-4" defer></script>
-<script src="pwa-install.js?v=hs-2026-12-11-4" defer></script>
+<script src="store-config.js?v=hs-2026-12-11-5" defer></script>
+<script src="pwa-install.js?v=hs-2026-12-11-5" defer></script>
 <title>주노헤어 스타일 · 헤어 스튜디오</title>
 <style>
 :root{
@@ -626,6 +626,18 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
  background:var(--ink); color:var(--ivory); border:1px solid var(--ink); font-size:14px; font-weight:600;
  flex:0 0 auto; box-shadow:0 -8px 14px -10px rgba(0,0,0,.28)}
 .help-ok:active{opacity:.85}
+
+/* 매장 이용 잠금(만료·일시정지) 안내 */
+.lockbox{display:flex; gap:10px; align-items:flex-start; margin:10px 0; padding:11px 12px;
+ border-radius:8px; background:#FDECEA; border:1px solid #F3C9C3; color:#8C1D18; line-height:1.5}
+.lockbox[hidden]{display:none}
+.lockbox .ic{font-size:16px; line-height:1.2}
+.lockbox b{display:block; font-size:13px; margin-bottom:2px}
+.lockbox .tx{font-size:12px}
+@media (prefers-color-scheme:dark){
+ .lockbox{background:#3B1F1C; border-color:#6B3A32; color:#FFB4AB}
+}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -696,6 +708,14 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
   </section>
 
   <div class="panel" id="panel">
+
+    <div class="lockbox" id="lockBox" hidden>
+      <span class="ic">🔒</span>
+      <div>
+        <b id="lockTitle">이 매장은 지금 이용할 수 없습니다</b>
+        <span class="tx" id="lockText"></span>
+      </div>
+    </div>
 
     <div class="modes" id="modes" role="tablist" aria-label="체험 종류">
       <button class="mode-btn" role="tab" data-mode="style" aria-selected="true">✂ 헤어스타일</button>
@@ -3396,6 +3416,7 @@ function consultStatus(msg, warn){
 function sendConsult(opts){
   opts = opts || {};
   var btn = $('consultSend');
+  if (STORE_LOCKED){ consultStatus('이 매장은 지금 상담을 받을 수 없습니다. 매장에 문의해 주세요.', true); return; }
   if (!photoCanvas){ consultStatus('먼저 사진을 올려 주세요.', true); return; }
   var st = opts.style || (state.styleId ? byId[state.styleId] : null);
   var colorHex, colorName;
@@ -3558,8 +3579,36 @@ function loadStore(){
     return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
   })
     .then(function(r){ return r.json().catch(function(){ return {}; }); })
-    .then(function(j){ if (j && j.ok && j.store) renderStore(j.store); })
+    .then(function(j){ if (j && j.ok && j.store){ renderStore(j.store); applyStoreLock(j.store); } })
     .catch(function(){ /* 매장 정보가 없어도 앱은 그대로 쓴다 */ });
+}
+
+/* ---------- 매장 이용 잠금 (일시정지·만료) ---------- */
+var STORE_LOCKED = false;
+
+function storeLockText(s){
+  if (s && s.active === 0) return '매장이 일시정지되었습니다. 매장 관리자에게 문의해 주세요.';
+  if (s && s.expires_at) return '이용 기간이 ' + s.expires_at + '까지였습니다. 기간이 지나 상담 보내기가 잠겼습니다.';
+  return '이 매장은 지금 이용할 수 없습니다. 매장에 문의해 주세요.';
+}
+
+function applyStoreLock(s){
+  var on = !!(s && s.enabled === false);
+  STORE_LOCKED = on;
+  var box = $('lockBox');
+  var btn = $('consultSend');
+  if (box){
+    box.hidden = !on;
+    if (on){
+      if ($('lockTitle')) $('lockTitle').textContent = (s.active === 0) ? '이 매장은 일시정지 상태입니다' : '이 매장의 이용 기간이 만료되었습니다';
+      if ($('lockText')) $('lockText').textContent = storeLockText(s);
+    }
+  }
+  if (btn){
+    btn.disabled = on;
+    btn.textContent = on ? '🔒 지금은 상담을 보낼 수 없습니다' : '💇 디자이너에게 보내기 (상담 QR)';
+  }
+  if (on) consultStatus(storeLockText(s), true);
 }
 
 function loadStoreAfterConfig(){
