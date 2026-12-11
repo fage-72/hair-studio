@@ -3937,13 +3937,18 @@ function applyStoreLock(s){
 }
 
 function checkStoreLock(){
-  var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
-  ready.then(function(){
-    return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
-  })
-    .then(function(r){ return r.json().catch(function(){ return {}; }); })
-    .then(function(j){ if (j && j.ok && j.store) applyStoreLock(j.store); })
-    .catch(function(){ /* 잠금 확인 실패는 화면을 막지 않는다 */ });
+  // store-config.js는 defer라 이 스크립트(init)보다 늦게 실행된다 → HSStore 준비 뒤에 확인
+  function run(){
+    var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
+    ready.then(function(){
+      return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
+    })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){ if (j && j.ok && j.store) applyStoreLock(j.store); })
+      .catch(function(){ /* 잠금 확인 실패는 화면을 막지 않는다 */ });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
 }
 
 /* =========================================================
