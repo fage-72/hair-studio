@@ -2479,7 +2479,7 @@ function recLine(rec){
   var r = rec.recipe || {};
   var parts = [(rec.currentLevel||'?') + '→' + (r.tLv||'?')];
   if (rec.brand && rec.brand.name) parts.push(rec.brand.name + (rec.brand.ratio ? ' 1:' + rec.brand.ratio : ''));
-  if (r.baseCode) parts.push(r.baseCode);
+  if (r.brandBaseCode || r.baseCode) parts.push(r.brandBaseCode || r.baseCode);
   if (r.neutralName) parts.push(r.neutralName + ' ' + r.neutralG + 'g');
   if (r.total) parts.push(r.total + 'g');
   if (rec.cost && rec.cost.actual != null) parts.push('약제 ' + won(rec.cost.actual) + '원');
