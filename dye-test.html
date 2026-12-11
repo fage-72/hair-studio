@@ -1962,9 +1962,8 @@ function maskFor(ref){
     if (d[p + 3] < 40) continue;
     r = d[p]; g = d[p + 1]; b = d[p + 2];
     L = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (near || L < darkCut){
-      // 거의 무채색이거나 아주 어두운 머리카락은 밝기만 본다(어두운 머리카락의 색상은 믿기 어렵다).
-      wgt = 1 - smoothstep(0.80, 2.30, Math.abs(L - refL) / lTol);
+    if (near){
+      wgt = 1 - smoothstep(0.72, 1.75, Math.abs(L - refL) / lTol);
     } else {
       c = hsl(r, g, b);
       dl = Math.abs(L - refL) / lTol;
@@ -2013,6 +2012,24 @@ function maskFor(ref){
     if (res.cov >= 0.004 && res.cov <= 0.45){ mask = res.mask; break; }
   }
   if (!mask) mask = raw;
+
+  // 아주 어두운 머리카락 결은 이어진 곳에서만 채운다 — 눈썹·속눈썹처럼 떨어진 어두운 부분은 남긴다.
+  for (var pass = 0; pass < 6; pass++){
+    var changed = 0;
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (mask[i]) continue;
+        var p4 = i * 4;
+        if (d[p4 + 3] < 40) continue;
+        if (0.299*d[p4] + 0.587*d[p4+1] + 0.114*d[p4+2] >= darkCut) continue;
+        if ((x > 0 && mask[i-1]) || (x < w-1 && mask[i+1]) || (y > 0 && mask[i-w]) || (y < h-1 && mask[i+w])){
+          mask[i] = 200; changed++;
+        }
+      }
+    }
+    if (!changed) break;
+  }
 
   // 경계를 살짝 풀어 준다 (가로·세로 3탭 평균)
   var tmp = new Uint8Array(n), a0, a1, a2, b0, b1, b2;
