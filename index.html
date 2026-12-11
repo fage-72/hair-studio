@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>헤어 스튜디오</title>
+<meta name="theme-color" content="#F6F1E7">
+<meta name="theme-color" content="#17120F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="헤어 스타일">
+<meta name="application-name" content="주노헤어 스타일">
+<link rel="manifest" href="manifest-client.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/client-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/client-192.png">
+<script src="store-config.js" defer></script>
+<script src="pwa-install.js" defer></script>
+<title>주노헤어 스타일 · 헤어 스튜디오</title>
 <style>
 :root{
   --ivory:#F6F1EA; --ink:#1E1C1A; --brass:#B9925F; --rose:#C08A7D;
@@ -64,7 +76,7 @@ body.tight .upload{min-height:42px; font-size:13.5px; padding:0 16px}
   gap:10px; padding:10px 2px 8px;
 }
 .brand{display:flex; align-items:center; gap:9px; min-width:0}
-.brand-mark{color:var(--brass); font-size:16px; letter-spacing:-2px; line-height:1}
+.brand-mark{color:var(--store-accent, var(--brass)); font-size:16px; letter-spacing:-2px; line-height:1}
 .brand h1{
   font-family:'Hahmlet', serif; font-weight:500; font-size:17px; letter-spacing:.01em;
   white-space:nowrap
@@ -90,6 +102,13 @@ a.tbtn:active{background:rgba(185,146,95,.16)}
 }
 .tbtn:active{background:var(--line)}
 .tbtn.on{background:var(--ink); border-color:var(--ink); color:var(--ivory)}
+.tbtn-install{border-color:rgba(185,146,95,.55); color:var(--brass); font-weight:600}
+.tbtn-install[hidden]{display:none}
+.tbtn-install:active{background:rgba(185,146,95,.16)}
+@media (max-width: 430px){
+  .tbtn-install{padding:7px 9px}
+  .tbtn-install .pi-t{display:none}
+}
 
 /* ---------- mirror ---------- */
 .mirror-box{flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding:2px 0 6px}
@@ -530,11 +549,12 @@ body.aimode .tile .chk{display:block}
       <div class="brand">
         <span class="brand-mark">✂</span>
         <div>
-          <h1>헤어 스튜디오</h1>
-          <div class="brand-sub">Salon Mirror</div>
+          <h1 data-store="name">주노헤어</h1>
+          <div class="brand-sub"><span data-store="brand">JUNO HAIR</span> · Salon Mirror</div>
         </div>
       </div>
       <div class="top-actions">
+        <button class="tbtn tbtn-install" id="installBtn" type="button" aria-label="앱 설치" hidden>📲 <span class="pi-t">앱 설치</span></button>
         <label class="tbtn" id="photoBtn" for="file" role="button" tabindex="0">사진</label>
         <button class="tbtn" id="holdBtn" aria-pressed="false">원본 보기</button>
         <button class="tbtn" id="saveBtn">저장</button>
@@ -790,6 +810,9 @@ body.aimode .tile .chk{display:block}
 'use strict';
 
 var API = 'https://hair-studio.shootjh.workers.dev';
+
+/* 지금 열려 있는 매장 ID (store-config.js가 URL의 ?store= 로 정한다) */
+function storeId(){ return (window.HSStore && window.HSStore.id) || 'juno'; }
 
 var CATALOG = [
   {no:1, id:"bob-classic", name:"클래식 단발", cat:"단발", opening:{cx:0.5117, cy:0.5238, w:0.3684, h:0.5383}},
@@ -3250,7 +3273,8 @@ function sendConsult(opts){
       hair_hex: hair ? rgbHex(hair) : '',
       hair_level: hair ? hairLevelOf(hair[0], hair[1], hair[2]) : null,
       photo: r[0] || '',
-      preview: r[1] || ''
+      preview: r[1] || '',
+      store_id: storeId()
     };
     return fetch(API + '/api/consult', {
       method: 'POST',
