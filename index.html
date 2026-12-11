@@ -900,8 +900,8 @@ function fitView(){
   document.body.classList.toggle('nophoto', !photoCanvas);
   var host = dye ? $('dyeBox') : $('mirrorBox');
   var box = host.getBoundingClientRect();
-  var availW = Math.max(60, box.width - 30);
-  var availH = Math.max(60, box.height - 38);
+  var availW = Math.max(60, box.width - 34);
+  var availH = Math.max(60, box.height - 56);
   var ar = dye ? (dyeAR || (photoCanvas ? photoW/photoH : 1.15)) : (photoCanvas ? photoW/photoH : 1.15);
   var w = availW, h = w/ar;
   if (h > availH){ h = availH; w = h*ar; }
