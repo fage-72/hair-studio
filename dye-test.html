@@ -1951,6 +1951,7 @@ function maskFor(ref){
 
   var n = w * h;
   var raw = new Uint8Array(n);
+  var skin = new Uint8Array(n);
   var near = rh.s < 0.20;
   var lTol = Math.max(24, refL * 0.55);
   var darkCut = refL * 0.62;
@@ -1970,11 +1971,35 @@ function maskFor(ref){
       hw = c.s < 0.13 ? 0.5 : (1 - smoothstep(26, 78, dh));
       wgt = hw * (1 - smoothstep(0.30, 0.60, Math.abs(c.s - rh.s))) * (1 - smoothstep(0.80, 1.80, dl));
     }
+    sk = skinScore(r, g, b);
     if (wgt > 0.02 && L > refL + 12){
-      sk = skinScore(r, g, b);
       if (sk > 0) wgt *= (1 - 0.95 * sk);
     }
     raw[i] = (wgt * 255) | 0;
+    if (sk > 0.35) skin[i] = 1;
+  }
+
+  // 얼굴 안쪽(눈썹·눈가)은 모발이 아니다 — 주변 대부분이 피부인 픽셀은 뺀다.
+  var iw = w + 1;
+  var integral = new Float32Array(iw * (h + 1));
+  for (y = 0; y < h; y++){
+    var rs = 0;
+    for (x = 0; x < w; x++){
+      rs += skin[y * w + x];
+      integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rs;
+    }
+  }
+  var R = Math.max(5, Math.round(w * 0.02));
+  for (y = 0; y < h; y++){
+    var y0 = y - R < 0 ? 0 : y - R, y1 = y + R >= h ? h - 1 : y + R;
+    for (x = 0; x < w; x++){
+      i = y * w + x;
+      if (!raw[i]) continue;
+      var x0 = x - R < 0 ? 0 : x - R, x1 = x + R >= w ? w - 1 : x + R;
+      var sum = integral[(y1 + 1) * iw + (x1 + 1)] - integral[y0 * iw + (x1 + 1)] - integral[(y1 + 1) * iw + x0] + integral[y0 * iw + x0];
+      var cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+      if (sum / cnt > 0.62) raw[i] = 0;
+    }
   }
 
   // 이어진 모발 덩어리만 남긴다 — 같은 색 옷·배경·눈썹이 같이 염색되는 것을 막는다.
