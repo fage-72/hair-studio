@@ -3408,6 +3408,7 @@ function applyConsult(c){
   if (label) parts.push(label);
   if (c.color && c.color.hex) parts.push('목표 ' + c.color.hex + (c.color.name ? ' ' + c.color.name : ''));
   if (c.hair && c.hair.level) parts.push('현재 ' + c.hair.level + '레벨 추정');
+  else if (c.photo_url) parts.push('모발 레벨은 사진의 모발을 터치해 확인');
   if (c.memo) parts.push(c.memo);
   $('cnowMeta').textContent = parts.join(' · ');
   $('consultDone').hidden = c.status === 'done';
