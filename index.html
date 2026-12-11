@@ -2332,9 +2332,9 @@ function refreshDye(){
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
       if (!d || !d.results || !d.results.length) return;
-      var found = mergeDyeResults(d.results);
+      mergeDyeResults(d.results);
       var k = dyeStyleKey();
-      if (found) showDyeResult(k);
+      if (DYE.results[k]) showDyeResult(k);
       else {
         var keys = Object.keys(DYE.results);
         if (keys.length) showDyeResult(keys[keys.length - 1], true);
@@ -2351,6 +2351,7 @@ function beforeImageSrc(){
 function showDyeResult(key, stale){
   var r = DYE.results[key];
   if (!r) return;
+  if (!stale && key === dyeStyleKey()) DYE.key = key;
   var before = beforeImageSrc();
   $('aiBefore').src = before;
   $('aiBefore').parentNode.hidden = !before;
