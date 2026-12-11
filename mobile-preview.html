@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모바일 미리보기 (임시)</title>
+<style>
+  body{margin:0;background:#1b1b1b;display:flex;gap:18px;padding:18px;font:12px/1.4 -apple-system,system-ui,sans-serif;color:#ddd}
+  figure{margin:0}
+  figcaption{padding:4px 2px 8px;font-size:12px;color:#bbb}
+  iframe{width:390px;height:844px;border:0;background:#fff;border-radius:10px;display:block}
+</style>
+</head>
+<body>
+  <figure>
+    <figcaption>손님 화면 390px — /?store=test-b2</figcaption>
+    <iframe id="f1" src="/?store=test-b2&amp;m=1" data-scroll="panel"></iframe>
+  </figure>
+  <figure>
+    <figcaption>관리자 화면 390px — /color.html?store=test-b2</figcaption>
+    <iframe id="f2" src="/color.html?store=test-b2&amp;m=1" data-scroll="store"></iframe>
+  </figure>
+<script>
+  Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) {
+    f.addEventListener('load', function () {
+      setTimeout(function () {
+        try {
+          var d = f.contentDocument, w = f.contentWindow;
+          var mode = f.getAttribute('data-scroll');
+          if (mode === 'panel') {
+            var p = d.getElementById('panel');
+            if (p) p.scrollTop = p.scrollHeight;
+          } else if (mode === 'store') {
+            var c = d.getElementById('card-store');
+            if (c) w.scrollTo(0, c.offsetTop - 10);
+          }
+        } catch (e) {}
+      }, 1200);
+    });
+  });
+</script>
+</body>
+</html>
