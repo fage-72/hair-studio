@@ -15,5 +15,11 @@
 <body>
 <div class="bar">390 × 844 미리보기 (임시 페이지 · 검증 후 삭제)</div>
 <div class="frame"><iframe id="f" src="master.html?pv=1"></iframe></div>
+<script>
+  var y = parseInt(new URLSearchParams(location.search).get('y') || '0', 10);
+  document.getElementById('f').addEventListener('load', function(){
+    try{ this.contentWindow.scrollTo(0, y); }catch(e){}
+  });
+</script>
 </body>
 </html>
