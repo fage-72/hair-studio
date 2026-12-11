@@ -75,11 +75,11 @@ body.tight .upload{min-height:42px; font-size:13.5px; padding:0 16px}
   flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
   gap:10px; padding:10px 2px 8px;
 }
-.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.brand{display:flex; align-items:center; gap:9px; min-width:0; flex:0 1 auto; overflow:hidden}
 .brand-mark{color:var(--store-accent, var(--brass)); font-size:16px; letter-spacing:-2px; line-height:1}
 .brand h1{
   font-family:'Hahmlet', serif; font-weight:500; font-size:17px; letter-spacing:.01em;
-  white-space:nowrap
+  white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
 }
 .brand-sub{
   font-family:'Barlow Condensed', sans-serif; font-size:9.5px; letter-spacing:.22em;
@@ -531,7 +531,7 @@ body.aimode .tile .chk{display:block}
 .storecard{border-top:1px solid var(--line); margin-top:4px; padding:16px 0 6px}
 .storecard[hidden], .storecard .store-book[hidden], .storecard .store-sns[hidden]{display:none}
 .store-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
-.store-name{font-family:'Hahmlet', serif; font-size:16px; letter-spacing:.01em; color:var(--ink)}
+.store-name{font-family:'Hahmlet', serif; font-size:16px; letter-spacing:.01em; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .store-kicker{font-family:'Barlow Condensed', sans-serif; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-40); white-space:nowrap}
 .store-rows{margin-top:10px; display:flex; flex-direction:column; gap:8px}
 .store-row{
@@ -870,7 +870,7 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
         <span class="store-kicker">매장 정보 · Salon</span>
       </div>
       <div class="store-rows" id="storeRows"></div>
-      <a class="store-book" id="storeBook" href="#" target="_blank" rel="noopener noreferrer" hidden>🗓 네이버 예약하기</a>
+      <a class="store-book" id="storeBook" href="#" target="_blank" rel="noopener noreferrer" hidden>📅 네이버 예약하기</a>
       <div class="store-sns" id="storeSns" hidden></div>
     </section>
 

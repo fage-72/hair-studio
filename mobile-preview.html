@@ -12,31 +12,34 @@
 </style>
 </head>
 <body>
-  <figure>
-    <figcaption>손님 화면 390px — /?store=test-b2</figcaption>
-    <iframe id="f1" src="/?store=test-b2&amp;m=1" data-scroll="panel"></iframe>
-  </figure>
-  <figure>
-    <figcaption>관리자 화면 390px — /color.html?store=test-b2</figcaption>
-    <iframe id="f2" src="/color.html?store=test-b2&amp;m=1" data-scroll="store"></iframe>
-  </figure>
 <script>
-  Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) {
+  // 캐시된 HTML을 피하려고 매번 다른 쿼리를 붙인다 (검증용 임시 페이지)
+  [
+    { cap: '손님 화면 390px — /?store=test-b2', base: '/?store=test-b2&m=1', mode: 'panel' },
+    { cap: '관리자 화면 390px — /color.html?store=test-b2', base: '/color.html?store=test-b2&m=1', mode: 'store' }
+  ].forEach(function (cfg) {
+    var fig = document.createElement('figure');
+    var cap = document.createElement('figcaption');
+    cap.textContent = cfg.cap;
+    var f = document.createElement('iframe');
     f.addEventListener('load', function () {
       setTimeout(function () {
         try {
           var d = f.contentDocument, w = f.contentWindow;
-          var mode = f.getAttribute('data-scroll');
-          if (mode === 'panel') {
+          if (cfg.mode === 'panel') {
             var p = d.getElementById('panel');
             if (p) p.scrollTop = p.scrollHeight;
-          } else if (mode === 'store') {
+          } else {
             var c = d.getElementById('card-store');
             if (c) w.scrollTo(0, c.offsetTop - 10);
           }
         } catch (e) {}
-      }, 1200);
+      }, 1400);
     });
+    f.src = cfg.base + '&t=' + Date.now();
+    fig.appendChild(cap);
+    fig.appendChild(f);
+    document.body.appendChild(fig);
   });
 </script>
 </body>
