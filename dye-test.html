@@ -1989,7 +1989,7 @@ function maskFor(ref){
       integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rs;
     }
   }
-  var R = Math.max(5, Math.round(w * 0.02));
+  var R = Math.max(4, Math.round(w * 0.012));
   for (y = 0; y < h; y++){
     var y0 = y - R < 0 ? 0 : y - R, y1 = y + R >= h ? h - 1 : y + R;
     for (x = 0; x < w; x++){
@@ -1998,7 +1998,7 @@ function maskFor(ref){
       var x0 = x - R < 0 ? 0 : x - R, x1 = x + R >= w ? w - 1 : x + R;
       var sum = integral[(y1 + 1) * iw + (x1 + 1)] - integral[y0 * iw + (x1 + 1)] - integral[(y1 + 1) * iw + x0] + integral[y0 * iw + x0];
       var cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
-      if (sum / cnt > 0.62) raw[i] = 0;
+      if (sum / cnt > 0.48) raw[i] = 0;
     }
   }
 
