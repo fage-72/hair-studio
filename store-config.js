@@ -108,9 +108,12 @@
       var wanted = requested || db.default || DEFAULT_ID;
       var store = list[wanted];
       if (!store) {
-        store = list[db.default || DEFAULT_ID] || FALLBACK;
+        // stores.json에 아직 없는 매장 — 겉모습(색·이름)만 기본 매장 것을 빌리고,
+        // 매장 ID는 주소의 ?store= 값을 그대로 쓴다(서버 store_id 분리의 기준).
+        store = Object.assign({}, list[db.default || DEFAULT_ID] || FALLBACK);
+        store.id = wanted;
         if (wanted !== DEFAULT_ID && global.console && console.warn) {
-          console.warn('[store-config] 등록되지 않은 매장입니다: ' + wanted + ' → ' + (store.id || DEFAULT_ID) + ' 설정을 씁니다.');
+          console.warn('[store-config] stores.json에 없는 매장입니다: ' + wanted + ' → 기본 매장 색·아이콘을 쓰고, 매장 ID는 ' + wanted + ' 로 둡니다.');
         }
       }
       store = Object.assign({}, FALLBACK, store);

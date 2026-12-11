@@ -3903,6 +3903,11 @@ function isHttpish(v){ return /^https?:\/\//i.test(String(v || '').trim()); }
 function fillStoreForm(s){
   if (!s) return;
   STORE_LOADED = s;
+  var name = String(s.name || '').trim();
+  if (name){
+    var nodes = document.querySelectorAll('[data-store="name"]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = name;
+  }
   if ($('sfName')) $('sfName').value = s.name || '';
   if ($('sfPhone')) $('sfPhone').value = s.phone || '';
   if ($('sfAddress')) $('sfAddress').value = s.address || '';
