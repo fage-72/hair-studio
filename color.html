@@ -676,6 +676,56 @@ footer.foot a{color:var(--ink-60)}
   .wrap{padding:12px 11px 60px}
   .lvbtn{height:42px; font-size:9.5px}
 }
+
+/* ---------- 사용법 (도움말 모달) ---------- */
+.help-btn{border-color:rgba(168,132,74,.5); color:var(--brass); font-weight:600}
+.help-btn:active{background:rgba(168,132,74,.14)}
+@media (max-width:560px){
+  .help-btn{padding:6px 8px}
+  .help-btn .pi-t{display:none}
+  .install-btn .pi-t{display:none}
+}
+@media (max-width:430px){
+  .staff-badge{display:none}
+}
+.help{
+  position:fixed; inset:0; z-index:97; display:flex; align-items:center; justify-content:center;
+  padding:16px; background:rgba(15,13,12,.9); backdrop-filter:blur(2px);
+}
+.help[hidden]{display:none}
+body.help-open{overflow:hidden}
+.help-card{
+  position:relative; width:min(460px,100%); max-height:calc(100dvh - 32px); overflow:auto;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  background:var(--paper); color:var(--ink); border-radius:10px;
+  padding:20px 18px calc(16px + env(safe-area-inset-bottom)); text-align:left;
+  box-shadow:0 24px 60px rgba(0,0,0,.42);
+}
+.help-x{
+  position:absolute; top:7px; right:7px; width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-40);
+}
+.help-x:active{background:var(--line)}
+.help-kicker{font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--brass)}
+.help-h{font-family:'Hahmlet', 'Nanum Myeongjo', serif; font-weight:500; font-size:19px; letter-spacing:-.01em;
+ margin:5px 26px 4px 0; line-height:1.3}
+.help-sub{font-size:12.5px; color:var(--ink-60); line-height:1.55; margin-bottom:12px; word-break:keep-all}
+.help-steps{margin:0; padding:0; list-style:none}
+.help-step{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line)}
+.help-step:first-child{border-top:0; padding-top:2px}
+.help-no{flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--ivory);
+ font:600 11.5px/22px 'Pretendard', system-ui, sans-serif; text-align:center; margin-top:1px}
+.help-body{min-width:0}
+.help-body b{display:block; font-size:13.5px; font-weight:600; letter-spacing:-.01em; margin-bottom:3px}
+.help-body p{margin:0; font-size:12.5px; color:var(--ink-60); line-height:1.62; word-break:keep-all}
+.k{color:var(--ink); font-weight:600; border:1px solid var(--line); border-radius:3px;
+ padding:0 4px; background:rgba(168,132,74,.09); white-space:nowrap}
+.help-note{margin-top:12px; padding:10px 11px; border-radius:5px; background:rgba(168,132,74,.10);
+ border:1px solid rgba(168,132,74,.3); font-size:11.5px; color:var(--ink-60); line-height:1.65; word-break:keep-all}
+.help-note b{font-weight:600; color:var(--ink)}
+.help-ok{display:block; width:100%; margin-top:12px; min-height:46px; border-radius:3px;
+ background:var(--ink); color:var(--ivory); border:1px solid var(--ink); font-size:14px; font-weight:600}
+.help-ok:active{opacity:.85}
 </style>
 </head>
 <body>
@@ -689,6 +739,7 @@ footer.foot a{color:var(--ink-60)}
     </div>
   </div>
   <div class="top-right">
+    <button class="back help-btn" id="helpBtn" type="button" aria-label="사용법" aria-haspopup="dialog" aria-controls="helpModal">❓ <span class="pi-t">사용법</span></button>
     <button class="back install-btn" id="installBtn" type="button" aria-label="앱 설치" hidden>📲 <span class="pi-t">앱 설치</span></button>
     <span class="staff-badge">매장·디자이너 전용</span>
     <a class="back" href="index.html">← 손님 화면</a>
@@ -1096,6 +1147,54 @@ footer.foot a{color:var(--ink-60)}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="help" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="help-card">
+    <button class="help-x" id="helpX" type="button" aria-label="사용법 닫기">✕</button>
+    <div class="help-kicker">사용법 · Guide</div>
+    <h2 class="help-h" id="helpTitle">디자이너용 화면 쓰는 법</h2>
+    <p class="help-sub">손님 상담을 불러와 진단하고, 배합량을 계산하고, 기록까지 한 번에 끝내는 순서입니다.</p>
+    <ol class="help-steps">
+      <li class="help-step">
+        <span class="help-no">1</span>
+        <div class="help-body">
+          <b>손님 상담 불러오기</b>
+          <p>손님이 보여 주는 상담 QR을 휴대폰으로 찍으면 이 화면이 번호와 함께 열립니다. 번호를 직접 넣었다면 <span class="k">불러오기</span>를 누르세요. <span class="k">📋 최근 접수</span>에서 골라도 됩니다. 매장 확인 코드는 처음 한 번만 넣으면 됩니다.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <span class="help-no">2</span>
+        <div class="help-body">
+          <b>원본·결과 &amp; 모발 진단</b>
+          <p><span class="k">원본으로 스포이드</span> / <span class="k">결과로 스포이드</span>로 볼 사진을 고른 뒤, 사진 속 모발을 터치하면 현재 레벨과 언더톤을 읽어 줍니다.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <span class="help-no">3</span>
+        <div class="help-body">
+          <b>목표 색 &amp; 배합 레시피</b>
+          <p>목표 컬러와 레벨을 바꾸면 그에 맞춰 염모제 비율(g)·믹스톤·산화제 양과 원가가 자동으로 다시 계산됩니다.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <span class="help-no">4</span>
+        <div class="help-body">
+          <b>블루투스 저울 &amp; 기록·재고</b>
+          <p><span class="k">🔗 블루투스 저울 연결</span> 후 <span class="k">영점(Tare)</span>을 맞추고 계량하세요. 저울이 없으면 <span class="k">가상 저울</span>로도 됩니다. <span class="k">시술 기록에 저장</span>을 누르면 사용량이 재고에서 자동 차감돼요.</p>
+        </div>
+      </li>
+      <li class="help-step">
+        <span class="help-no">5</span>
+        <div class="help-body">
+          <b>응대 완료</b>
+          <p>상담·시술이 끝나면 상담 카드의 <span class="k">응대 완료</span>를 눌러 접수 상태를 정리하세요.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="help-note">📲 <b>앱 설치</b> 버튼을 누르면 디자이너 전용 앱을 따로 설치해 아이콘으로 열 수 있어요.<br>브라우저를 닫아도 입력한 기록과 재고는 이 기기에 남습니다.</p>
+    <button class="help-ok" id="helpOk" type="button">확인</button>
+  </div>
+</div>
 
 <script src="assets/heic2any.min.js"></script>
 <script>
@@ -3678,6 +3777,34 @@ function wireConsult(){
 }
 
 /* =========================================================
+   12d. 사용법 (도움말 모달)
+   ========================================================= */
+function wireHelp(){
+  var box = $('helpModal');
+  if (!box) return;
+  var card = box.querySelector('.help-card');
+  function open(){
+    box.hidden = false;
+    document.body.classList.add('help-open');
+    if (card) card.scrollTop = 0;
+    if ($('helpOk') && $('helpOk').focus){ try{ $('helpOk').focus({ preventScroll:true }); }catch(e){} }
+  }
+  function close(){
+    if (box.hidden) return;
+    box.hidden = true;
+    document.body.classList.remove('help-open');
+    if ($('helpBtn') && $('helpBtn').focus){ try{ $('helpBtn').focus({ preventScroll:true }); }catch(e){} }
+  }
+  if ($('helpBtn')) $('helpBtn').addEventListener('click', open);
+  if ($('helpX')) $('helpX').addEventListener('click', close);
+  if ($('helpOk')) $('helpOk').addEventListener('click', close);
+  box.addEventListener('click', function(e){ if (e.target === box) close(); });
+  document.addEventListener('keydown', function(e){
+    if (!box.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); close(); }
+  });
+}
+
+/* =========================================================
    13. init
    ========================================================= */
 function init(){
@@ -3745,6 +3872,7 @@ function init(){
   readHandoffParams();
   paintHandoff();
   wireConsult();
+  wireHelp();
   takeHandoffPhoto();
   if ($('fromClose')) $('fromClose').addEventListener('click', function(){
     $('fromStudio').hidden = true;
