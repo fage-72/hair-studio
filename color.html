@@ -600,6 +600,43 @@ footer.foot{
 }
 footer.foot a{color:var(--ink-60)}
 
+/* ---------- 손님 상담 불러오기 ---------- */
+.consultbar{margin:0 0 14px}
+.crow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:11px}
+.crow input{
+  flex:1 1 150px; min-width:0; min-height:44px; padding:0 12px;
+  border:1px solid var(--line-2); border-radius:3px; background:var(--paper); color:var(--ink);
+  font-family:'JetBrains Mono', ui-monospace, monospace; font-size:16px; font-weight:600;
+  letter-spacing:.08em; text-transform:uppercase;
+}
+.crow input:focus{outline:none; border-color:var(--brass)}
+.crow .btn{min-height:44px}
+.consult-msg{font-size:12px; color:var(--ink-60); margin-top:8px; line-height:1.5}
+.consult-msg.warn{color:var(--warn)}
+.consult-key{display:flex; gap:8px; margin-top:8px}
+.consult-key input{
+  flex:1 1 auto; min-height:38px; padding:0 11px; border:1px solid var(--line);
+  border-radius:3px; background:var(--paper); color:var(--ink); font-size:13px;
+}
+.consult-list{margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:330px; overflow:auto}
+.citem{
+  display:flex; gap:10px; align-items:center; width:100%; text-align:left;
+  border:1px solid var(--line); border-radius:4px; padding:8px; background:var(--tile);
+}
+.citem:active{background:var(--paper-2)}
+.citem.on{border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass)}
+.cthumb{width:44px; height:56px; object-fit:cover; border-radius:3px; background:var(--paper-2); flex:0 0 auto; display:block}
+.cbody{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto}
+.cbody b{font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cbody span{font-size:11.5px; color:var(--ink-60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cflag{font-size:10.5px; border-radius:999px; padding:3px 8px; border:1px solid var(--line-2); color:var(--ink-60); flex:0 0 auto}
+.cflag.done{color:var(--ink-40); border-color:var(--line)}
+.cnow{display:flex; gap:10px; align-items:center; margin-top:10px; padding:10px;
+ border-radius:4px; background:var(--tile); border:1px solid var(--brass)}
+.cnow .cn-body{flex:1 1 auto; min-width:0}
+.cnow b{display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cnow span{font-size:11.5px; color:var(--ink-60); display:block; line-height:1.45}
+
 @media (max-width:380px){
   .brand h1{font-size:15px}
   .brand .sub{font-size:9px}
@@ -640,6 +677,31 @@ footer.foot a{color:var(--ink-60)}
     </div>
     <button class="fs-x" id="fromClose" type="button" aria-label="스타일 안내 닫기">✕</button>
   </div>
+
+  <section class="card consultbar" id="card-consult">
+    <div class="card-head">
+      <span class="step">📋</span>
+      <div>
+        <h2>손님 상담 불러오기 <em>Consult</em></h2>
+        <p class="sub">손님이 띄운 상담 QR을 찍거나 상담 번호를 넣으면 고른 스타일·목표 색·사진이 그대로 열립니다.</p>
+      </div>
+    </div>
+    <div class="crow">
+      <input id="consultCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="상담 번호 (예: H7K2QD)" maxlength="9" aria-label="상담 번호">
+      <button class="btn main" id="consultLoad" type="button">불러오기</button>
+      <button class="btn" id="consultListBtn" type="button" aria-expanded="false">📋 최근 접수</button>
+    </div>
+    <div class="consult-key" id="consultKeyBox" hidden>
+      <input id="consultKey" type="password" placeholder="매장 확인 코드 (처음 한 번만)" autocomplete="off" aria-label="매장 확인 코드">
+      <button class="btn sm" id="consultKeySave" type="button">확인</button>
+    </div>
+    <p class="consult-msg" id="consultMsg" hidden></p>
+    <div class="consult-list" id="consultList" hidden></div>
+    <div class="cnow" id="consultNow" hidden>
+      <div class="cn-body"><b id="cnowTitle">—</b><span id="cnowMeta"></span></div>
+      <button class="btn sm" id="consultDone" type="button">응대 완료</button>
+    </div>
+  </section>
 
   <div class="grid">
 
@@ -3279,6 +3341,239 @@ function takeHandoffPhoto(){
 }
 
 /* =========================================================
+   12c. 손님 상담(QR) 불러오기
+   ========================================================= */
+var CONSULT = { code:'', data:null };
+
+function consultMsg(msg, warn){
+  var el = $('consultMsg');
+  if (!el) return;
+  el.hidden = !msg;
+  el.className = 'consult-msg' + (warn ? ' warn' : '');
+  el.textContent = msg || '';
+}
+function consultAdminKey(){
+  try{ return localStorage.getItem('hs-admin-key') || ''; }catch(e){ return ''; }
+}
+function normCode(v){
+  return String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 6);
+}
+function fmtCode(c){
+  c = String(c || '');
+  return c.length === 6 ? c.slice(0,3) + '-' + c.slice(3) : c;
+}
+function timeAgo(sec){
+  var d = Math.max(0, Math.floor(Date.now()/1000) - (sec || 0));
+  if (d < 60) return '방금';
+  if (d < 3600) return Math.floor(d/60) + '분 전';
+  if (d < 86400) return Math.floor(d/3600) + '시간 전';
+  return Math.floor(d/86400) + '일 전';
+}
+function consultStyleLabel(s){
+  if (!s || !s.name) return '';
+  return (s.no ? s.no + '. ' : '') + s.name;
+}
+
+function loadConsult(code){
+  code = normCode(code);
+  if (code.length !== 6){ consultMsg('상담 번호 6자리를 넣어 주세요 (예: H7K2QD).', true); return; }
+  $('consultCode').value = code;
+  consultMsg('상담 ' + fmtCode(code) + '을 불러오는 중…');
+  fetch(API + '/api/consult/' + code, { cache:'no-store' })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, status:r.status, body:j }; }); })
+    .then(function(res){
+      if (res.status === 404){
+        consultMsg('상담 번호 ' + fmtCode(code) + '를 찾을 수 없습니다. 번호를 확인해 주세요(7일 지나면 자동 삭제).', true);
+        return;
+      }
+      if (!res.ok || !res.body || !res.body.consult){ consultMsg('상담을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', true); return; }
+      consultMsg('');
+      applyConsult(res.body.consult);
+    })
+    .catch(function(){ consultMsg('네트워크 오류로 불러오지 못했습니다.', true); });
+}
+
+function applyConsult(c){
+  CONSULT.code = c.code;
+  CONSULT.data = c;
+  $('fromStudio').hidden = true;
+  if ($('studioChip')) $('studioChip').hidden = true;
+
+  var label = consultStyleLabel(c.style);
+  var box = $('consultNow');
+  box.hidden = false;
+  $('cnowTitle').textContent = (c.name ? c.name + ' 님 · ' : '') + '상담 ' + fmtCode(c.code);
+  var parts = [];
+  if (label) parts.push(label);
+  if (c.color && c.color.hex) parts.push('목표 ' + c.color.hex + (c.color.name ? ' ' + c.color.name : ''));
+  if (c.hair && c.hair.level) parts.push('현재 ' + c.hair.level + '레벨 추정');
+  if (c.memo) parts.push(c.memo);
+  $('cnowMeta').textContent = parts.join(' · ');
+  $('consultDone').hidden = c.status === 'done';
+  $('consultDone').textContent = c.status === 'done' ? '응대 완료됨' : '응대 완료';
+
+  var chip = $('studioChip');
+  if (chip){
+    chip.textContent = '📋 상담 ' + fmtCode(c.code) + (label ? ' · ' + label : '');
+    chip.hidden = false;
+  }
+  if ($('recName')) $('recName').value = c.name || '';
+  if ($('recNote') && !$('recNote').value.trim()){
+    var note = '상담 ' + fmtCode(c.code) + (c.memo ? ' · ' + c.memo : '') + (label ? ' · 스타일: ' + label : '');
+    $('recNote').value = note;
+  }
+
+  // 손님 화면에서 추정한 현재 모발색·레벨을 먼저 세팅
+  if (c.hair && c.hair.hex){
+    var hc = hex2rgb(c.hair.hex);
+    state.current = [hc[0], hc[1], hc[2]];
+    state.currentLevel = c.hair.level || levelOf(hc[0], hc[1], hc[2]);
+    state.fromPhoto = true;
+  }
+  // 목표 색 → 배합 레시피 계산
+  if (c.color && c.color.hex){ applyTarget(hex2rgb(c.color.hex), false); }
+  else { renderAll(); }
+
+  // 손님 사진 (없으면 미리보기 이미지)
+  var src = c.photo_url || c.preview_url;
+  if (src){
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      try{ acceptImage(img); }
+      catch(e){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); }
+    };
+    img.onerror = function(){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); };
+    img.src = src + (src.indexOf('?') < 0 ? '?v=' + Date.now() : '');
+  }
+  toast('상담 ' + fmtCode(c.code) + '을 불러왔습니다.');
+  if (window.matchMedia('(max-width: 979px)').matches){
+    $('card-consult').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+}
+
+function toggleConsultList(){
+  var box = $('consultList');
+  if (!box.hidden){ box.hidden = true; $('consultListBtn').setAttribute('aria-expanded','false'); return; }
+  var key = consultAdminKey();
+  if (!key){
+    $('consultKeyBox').hidden = false;
+    $('consultKey').focus();
+    consultMsg('최근 접수 목록은 매장 확인 코드가 있어야 열립니다.');
+    return;
+  }
+  fetchConsultList(key);
+}
+
+function fetchConsultList(key){
+  consultMsg('최근 접수를 불러오는 중…');
+  fetch(API + '/api/consults?limit=30', { headers:{ 'X-Admin-Key': key }, cache:'no-store' })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, status:r.status, body:j }; }); })
+    .then(function(res){
+      if (res.status === 401){
+        $('consultKeyBox').hidden = false;
+        consultMsg('매장 확인 코드가 맞지 않습니다. 다시 넣어 주세요.', true);
+        return;
+      }
+      if (!res.ok || !res.body || !res.body.consults){ consultMsg('목록을 불러오지 못했습니다.', true); return; }
+      renderConsultList(res.body.consults);
+      consultMsg(res.body.consults.length ? '' : '최근 7일 안에 접수된 상담이 없습니다.');
+    })
+    .catch(function(){ consultMsg('네트워크 오류로 목록을 불러오지 못했습니다.', true); });
+}
+
+function renderConsultList(list){
+  var box = $('consultList');
+  box.hidden = false;
+  $('consultListBtn').setAttribute('aria-expanded','true');
+  box.innerHTML = '';
+  list.forEach(function(c){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'citem' + (c.code === CONSULT.code ? ' on' : '');
+    b.setAttribute('data-code', c.code);
+    if (c.preview_url){
+      var im = document.createElement('img');
+      im.className = 'cthumb'; im.alt = ''; im.loading = 'lazy'; im.src = c.preview_url;
+      b.appendChild(im);
+    } else {
+      var ph = document.createElement('span');
+      ph.className = 'cthumb';
+      b.appendChild(ph);
+    }
+    var body = document.createElement('span');
+    body.className = 'cbody';
+    var t = document.createElement('b');
+    t.textContent = (c.name ? c.name : '이름 없음') + ' · ' + fmtCode(c.code);
+    var m = document.createElement('span');
+    var bits = [];
+    var lbl = consultStyleLabel(c.style);
+    if (lbl) bits.push(lbl);
+    if (c.color && c.color.hex) bits.push(c.color.hex + (c.color.name ? ' ' + c.color.name : ''));
+    bits.push(timeAgo(c.created));
+    m.textContent = bits.join(' · ');
+    body.appendChild(t); body.appendChild(m);
+    if (c.memo){
+      var mm = document.createElement('span');
+      mm.textContent = c.memo;
+      body.appendChild(mm);
+    }
+    b.appendChild(body);
+    var flag = document.createElement('span');
+    flag.className = 'cflag' + (c.status === 'done' ? ' done' : '');
+    flag.textContent = c.status === 'done' ? '완료' : '새 상담';
+    b.appendChild(flag);
+    b.addEventListener('click', function(){
+      $('consultList').hidden = true;
+      $('consultListBtn').setAttribute('aria-expanded','false');
+      loadConsult(c.code);
+    });
+    box.appendChild(b);
+  });
+}
+
+function markConsultDone(){
+  if (!CONSULT.code) return;
+  var code = CONSULT.code;
+  fetch(API + '/api/consult/' + code + '/status', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ status:'done' })
+  }).then(function(r){ return r.json().catch(function(){ return {}; }); })
+    .then(function(j){
+      if (!j || !j.ok){ toast('응대 완료 처리를 하지 못했습니다.'); return; }
+      if (CONSULT.data) CONSULT.data.status = 'done';
+      $('consultDone').hidden = true;
+      $('consultDone').textContent = '응대 완료됨';
+      toast('상담 ' + fmtCode(code) + '을 응대 완료로 표시했습니다.');
+      if (!$('consultList').hidden) fetchConsultList(consultAdminKey());
+    })
+    .catch(function(){ toast('응대 완료 처리를 하지 못했습니다.'); });
+}
+
+function wireConsult(){
+  if (!$('consultLoad')) return;
+  $('consultLoad').addEventListener('click', function(){ loadConsult($('consultCode').value); });
+  $('consultCode').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); loadConsult(this.value); }
+  });
+  $('consultListBtn').addEventListener('click', toggleConsultList);
+  $('consultKeySave').addEventListener('click', function(){
+    var k = $('consultKey').value.trim();
+    if (!k) return;
+    try{ localStorage.setItem('hs-admin-key', k); }catch(e){}
+    $('consultKey').value = '';
+    $('consultKeyBox').hidden = true;
+    fetchConsultList(k);
+  });
+  $('consultDone').addEventListener('click', markConsultDone);
+
+  var fromUrl = '';
+  try{ fromUrl = new URLSearchParams(location.search).get('consult') || ''; }catch(e){}
+  if (fromUrl){ $('consultCode').value = normCode(fromUrl); loadConsult(fromUrl); }
+}
+
+/* =========================================================
    13. init
    ========================================================= */
 function init(){
@@ -3345,6 +3640,7 @@ function init(){
   wirePreview();
   readHandoffParams();
   paintHandoff();
+  wireConsult();
   takeHandoffPhoto();
   if ($('fromClose')) $('fromClose').addEventListener('click', function(){
     $('fromStudio').hidden = true;

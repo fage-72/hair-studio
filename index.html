@@ -473,6 +473,33 @@ body.aimode .tile .chk{display:block}
  border-radius:999px;padding:10px 15px;font:600 12.5px/1 Pretendard,system-ui,sans-serif;
  box-shadow:0 6px 18px rgba(0,0,0,.20);cursor:pointer}
 .result-badge[hidden]{display:none}
+
+/* ---------- 디자이너에게 보내기 (상담 QR) ---------- */
+.consult{border-top:1px solid var(--line); margin-top:4px; padding-top:14px}
+.consult-desc{font-size:12px; color:var(--ink-60); line-height:1.5; margin:2px 0 9px}
+.consult-name{width:100%; min-height:42px; border:1px solid var(--line); border-radius:2px;
+ background:var(--paper); color:var(--ink); padding:0 12px; font-size:14px; margin-bottom:7px}
+.consult-name:focus{outline:none; border-color:var(--brass)}
+.consult-btn{background:var(--ink); color:var(--ivory); border-color:var(--ink); min-height:48px; font-weight:600}
+.consult-btn[disabled]{opacity:.55}
+.consult-status{font-size:12px; color:var(--ink-60); margin-top:8px; min-height:16px}
+.consult-status.warn{color:#B4543F}
+.cq{position:fixed; inset:0; z-index:96; display:flex; align-items:center; justify-content:center;
+ padding:18px; background:rgba(15,13,12,.9)}
+.cq[hidden]{display:none}
+.cq-card{width:min(360px,100%); max-height:92dvh; overflow:auto; background:var(--paper); color:var(--ink);
+ border-radius:8px; padding:20px 18px 16px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.cq-kicker{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--brass)}
+.cq-code{font-family:'JetBrains Mono', ui-monospace, monospace; font-size:38px; font-weight:700;
+ letter-spacing:.1em; margin:8px 0 2px; line-height:1.1}
+.cq-sub{font-size:13px; color:var(--ink-60); margin-bottom:12px}
+#cqQr{display:block; width:220px; height:220px; max-width:100%; margin:0 auto 10px; background:#fff;
+ border-radius:4px; padding:6px}
+.cq-link{display:block; font-size:11px; color:var(--ink-40); text-decoration:none;
+ word-break:break-all; margin-bottom:12px}
+.cq-acts{display:flex; gap:8px}
+.cq-acts .btn{flex:1 1 0; min-height:42px}
+.cq-note{font-size:11px; color:var(--ink-40); margin-top:10px; line-height:1.5}
 </style>
 </head>
 <body>
@@ -661,6 +688,18 @@ body.aimode .tile .chk{display:block}
 
     </div><!-- /dyeWrap -->
 
+    <section class="sec consult" id="consultCard">
+      <div class="sec-head">
+        <span class="sec-title">디자이너에게 보내기 <em>Consult</em></span>
+        <span class="sec-note">매장 상담</span>
+      </div>
+      <p class="consult-desc">고른 스타일과 염색 컬러를 디자이너 화면으로 넘겨요. 이름은 비워도 됩니다.</p>
+      <input class="consult-name" id="consultName" type="text" maxlength="12" autocomplete="off" placeholder="이름 또는 닉네임 (선택)">
+      <input class="consult-name" id="consultMemo" type="text" maxlength="80" autocomplete="off" placeholder="요청 사항 (선택) — 예: 어깨 기장으로">
+      <button class="btn btn-wide consult-btn" id="consultSend">💇 디자이너에게 보내기 (상담 QR)</button>
+      <div class="consult-status" id="consultStatus"></div>
+    </section>
+
   </div>
 </div>
 
@@ -674,7 +713,23 @@ body.aimode .tile .chk{display:block}
   </div>
 </div>
 
+<div class="cq" id="consultModal" hidden>
+  <div class="cq-card">
+    <div class="cq-kicker">상담 접수 완료</div>
+    <div class="cq-code" id="cqCode">—</div>
+    <div class="cq-sub">카운터의 디자이너에게 이 화면을 보여 주세요</div>
+    <canvas id="cqQr" width="240" height="240" aria-label="상담 QR 코드"></canvas>
+    <a class="cq-link" id="cqLink" href="#" target="_blank" rel="noopener">—</a>
+    <div class="cq-acts">
+      <button class="btn" id="cqCopy" type="button">링크 복사</button>
+      <button class="btn btn-solid" id="cqClose" type="button">닫기</button>
+    </div>
+    <p class="cq-note">상담 번호만 말해도 불러올 수 있어요. 올린 사진은 7일 뒤 자동 삭제됩니다.</p>
+  </div>
+</div>
+
 <script src="assets/heic2any.min.js"></script>
+<script src="assets/qrcode.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2590,6 +2645,200 @@ function wireDye(){
   setDyeIntensity(100);
 }
 
+/* ---------- 디자이너에게 보내기 (상담 QR) ---------- */
+var LEVEL_LUMA = [[20,17,15],[38,29,23],[58,42,30],[80,56,37],[105,73,47],[134,97,64],[162,124,83],[190,153,107],[214,183,141],[236,217,182]]
+  .map(function(c){ return luma(c[0], c[1], c[2]); });
+function hairLevelOf(r,g,b){
+  var L = luma(r,g,b), i, t;
+  if (L <= LEVEL_LUMA[0]) return 1;
+  if (L >= LEVEL_LUMA[9]) return 10;
+  for (i = 0; i < 9; i++){
+    if (L >= LEVEL_LUMA[i] && L <= LEVEL_LUMA[i+1]){
+      t = (L - LEVEL_LUMA[i]) / (LEVEL_LUMA[i+1] - LEVEL_LUMA[i]);
+      return clamp(Math.round((i+1) + t), 1, 10);
+    }
+  }
+  return 5;
+}
+
+// 사진 위쪽에서 가장 많은 모발색을 뽑는다 (사진이 없으면 null)
+function consultHair(){
+  var src = photoCanvas;
+  if (!src) return null;
+  var k = Math.min(1, 320 / Math.max(src.width, src.height));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * k));
+  c.height = Math.max(1, Math.round(src.height * k));
+  var cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(src, 0, 0, c.width, c.height);
+  var d;
+  try{ d = cx.getImageData(0, 0, c.width, c.height).data; }catch(e){ return null; }
+  var w = c.width, h = c.height;
+  var x0 = Math.round(w*0.28), x1 = Math.round(w*0.72);
+  var y0 = Math.round(h*0.03), y1 = Math.round(h*0.30);
+  var bins = {}, best = null, bestN = 0, samples = 0, x, y, i, p, r, g, b, L, key, bin;
+  for (y = y0; y < y1; y += 2){
+    for (x = x0; x < x1; x += 2){
+      p = (y*w + x)*4;
+      if (d[p+3] < 40) continue;
+      r = d[p]; g = d[p+1]; b = d[p+2];
+      samples++;
+      L = luma(r,g,b);
+      if (L > 206 || L < 6) continue;
+      key = (r>>4) + ',' + (g>>4) + ',' + (b>>4);
+      bin = bins[key];
+      if (!bin) bin = bins[key] = { n:0, r:0, g:0, b:0 };
+      bin.n++; bin.r += r; bin.g += g; bin.b += b;
+      if (bin.n > bestN){ bestN = bin.n; best = bin; }
+    }
+  }
+  if (!best || samples < 60 || bestN < samples*0.10) return null;
+  return [Math.round(best.r/best.n), Math.round(best.g/best.n), Math.round(best.b/best.n)];
+}
+
+function blobToB64(blob){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ var s = String(fr.result || ''); res(s.slice(s.indexOf(',') + 1)); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+// 지금 화면에 보이는 모습(염색 탭이면 염색 결과, 스타일 탭이면 합성 사진)을 작은 JPEG로
+function consultPreviewJpeg(){
+  var src = null;
+  if (state.mode === 'dye' && PVW.base && dyeCv2 && dyeCv2.width > 8) src = dyeCv2;
+  else if (photoCanvas) src = viewCanvas;
+  if (!src || !src.width || !src.height) return Promise.resolve('');
+  var maxBytes = 200*1024, dim = 760;
+  function attempt(){
+    var c = shrinkCanvas(src, dim);
+    var q = 0.82;
+    function next(){
+      if (q < 0.4){
+        if (dim <= 420) return toBlob(c, 0.4);
+        dim = Math.round(dim * 0.8);
+        return attempt();
+      }
+      return toBlob(c, q).then(function(b){
+        if (b && b.size <= maxBytes) return b;
+        q -= 0.08;
+        return next();
+      });
+    }
+    return next();
+  }
+  return attempt().then(blobToB64).catch(function(){ return ''; });
+}
+
+function drawConsultQr(canvas, text){
+  if (!canvas || typeof qrcode !== 'function') return;
+  var q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  var n = q.getModuleCount(), quiet = 2, total = n + quiet*2;
+  var size = 440;
+  canvas.width = size; canvas.height = size;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  var cell = size / total;
+  ctx.fillStyle = '#111';
+  for (var r = 0; r < n; r++){
+    for (var c = 0; c < n; c++){
+      if (q.isDark(r, c)){
+        ctx.fillRect(Math.floor((c+quiet)*cell), Math.floor((r+quiet)*cell), Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
+}
+
+var consultUrl = '';
+function openConsultModal(res){
+  var code = res.code || '';
+  consultUrl = res.page_url || (API + '/api/consult/' + code);
+  $('cqCode').textContent = res.display || code;
+  $('cqLink').href = consultUrl;
+  $('cqLink').textContent = consultUrl.replace(/^https:\/\//, '');
+  drawConsultQr($('cqQr'), consultUrl);
+  $('consultModal').hidden = false;
+}
+
+function consultStatus(msg, warn){
+  var el = $('consultStatus');
+  if (!el) return;
+  el.className = 'consult-status' + (warn ? ' warn' : '');
+  el.textContent = msg || '';
+}
+
+function sendConsult(){
+  var btn = $('consultSend');
+  if (!photoCanvas){ consultStatus('먼저 사진을 올려 주세요.', true); return; }
+  var st = state.styleId ? byId[state.styleId] : null;
+  var colorHex, colorName;
+  if (state.mode === 'dye'){ colorHex = rgbHex(state.dyeTarget); colorName = dyeColorName(); }
+  else { var cc = color(); colorHex = cc.hex; colorName = cc.name; }
+  var hair = consultHair();
+  btn.disabled = true;
+  consultStatus('상담 번호를 만드는 중…');
+  Promise.all([
+    makeUploadJpeg().then(blobToB64).catch(function(){ return ''; }),
+    consultPreviewJpeg()
+  ]).then(function(r){
+    var body = {
+      session: session,
+      name: ($('consultName').value || '').trim().slice(0, 24),
+      memo: ($('consultMemo').value || '').trim().slice(0, 200),
+      style_id: st ? st.id : '',
+      style_no: st ? st.no : null,
+      style_name: st ? st.name : '',
+      color_hex: colorHex,
+      color_name: colorName,
+      hair_hex: hair ? rgbHex(hair) : '',
+      hair_level: hair ? hairLevelOf(hair[0], hair[1], hair[2]) : null,
+      photo: r[0] || '',
+      preview: r[1] || ''
+    };
+    return fetch(API + '/api/consult', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(j){ return { ok: res.ok, body: j }; });
+    });
+  }).then(function(res){
+    btn.disabled = false;
+    if (!res.ok || !res.body || !res.body.code){
+      consultStatus('접수하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      return;
+    }
+    consultStatus('');
+    openConsultModal(res.body);
+  }).catch(function(){
+    btn.disabled = false;
+    consultStatus('접수하지 못했어요. 네트워크를 확인해 주세요.', true);
+  });
+}
+
+function wireConsult(){
+  if (!$('consultSend')) return;
+  $('consultSend').addEventListener('click', sendConsult);
+  $('cqClose').addEventListener('click', function(){ $('consultModal').hidden = true; });
+  $('consultModal').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
+  $('cqCopy').addEventListener('click', function(){
+    if (!consultUrl) return;
+    function done(){ $('cqCopy').textContent = '복사됨'; setTimeout(function(){ $('cqCopy').textContent = '링크 복사'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(consultUrl).then(done, function(){});
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = consultUrl; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+}
+
 /* ---------- init ---------- */
 function init(){
   try{
@@ -2678,6 +2927,7 @@ function init(){
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
   if ($('photoBtn')) $('photoBtn').addEventListener('click', function(){ $('file').click(); });
+  wireConsult();
   if ($('lbColor')) $('lbColor').addEventListener('click', function(){
     if (!lbStyle) return;
     state.activeResult = lbStyle;
