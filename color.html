@@ -669,6 +669,35 @@ footer.foot a{color:var(--ink-60)}
 .cn-use{width:100%; font-size:11.5px; padding:0 6px; white-space:nowrap}
 .cn-photo.on .cn-use{border-color:var(--brass); color:var(--brass); font-weight:600}
 
+/* ---------- 매장 정보 관리 (store_profiles) ---------- */
+.card.store{border-top:2px solid var(--brass); margin-top:13px}
+.store-form{margin-top:12px; display:flex; flex-direction:column; gap:9px}
+.sf-row{display:flex; flex-direction:column; gap:4px; min-width:0}
+.sf-row > span{font-size:11.5px; color:var(--ink-60); font-weight:600}
+.sf-row input{
+  width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line-2); border-radius:3px;
+  background:var(--paper); color:var(--ink); font-size:14px; font-family:inherit;
+}
+.sf-row input:focus{outline:none; border-color:var(--brass)}
+.sf-row input::placeholder{color:var(--ink-40); font-size:13px}
+.sf-sns{margin-top:2px; padding-top:10px; border-top:1px solid var(--line)}
+.sf-sns-h{font-size:11.5px; color:var(--ink-60); font-weight:600; margin-bottom:8px}
+.sf-sns-h em{font-style:normal; font-weight:400; color:var(--ink-40); margin-left:5px}
+.sf-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+@media (max-width:600px){ .sf-grid{grid-template-columns:minmax(0,1fr)} }
+.store-actions{display:flex; gap:8px; margin-top:12px}
+.store-actions .btn{flex:1 1 auto; min-height:44px}
+.store-qr{margin-top:12px; padding:10px; border-radius:4px; background:var(--tile); border:1px solid var(--line)}
+.sq-h{font-size:11.5px; color:var(--ink-60); font-weight:600; display:flex; gap:6px; align-items:baseline; flex-wrap:wrap}
+.sq-h em{font-style:normal; font-weight:400; color:var(--ink-40); font-size:11px}
+.sq-row{display:flex; gap:8px; margin-top:6px}
+.sq-row input{
+  flex:1 1 auto; min-width:0; min-height:38px; padding:0 10px; border:1px solid var(--line-2);
+  border-radius:3px; background:var(--paper); color:var(--ink);
+  font-family:'JetBrains Mono', ui-monospace, monospace; font-size:12px;
+}
+.sq-note{font-size:11px; color:var(--ink-40); margin-top:6px; line-height:1.5}
+
 @media (max-width:380px){
   .brand h1{font-size:15px}
   .brand .sub{font-size:9px}
@@ -808,6 +837,70 @@ body.help-open{overflow:hidden}
           </figcaption>
         </figure>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= 매장 정보 관리 ================= -->
+  <section class="card store" id="card-store">
+    <div class="card-head">
+      <span class="step">🏪</span>
+      <div>
+        <h2>매장 정보 관리 <em>Store</em></h2>
+        <p class="sub">여기 저장한 매장명·전화·주소·네이버 예약·SNS가 손님 화면(QR 링크)에 그대로 보입니다. 비워 둔 항목은 손님 화면에서 숨겨집니다.</p>
+      </div>
+    </div>
+
+    <div class="store-form">
+      <label class="sf-row"><span>매장명</span>
+        <input id="sfName" type="text" maxlength="40" autocomplete="off" placeholder="예: 주노헤어"></label>
+      <label class="sf-row"><span>전화번호</span>
+        <input id="sfPhone" type="tel" maxlength="30" inputmode="tel" autocomplete="off" placeholder="예: 02-1234-5678"></label>
+      <label class="sf-row"><span>주소</span>
+        <input id="sfAddress" type="text" maxlength="120" autocomplete="off" placeholder="예: 서울 강남구 일원로 1, 2층"></label>
+      <label class="sf-row"><span>네이버 예약 URL</span>
+        <input id="sfBooking" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://booking.naver.com/…"></label>
+
+      <div class="sf-sns">
+        <div class="sf-sns-h">SNS 링크 <em>없는 항목은 비워 두세요. http:// 또는 https://로 시작</em></div>
+        <div class="sf-grid">
+          <label class="sf-row"><span>인스타그램</span>
+            <input id="sfInstagram" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://instagram.com/…"></label>
+          <label class="sf-row"><span>카카오톡 채널</span>
+            <input id="sfKakao" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://pf.kakao.com/…"></label>
+          <label class="sf-row"><span>네이버 블로그</span>
+            <input id="sfBlog" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://blog.naver.com/…"></label>
+          <label class="sf-row"><span>유튜브</span>
+            <input id="sfYoutube" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtube.com/…"></label>
+          <label class="sf-row"><span>네이버 플레이스</span>
+            <input id="sfPlace" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://map.naver.com/…"></label>
+          <label class="sf-row"><span>틱톡</span>
+            <input id="sfTiktok" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://tiktok.com/@…"></label>
+          <label class="sf-row"><span>페이스북</span>
+            <input id="sfFacebook" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://facebook.com/…"></label>
+          <label class="sf-row"><span>스레드</span>
+            <input id="sfThreads" type="url" maxlength="500" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://threads.net/@…"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="consult-key" id="sfKeyBox" hidden>
+      <input id="sfKey" type="password" placeholder="매장 확인 코드 (처음 한 번만)" autocomplete="off" aria-label="매장 확인 코드">
+      <button class="btn sm" id="sfKeySave" type="button">확인</button>
+    </div>
+    <p class="consult-msg" id="sfMsg" hidden></p>
+
+    <div class="store-actions">
+      <button class="btn main" id="sfSave" type="button">매장 정보 저장</button>
+      <button class="btn" id="sfReset" type="button">되돌리기</button>
+    </div>
+
+    <div class="store-qr">
+      <div class="sq-h">고객용 QR 링크 <em id="sqStore" class="mono">—</em></div>
+      <div class="sq-row">
+        <input id="sqLink" type="text" readonly aria-label="고객용 매장 링크">
+        <button class="btn sm" id="sqCopy" type="button">복사</button>
+      </div>
+      <div class="sq-note">이 주소로 QR을 만들면 손님 화면에 위 매장 정보가 표시됩니다.</div>
     </div>
   </section>
 
@@ -3785,6 +3878,151 @@ function wireConsult(){
 }
 
 /* =========================================================
+   12e. 매장 정보 관리 (store_profiles)
+   ========================================================= */
+var STORE_LOADED = null;
+var SNS_FIELDS = [
+  ['instagram', 'sfInstagram'], ['kakao', 'sfKakao'], ['blog', 'sfBlog'], ['youtube', 'sfYoutube'],
+  ['place', 'sfPlace'], ['tiktok', 'sfTiktok'], ['facebook', 'sfFacebook'], ['threads', 'sfThreads']
+];
+
+function sfMsg(msg, warn){
+  var el = $('sfMsg');
+  if (!el) return;
+  el.hidden = !msg;
+  el.className = 'consult-msg' + (warn ? ' warn' : '');
+  el.textContent = msg || '';
+}
+
+function customerLink(){
+  return 'https://hair.sajangtip.com/?store=' + encodeURIComponent(storeId());
+}
+
+function isHttpish(v){ return /^https?:\/\//i.test(String(v || '').trim()); }
+
+function fillStoreForm(s){
+  if (!s) return;
+  STORE_LOADED = s;
+  if ($('sfName')) $('sfName').value = s.name || '';
+  if ($('sfPhone')) $('sfPhone').value = s.phone || '';
+  if ($('sfAddress')) $('sfAddress').value = s.address || '';
+  if ($('sfBooking')) $('sfBooking').value = s.naver_booking_url || '';
+  var sns = s.sns || {};
+  SNS_FIELDS.forEach(function(p){
+    var el = $(p[1]);
+    if (el) el.value = sns[p[0]] || '';
+  });
+}
+
+function loadStoreForm(){
+  if (!$('card-store')) return;
+  $('sqLink').value = customerLink();
+  $('sqStore').textContent = storeId();
+  fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' })
+    .then(function(r){ return r.json().catch(function(){ return {}; }); })
+    .then(function(j){
+      if (j && j.ok && j.store) fillStoreForm(j.store);
+      else sfMsg('매장 정보를 불러오지 못했습니다.', true);
+    })
+    .catch(function(){ sfMsg('매장 정보를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', true); });
+}
+
+function saveStoreForm(){
+  var key = consultAdminKey();
+  if (!key){
+    $('sfKeyBox').hidden = false;
+    $('sfKey').focus();
+    sfMsg('매장 확인 코드가 필요합니다. 아래에 코드를 넣고 확인을 누르면 저장됩니다.', true);
+    return;
+  }
+  var book = ($('sfBooking').value || '').trim();
+  var sns = {};
+  var badSns = false;
+  SNS_FIELDS.forEach(function(p){
+    var v = ($(p[1]).value || '').trim();
+    if (!v) return;
+    if (!isHttpish(v)){ badSns = true; return; }
+    sns[p[0]] = v;
+  });
+  if (badSns){
+    sfMsg('SNS 주소는 http:// 또는 https://로 시작해야 합니다.', true);
+    return;
+  }
+  if (book && !isHttpish(book)){
+    sfMsg('네이버 예약 주소는 http:// 또는 https://로 시작해야 합니다.', true);
+    return;
+  }
+
+  var body = {
+    store_id: storeId(),
+    name: ($('sfName').value || '').trim(),
+    phone: ($('sfPhone').value || '').trim(),
+    address: ($('sfAddress').value || '').trim(),
+    naver_booking_url: book,
+    sns: sns
+  };
+  var btn = $('sfSave');
+  btn.disabled = true;
+  sfMsg('저장 중…');
+  fetch(API + '/api/store', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+    body: JSON.stringify(body)
+  })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, status:r.status, body:j }; }); })
+    .then(function(res){
+      btn.disabled = false;
+      if (res.status === 401){
+        $('sfKeyBox').hidden = false;
+        $('sfKey').focus();
+        sfMsg('매장 확인 코드가 맞지 않습니다. 다시 넣어 주세요.', true);
+        return;
+      }
+      if (!res.ok || !res.body || !res.body.store){
+        sfMsg('저장하지 못했습니다' + (res.body && res.body.error ? ' (' + res.body.error + ')' : '') + '.', true);
+        return;
+      }
+      fillStoreForm(res.body.store);
+      sfMsg('저장했습니다 · 손님 화면(' + customerLink() + ')에 바로 반영됩니다.');
+      toast('매장 정보를 저장했습니다.');
+    })
+    .catch(function(){
+      btn.disabled = false;
+      sfMsg('네트워크 오류로 저장하지 못했습니다.', true);
+    });
+}
+
+function wireStore(){
+  if (!$('card-store')) return;
+  $('sfSave').addEventListener('click', saveStoreForm);
+  $('sfReset').addEventListener('click', function(){
+    if (STORE_LOADED) { fillStoreForm(STORE_LOADED); sfMsg('마지막으로 저장된 값으로 되돌렸습니다.'); }
+    else loadStoreForm();
+  });
+  $('sfKeySave').addEventListener('click', function(){
+    var k = $('sfKey').value.trim();
+    if (!k) return;
+    try{ localStorage.setItem('hs-admin-key', k); }catch(e){}
+    $('sfKey').value = '';
+    $('sfKeyBox').hidden = true;
+    saveStoreForm();
+  });
+  $('sqCopy').addEventListener('click', function(){
+    var link = customerLink();
+    function done(){ $('sqCopy').textContent = '복사됨'; setTimeout(function(){ $('sqCopy').textContent = '복사'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done, function(){});
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = link; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+  loadStoreForm();
+}
+
+/* =========================================================
    12d. 사용법 (도움말 모달)
    ========================================================= */
 function wireHelp(){
@@ -3880,6 +4118,7 @@ function init(){
   readHandoffParams();
   paintHandoff();
   wireConsult();
+  wireStore();
   wireHelp();
   takeHandoffPhoto();
   if ($('fromClose')) $('fromClose').addEventListener('click', function(){

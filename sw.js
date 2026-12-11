@@ -6,7 +6,7 @@
  *  - API(hair-studio.shootjh.workers.dev)와 외부 오리진 요청은 아예 가로채지 않는다.
  *  - 배포 후 코드를 바꾸면 VERSION만 올리면 이전 캐시가 지워진다.
  */
-const VERSION = 'hs-2026-12-11-3';
+const VERSION = 'hs-2026-12-11-4';
 const HTML_CACHE = VERSION + '-html';
 const ASSET_CACHE = VERSION + '-assets';
 

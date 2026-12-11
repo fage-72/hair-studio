@@ -526,6 +526,36 @@ body.aimode .tile .chk{display:block}
 .consult-name:focus{outline:none; border-color:var(--brass)}
 .consult-btn{background:var(--ink); color:var(--ivory); border-color:var(--ink); min-height:48px; font-weight:600}
 .consult-btn[disabled]{opacity:.55}
+
+/* ---------- 매장 정보 (전화·주소·네이버 예약·SNS) ---------- */
+.storecard{border-top:1px solid var(--line); margin-top:4px; padding:16px 0 6px}
+.storecard[hidden], .storecard .store-book[hidden], .storecard .store-sns[hidden]{display:none}
+.store-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.store-name{font-family:'Hahmlet', serif; font-size:16px; letter-spacing:.01em; color:var(--ink)}
+.store-kicker{font-family:'Barlow Condensed', sans-serif; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-40); white-space:nowrap}
+.store-rows{margin-top:10px; display:flex; flex-direction:column; gap:8px}
+.store-row{
+  display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.45;
+  color:var(--ink-60); text-decoration:none; word-break:keep-all;
+}
+.store-row .ic{flex:0 0 auto; width:16px; text-align:center; opacity:.9}
+.store-row .tx{min-width:0}
+a.store-row.phone{color:var(--ink); font-weight:600; letter-spacing:.02em}
+a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,146,95,.55); text-underline-offset:3px}
+.store-book{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  margin-top:12px; min-height:46px; border-radius:3px;
+  background:#03C75A; border:1px solid #03C75A; color:#05331b;
+  font-size:14px; font-weight:700; text-decoration:none;
+}
+.store-book:active{opacity:.86}
+.store-sns{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.store-sns a{
+  display:inline-flex; align-items:center; gap:4px;
+  border:1px solid var(--line-2); border-radius:2px; padding:6px 9px;
+  font-size:11.5px; color:var(--ink-60); text-decoration:none; white-space:nowrap;
+}
+.store-sns a:active{background:var(--line)}
 .consult-status{font-size:12px; color:var(--ink-60); margin-top:8px; min-height:16px}
 .consult-status.warn{color:#B4543F}
 .cq{position:fixed; inset:0; z-index:96; display:flex; align-items:center; justify-content:center;
@@ -832,6 +862,16 @@ body.aimode .tile .chk{display:block}
       <input class="consult-name" id="consultMemo" type="text" maxlength="80" autocomplete="off" placeholder="요청 사항 (선택) — 예: 어깨 기장으로">
       <button class="btn btn-wide consult-btn" id="consultSend">💇 디자이너에게 보내기 (상담 QR)</button>
       <div class="consult-status" id="consultStatus"></div>
+    </section>
+
+    <section class="storecard" id="storeCard" hidden>
+      <div class="store-head">
+        <span class="store-name" data-store="name">주노헤어</span>
+        <span class="store-kicker">매장 정보 · Salon</span>
+      </div>
+      <div class="store-rows" id="storeRows"></div>
+      <a class="store-book" id="storeBook" href="#" target="_blank" rel="noopener noreferrer" hidden>🗓 네이버 예약하기</a>
+      <div class="store-sns" id="storeSns" hidden></div>
     </section>
 
   </div>
@@ -3425,6 +3465,98 @@ function wireConsult(){
   });
 }
 
+/* ---------- 매장 정보 (전화·주소·네이버 예약·SNS) ---------- */
+var STORE_SNS_META = [
+  {key:'instagram', label:'인스타그램', icon:'📷'},
+  {key:'kakao', label:'카카오톡 채널', icon:'💬'},
+  {key:'blog', label:'네이버 블로그', icon:'📝'},
+  {key:'youtube', label:'유튜브', icon:'▶'},
+  {key:'place', label:'네이버 플레이스', icon:'📍'},
+  {key:'tiktok', label:'틱톡', icon:'🎵'},
+  {key:'facebook', label:'페이스북', icon:'📘'},
+  {key:'threads', label:'스레드', icon:'🧵'}
+];
+
+function httpUrl(v){
+  return (typeof v === 'string' && /^https?:\/\//i.test(v.trim())) ? v.trim() : '';
+}
+
+function telHref(v){
+  var n = String(v || '').replace(/[^0-9+]/g, '');
+  return n.length >= 3 ? 'tel:' + n : '';
+}
+
+function storeLine(icon, text, href, extra){
+  var el = document.createElement(href ? 'a' : 'div');
+  el.className = 'store-row' + (extra ? ' ' + extra : '');
+  if (href) el.href = href;
+  var i = document.createElement('span');
+  i.className = 'ic'; i.textContent = icon;
+  var t = document.createElement('span');
+  t.className = 'tx'; t.textContent = text;
+  el.appendChild(i); el.appendChild(t);
+  return el;
+}
+
+function renderStore(s){
+  var card = $('storeCard');
+  if (!card || !s) return;
+
+  var name = String(s.name || '').trim();
+  if (name){
+    var nodes = document.querySelectorAll('[data-store="name"]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = name;
+  }
+
+  var rows = $('storeRows');
+  rows.innerHTML = '';
+  var shown = 0;
+
+  var phone = String(s.phone || '').trim();
+  if (phone){
+    rows.appendChild(storeLine('📞', phone, telHref(phone), 'phone'));
+    shown++;
+  }
+
+  var address = String(s.address || '').trim();
+  if (address){
+    rows.appendChild(storeLine('📍', address));
+    shown++;
+  }
+
+  var book = httpUrl(s.naver_booking_url);
+  var bookBtn = $('storeBook');
+  bookBtn.hidden = !book;
+  if (book) bookBtn.href = book;
+
+  var box = $('storeSns');
+  box.innerHTML = '';
+  var sns = (s.sns && typeof s.sns === 'object') ? s.sns : {};
+  var snsCount = 0;
+  STORE_SNS_META.forEach(function(m){
+    var url = httpUrl(sns[m.key]);
+    if (!url) return;
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = m.icon + ' ' + m.label;
+    box.appendChild(a);
+    snsCount++;
+  });
+  box.hidden = !snsCount;
+
+  card.hidden = !(shown || book || snsCount);
+}
+
+function loadStore(){
+  if (!$('storeCard')) return;
+  fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' })
+    .then(function(r){ return r.json().catch(function(){ return {}; }); })
+    .then(function(j){ if (j && j.ok && j.store) renderStore(j.store); })
+    .catch(function(){ /* 매장 정보가 없어도 앱은 그대로 쓴다 */ });
+}
+
 /* ---------- 사용법 (도움말 모달) ---------- */
 function wireHelp(){
   var box = $('helpModal');
@@ -3541,6 +3673,7 @@ function init(){
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
   wireConsult();
+  loadStore();
   wireHelp();
   if ($('lbColor')) $('lbColor').addEventListener('click', function(){
     if (!lbStyle) return;
