@@ -1678,6 +1678,11 @@ function renderBrandBar(){
   if ($('bbStore')) $('bbStore').textContent = storeId();
   if (line){
     var codes = cur.series ? Object.keys(cur.series).map(function(k){ return cur.series[k][0]; }) : null;
+    if (codes){
+      var uniq = [];
+      codes.forEach(function(c){ if (uniq.indexOf(c) < 0) uniq.push(c); });
+      codes = uniq;
+    }
     line.innerHTML = '<b>' + esc(cur.full) + '</b> · 염모제 : 산화제 = <b>' + ratioText(cur.ratio) + '</b>'
       + (codes ? ' · 계열 ' + esc(codes.join(' / ')) : ' · 원색 비율 조색');
   }
