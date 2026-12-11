@@ -1907,6 +1907,41 @@ function autoHairRef(){
 }
 
 /* ---- 모발 영역 마스크 ---- */
+function maskComponent(raw, w, h, sy){
+  var n = w * h;
+  var visited = new Uint8Array(n);
+  var queue = new Int32Array(n);
+  var qh = 0, qt = 0, TH = 55;
+  var sx0 = Math.round(w * 0.22), sx1 = Math.round(w * 0.78);
+  var x, y, i;
+  for (y = 0; y < sy; y++){
+    for (x = sx0; x < sx1; x++){
+      i = y * w + x;
+      if (raw[i] >= 150 && !visited[i]){ visited[i] = 1; queue[qt++] = i; }
+    }
+  }
+  if (!qt) return null;
+  while (qh < qt){
+    var cur = queue[qh++];
+    var cx = cur % w, cy = (cur - cx) / w;
+    if (cx > 0){ i = cur - 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+    if (cx < w - 1){ i = cur + 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+    if (cy > 0){ i = cur - w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+    if (cy < h - 1){ i = cur + w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+  }
+  var mask = new Uint8Array(n);
+  var any = 0;
+  if (qt > n * 0.005){
+    for (i = 0; i < n; i++){
+      if (visited[i]){ mask[i] = raw[i]; if (raw[i] > 64) any++; }
+    }
+  } else {
+    mask.set(raw);
+    for (i = 0; i < n; i++) if (raw[i] > 64) any++;
+  }
+  return { mask: mask, cov: any / n };
+}
+
 function maskFor(ref){
   var w = PVW.w, h = PVW.h, d = PVW.base;
   var rh = hsl(ref[0], ref[1], ref[2]);
@@ -1916,8 +1951,10 @@ function maskFor(ref){
 
   var n = w * h;
   var raw = new Uint8Array(n);
+  var skin = new Uint8Array(n);
   var near = rh.s < 0.20;
   var lTol = Math.max(24, refL * 0.55);
+  var darkCut = refL * 0.62;
   var i, p, x, y, r, g, b, L, wgt, c, dl, dh, hw, sk;
 
   for (i = 0, p = 0; i < n; i++, p += 4){
@@ -1933,39 +1970,112 @@ function maskFor(ref){
       hw = c.s < 0.13 ? 0.5 : (1 - smoothstep(26, 78, dh));
       wgt = hw * (1 - smoothstep(0.30, 0.60, Math.abs(c.s - rh.s))) * (1 - smoothstep(0.80, 1.80, dl));
     }
+    sk = skinScore(r, g, b);
     if (wgt > 0.02 && L > refL + 12){
-      sk = skinScore(r, g, b);
       if (sk > 0) wgt *= (1 - 0.95 * sk);
     }
     raw[i] = (wgt * 255) | 0;
+    if (sk > 0.35) skin[i] = 1;
   }
 
-  // 이어진 모발 덩어리만 남긴다 — 같은 색 옷·배경이 같이 염색되는 것을 막는다
-  var visited = new Uint8Array(n);
-  var queue = new Int32Array(n);
-  var qh = 0, qt = 0, TH = 55, sy = Math.max(1, Math.round(h * 0.32));
-  var sx0 = Math.round(w * 0.12), sx1 = Math.round(w * 0.88);
-  for (y = 0; y < sy; y++){
-    for (x = sx0; x < sx1; x++){
+  // 얼굴 안쪽(눈썹·눈가)은 모발이 아니다 — 주변 대부분이 피부인 픽셀은 뺀다.
+  var iw = w + 1;
+  var integral = new Float32Array(iw * (h + 1));
+  for (y = 0; y < h; y++){
+    var rs = 0;
+    for (x = 0; x < w; x++){
+      rs += skin[y * w + x];
+      integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rs;
+    }
+  }
+  var R = Math.max(4, Math.round(w * 0.012));
+  for (y = 0; y < h; y++){
+    var y0 = y - R < 0 ? 0 : y - R, y1 = y + R >= h ? h - 1 : y + R;
+    for (x = 0; x < w; x++){
       i = y * w + x;
-      if (raw[i] >= 150 && !visited[i]){ visited[i] = 1; queue[qt++] = i; }
+      if (!raw[i]) continue;
+      var x0 = x - R < 0 ? 0 : x - R, x1 = x + R >= w ? w - 1 : x + R;
+      var sum = integral[(y1 + 1) * iw + (x1 + 1)] - integral[y0 * iw + (x1 + 1)] - integral[(y1 + 1) * iw + x0] + integral[y0 * iw + x0];
+      var cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+      if (sum / cnt > 0.48) raw[i] = 0;
     }
   }
-  if (qt){
-    while (qh < qt){
-      var cur = queue[qh++];
-      var cx = cur % w, cy = (cur - cx) / w;
-      if (cx > 0){ i = cur - 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
-      if (cx < w - 1){ i = cur + 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
-      if (cy > 0){ i = cur - w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
-      if (cy < h - 1){ i = cur + w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+
+  // 이어진 모발 덩어리만 남긴다 — 같은 색 옷·배경·눈썹이 같이 염색되는 것을 막는다.
+  var bands = [0.22, 0.34, 0.46];
+  var mask = null, res;
+  for (var bi = 0; bi < bands.length; bi++){
+    res = maskComponent(raw, w, h, Math.max(1, Math.round(h * bands[bi])));
+    if (!res) continue;
+    if (!mask) mask = res.mask;
+    if (res.cov >= 0.004 && res.cov <= 0.45){ mask = res.mask; break; }
+  }
+  if (!mask) mask = raw;
+
+  // 가는 다리(눈가 그림자 등)로 이어진 조각을 떼어 낸다: 두 번 깎은 뒤 크게 남은 덩어리만 되살린다.
+  var bin = new Uint8Array(n), nb = new Uint8Array(n), pass, x2, y2, i2;
+  for (i = 0; i < n; i++) bin[i] = mask[i] >= 50 ? 1 : 0;
+  for (pass = 0; pass < 2; pass++){
+    nb.fill(0);
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (!bin[i]) continue;
+        if ((x > 0 && !bin[i-1]) || (x < w-1 && !bin[i+1]) || (y > 0 && !bin[i-w]) || (y < h-1 && !bin[i+w])) continue;
+        nb[i] = 1;
+      }
+    }
+    var sw = bin; bin = nb; nb = sw;
+  }
+  // 깎은 뒤 남은 덩어리 중 작은 것은 버린다.
+  var seen = new Uint8Array(n), qq = new Int32Array(n);
+  var keep = new Uint8Array(n), minArea = Math.max(80, Math.round(n * 0.002));
+  for (y = 0; y < h; y++){
+    for (x = 0; x < w; x++){
+      i = y * w + x;
+      if (!bin[i] || seen[i]) continue;
+      var qh2 = 0, qt2 = 0;
+      qq[qt2++] = i; seen[i] = 1;
+      while (qh2 < qt2){
+        var cur2 = qq[qh2++], cx2 = cur2 % w, cy2 = (cur2 - cx2) / w;
+        if (cx2 > 0){ i2 = cur2 - 1; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cx2 < w-1){ i2 = cur2 + 1; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cy2 > 0){ i2 = cur2 - w; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cy2 < h-1){ i2 = cur2 + w; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+      }
+      if (qt2 >= minArea){ for (i2 = 0; i2 < qt2; i2++) keep[qq[i2]] = 1; }
     }
   }
-  var mask = new Uint8Array(n);
-  if (qt > n * 0.005){
-    for (i = 0; i < n; i++) mask[i] = visited[i] ? raw[i] : 0;
-  } else {
-    mask.set(raw);
+  // 다시 살짝 부풀려 원래 세기로 되돌린다.
+  var dil = keep;
+  for (pass = 0; pass < 3; pass++){
+    nb.fill(0);
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (dil[i] || (x > 0 && dil[i-1]) || (x < w-1 && dil[i+1]) || (y > 0 && dil[i-w]) || (y < h-1 && dil[i+w])) nb[i] = 1;
+      }
+    }
+    sw = dil; dil = nb; nb = sw;
+  }
+  for (i = 0; i < n; i++) if (!dil[i]) mask[i] = 0;
+
+  // 아주 어두운 머리카락 결은 이어진 곳에서만 채운다 — 눈썹·속눈썹처럼 떨어진 어두운 부분은 남긴다.
+  for (var pass = 0; pass < 6; pass++){
+    var changed = 0;
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (mask[i]) continue;
+        var p4 = i * 4;
+        if (d[p4 + 3] < 40) continue;
+        if (0.299*d[p4] + 0.587*d[p4+1] + 0.114*d[p4+2] >= darkCut) continue;
+        if ((x > 0 && mask[i-1]) || (x < w-1 && mask[i+1]) || (y > 0 && mask[i-w]) || (y < h-1 && mask[i+w])){
+          mask[i] = 200; changed++;
+        }
+      }
+    }
+    if (!changed) break;
   }
 
   // 경계를 살짝 풀어 준다 (가로·세로 3탭 평균)
