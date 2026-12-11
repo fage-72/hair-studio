@@ -2013,6 +2013,54 @@ function maskFor(ref){
   }
   if (!mask) mask = raw;
 
+  // 가는 다리(눈가 그림자 등)로 이어진 조각을 떼어 낸다: 두 번 깎은 뒤 크게 남은 덩어리만 되살린다.
+  var bin = new Uint8Array(n), nb = new Uint8Array(n), pass, x2, y2, i2;
+  for (i = 0; i < n; i++) bin[i] = mask[i] >= 50 ? 1 : 0;
+  for (pass = 0; pass < 2; pass++){
+    nb.fill(0);
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (!bin[i]) continue;
+        if ((x > 0 && !bin[i-1]) || (x < w-1 && !bin[i+1]) || (y > 0 && !bin[i-w]) || (y < h-1 && !bin[i+w])) continue;
+        nb[i] = 1;
+      }
+    }
+    var sw = bin; bin = nb; nb = sw;
+  }
+  // 깎은 뒤 남은 덩어리 중 작은 것은 버린다.
+  var seen = new Uint8Array(n), qq = new Int32Array(n);
+  var keep = new Uint8Array(n), minArea = Math.max(80, Math.round(n * 0.002));
+  for (y = 0; y < h; y++){
+    for (x = 0; x < w; x++){
+      i = y * w + x;
+      if (!bin[i] || seen[i]) continue;
+      var qh2 = 0, qt2 = 0;
+      qq[qt2++] = i; seen[i] = 1;
+      while (qh2 < qt2){
+        var cur2 = qq[qh2++], cx2 = cur2 % w, cy2 = (cur2 - cx2) / w;
+        if (cx2 > 0){ i2 = cur2 - 1; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cx2 < w-1){ i2 = cur2 + 1; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cy2 > 0){ i2 = cur2 - w; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+        if (cy2 < h-1){ i2 = cur2 + w; if (bin[i2] && !seen[i2]){ seen[i2] = 1; qq[qt2++] = i2; } }
+      }
+      if (qt2 >= minArea){ for (i2 = 0; i2 < qt2; i2++) keep[qq[i2]] = 1; }
+    }
+  }
+  // 다시 살짝 부풀려 원래 세기로 되돌린다.
+  var dil = keep;
+  for (pass = 0; pass < 3; pass++){
+    nb.fill(0);
+    for (y = 0; y < h; y++){
+      for (x = 0; x < w; x++){
+        i = y * w + x;
+        if (dil[i] || (x > 0 && dil[i-1]) || (x < w-1 && dil[i+1]) || (y > 0 && dil[i-w]) || (y < h-1 && dil[i+w])) nb[i] = 1;
+      }
+    }
+    sw = dil; dil = nb; nb = sw;
+  }
+  for (i = 0; i < n; i++) if (!dil[i]) mask[i] = 0;
+
   // 아주 어두운 머리카락 결은 이어진 곳에서만 채운다 — 눈썹·속눈썹처럼 떨어진 어두운 부분은 남긴다.
   for (var pass = 0; pass < 6; pass++){
     var changed = 0;
