@@ -614,7 +614,7 @@ footer.foot a{color:var(--ink-60)}
 .consult-msg{font-size:12px; color:var(--ink-60); margin-top:8px; line-height:1.5}
 .consult-msg.warn{color:var(--warn)}
 .consult-key{display:flex; gap:8px; margin-top:8px}
-.consult-key[hidden], .consult-list[hidden], .cnow[hidden]{display:none}
+.consult-key[hidden], .consult-list[hidden], .cnowbox[hidden], .cn-photos[hidden], .cn-photo[hidden]{display:none}
 .consult-key input{
   flex:1 1 auto; min-height:38px; padding:0 11px; border:1px solid var(--line);
   border-radius:3px; background:var(--paper); color:var(--ink); font-size:13px;
@@ -632,11 +632,23 @@ footer.foot a{color:var(--ink-60)}
 .cbody span{font-size:11.5px; color:var(--ink-60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .cflag{font-size:10.5px; border-radius:999px; padding:3px 8px; border:1px solid var(--line-2); color:var(--ink-60); flex:0 0 auto}
 .cflag.done{color:var(--ink-40); border-color:var(--line)}
-.cnow{display:flex; gap:10px; align-items:center; margin-top:10px; padding:10px;
- border-radius:4px; background:var(--tile); border:1px solid var(--brass)}
+.cnowbox{margin-top:10px; padding:10px; border-radius:4px;
+ background:var(--tile); border:1px solid var(--brass)}
+.cnow{display:flex; gap:10px; align-items:center}
 .cnow .cn-body{flex:1 1 auto; min-width:0}
 .cnow b{display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .cnow span{font-size:11.5px; color:var(--ink-60); display:block; line-height:1.45}
+.cn-photos{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px}
+.cn-photos.solo{grid-template-columns:minmax(0,1fr)}
+.cn-photo{margin:0; display:flex; flex-direction:column; gap:6px; min-width:0}
+.cn-photo img{width:100%; aspect-ratio:3/4; object-fit:contain; border-radius:3px;
+ background:var(--paper-2); border:1px solid var(--line); display:block; cursor:pointer}
+.cn-photo.on img{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass)}
+.cn-photo figcaption{display:flex; flex-direction:column; gap:6px}
+.cn-tag{font-size:11px; color:var(--ink-60); line-height:1.35}
+.cn-photo.on .cn-tag{color:var(--brass); font-weight:600}
+.cn-use{width:100%; font-size:11.5px; padding:0 6px; white-space:nowrap}
+.cn-photo.on .cn-use{border-color:var(--brass); color:var(--brass); font-weight:600}
 
 @media (max-width:380px){
   .brand h1{font-size:15px}
@@ -698,9 +710,27 @@ footer.foot a{color:var(--ink-60)}
     </div>
     <p class="consult-msg" id="consultMsg" hidden></p>
     <div class="consult-list" id="consultList" hidden></div>
-    <div class="cnow" id="consultNow" hidden>
-      <div class="cn-body"><b id="cnowTitle">—</b><span id="cnowMeta"></span></div>
-      <button class="btn sm" id="consultDone" type="button">응대 완료</button>
+    <div class="cnowbox" id="consultNow" hidden>
+      <div class="cnow">
+        <div class="cn-body"><b id="cnowTitle">—</b><span id="cnowMeta"></span></div>
+        <button class="btn sm" id="consultDone" type="button">응대 완료</button>
+      </div>
+      <div class="cn-photos" id="cnowPhotos" hidden>
+        <figure class="cn-photo" id="cnowOrigBox" hidden>
+          <img id="cnowOrig" alt="손님 원본 사진" loading="lazy">
+          <figcaption>
+            <span class="cn-tag">손님 원본 사진</span>
+            <button class="btn sm cn-use" id="cnowUseOrig" type="button">원본으로 스포이드</button>
+          </figcaption>
+        </figure>
+        <figure class="cn-photo" id="cnowPrevBox" hidden>
+          <img id="cnowPrev" alt="손님 희망 결과 이미지" loading="lazy">
+          <figcaption>
+            <span class="cn-tag">손님 희망 결과 이미지</span>
+            <button class="btn sm cn-use" id="cnowUsePrev" type="button">결과로 스포이드</button>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -3375,6 +3405,59 @@ function consultStyleLabel(s){
   return (s.no ? s.no + '. ' : '') + s.name;
 }
 
+/* 상담 손님 사진: 원본(photo_url) + 희망 결과 이미지(preview_url)를 나란히 보여 주고
+   각각을 스포이드 캔버스로 불러올 수 있게 한다. */
+var CNOW = { orig:'', prev:'', loaded:'' };
+
+function cnowSetPhoto(slot, src){
+  var fig = $(slot === 'prev' ? 'cnowPrevBox' : 'cnowOrigBox');
+  var img = $(slot === 'prev' ? 'cnowPrev' : 'cnowOrig');
+  if (!fig || !img) return;
+  if (!src){ fig.hidden = true; img.removeAttribute('src'); return; }
+  img.src = src;
+  fig.hidden = false;
+}
+
+function cnowMark(){
+  var onId = CNOW.loaded === 'prev' ? 'cnowPrevBox' : (CNOW.loaded === 'orig' ? 'cnowOrigBox' : '');
+  Array.prototype.forEach.call(document.querySelectorAll('.cn-photo'), function(f){
+    f.classList.toggle('on', f.id === onId);
+  });
+}
+
+function cnowLoad(slot){
+  var src = slot === 'prev' ? CNOW.prev : CNOW.orig;
+  if (!src){ toast('불러올 사진이 없습니다.'); return; }
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function(){
+    try{
+      acceptImage(img);
+      CNOW.loaded = slot;
+      cnowMark();
+    }catch(e){ toast('사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); }
+  };
+  img.onerror = function(){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); };
+  img.src = src + (src.indexOf('?') < 0 ? '?v=' + Date.now() : '');
+}
+
+function cnowRenderPhotos(c){
+  CNOW.orig = (c && c.photo_url) ? c.photo_url : '';
+  CNOW.prev = (c && c.preview_url) ? c.preview_url : '';
+  CNOW.loaded = '';
+  cnowSetPhoto('orig', CNOW.orig);
+  cnowSetPhoto('prev', CNOW.prev);
+  var box = $('cnowPhotos');
+  if (box){
+    box.hidden = !(CNOW.orig || CNOW.prev);
+    box.classList.toggle('solo', !(CNOW.orig && CNOW.prev));
+  }
+  cnowMark();
+  // 기본 스포이드는 기존처럼 원본 사진 우선(없으면 결과 이미지)
+  var first = CNOW.orig ? 'orig' : (CNOW.prev ? 'prev' : '');
+  if (first) cnowLoad(first);
+}
+
 function loadConsult(code){
   code = normCode(code);
   if (code.length !== 6){ consultMsg('상담 번호 6자리를 넣어 주세요 (예: H7K2QD).', true); return; }
@@ -3438,18 +3521,8 @@ function applyConsult(c){
   if (c.color && c.color.hex){ applyTarget(hex2rgb(c.color.hex), false); }
   else { renderAll(); }
 
-  // 손님 사진 (없으면 미리보기 이미지)
-  var src = c.photo_url || c.preview_url;
-  if (src){
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function(){
-      try{ acceptImage(img); }
-      catch(e){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); }
-    };
-    img.onerror = function(){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); };
-    img.src = src + (src.indexOf('?') < 0 ? '?v=' + Date.now() : '');
-  }
+  // 손님 원본 사진과 희망 결과 이미지를 나란히 표시(기본 스포이드는 원본 우선)
+  cnowRenderPhotos(c);
   toast('상담을 불러왔습니다 · ' + fmtCode(c.code));
   if (window.matchMedia('(max-width: 979px)').matches){
     $('card-consult').scrollIntoView({ behavior:'smooth', block:'start' });
@@ -3571,6 +3644,10 @@ function wireConsult(){
     fetchConsultList(k);
   });
   $('consultDone').addEventListener('click', markConsultDone);
+  if ($('cnowUseOrig')) $('cnowUseOrig').addEventListener('click', function(){ cnowLoad('orig'); });
+  if ($('cnowUsePrev')) $('cnowUsePrev').addEventListener('click', function(){ cnowLoad('prev'); });
+  if ($('cnowOrig')) $('cnowOrig').addEventListener('click', function(){ if (CNOW.orig) cnowLoad('orig'); });
+  if ($('cnowPrev')) $('cnowPrev').addEventListener('click', function(){ if (CNOW.prev) cnowLoad('prev'); });
 
   var fromUrl = '';
   try{ fromUrl = new URLSearchParams(location.search).get('consult') || ''; }catch(e){}

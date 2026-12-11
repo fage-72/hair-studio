@@ -3075,8 +3075,88 @@ function blobToB64(blob){
   });
 }
 
-// 지금 화면에 보이는 모습(염색 탭이면 염색 결과, 스타일 탭이면 합성 사진)을 작은 JPEG로
+// 외부(원격 URL)·blob 이미지를 상담용 작은 JPEG(base64)로 줄인다. CORS/오류면 빈 문자열.
+function imageSrcToPreviewJpeg(src){
+  if (!src) return Promise.resolve('');
+  var maxBytes = 200*1024, startDim = 760;
+  function encode(img){
+    try{
+      var c = canvasFromImage(img);
+      function attempt(dim, q){
+        var cc = shrinkCanvas(c, dim);
+        return toBlob(cc, q).then(function(b){
+          if (b && b.size <= maxBytes) return blobToB64(b);
+          if (q > 0.46) return attempt(dim, q - 0.08);
+          if (dim > 440) return attempt(Math.round(dim*0.8), 0.82);
+          return '';
+        });
+      }
+      return attempt(startDim, 0.82);
+    }catch(e){ return Promise.resolve(''); }
+  }
+  function viaImg(url, cors){
+    return new Promise(function(resolve){
+      var img = new Image();
+      if (cors) img.crossOrigin = 'anonymous';
+      img.onload = function(){ encode(img).then(resolve).catch(function(){ resolve(''); }); };
+      img.onerror = function(){ resolve(null); };
+      img.src = url;
+    });
+  }
+  if (/^blob:|^data:/.test(src)) return viaImg(src, false).then(function(r){ return r || ''; });
+  // 원격 URL: fetch → blob을 먼저 시도하고, 안 되면 crossOrigin 이미지로 재시도
+  return fetch(src, { mode:'cors' })
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+    .then(function(b){
+      var u = URL.createObjectURL(b);
+      return viaImg(u, false).then(function(r){ try{ URL.revokeObjectURL(u); }catch(e){} return r; });
+    })
+    .catch(function(){ return viaImg(src, true); })
+    .then(function(r){ return r || ''; });
+}
+
+// 염색 탭: 지금 고른 컬러의 AI 실사 염색 결과 (없으면 화면에 보여 준 결과)
+function dyeAiPreviewSrc(){
+  var k = dyeStyleKey(), r = DYE.results[k];
+  if (!r){
+    var keys = Object.keys(DYE.results);
+    for (var i = 0; i < keys.length; i++){
+      if (keys[i].indexOf(k + '-') === 0){ r = DYE.results[keys[i]]; break; }
+    }
+  }
+  if (!r && DYE.key) r = DYE.results[DYE.key];
+  return (r && r.url) ? r.url : '';
+}
+
+// 스타일 탭: 보고 있는/고른 스타일의 AI 변환 결과 (blob 우선, 없으면 원격 URL)
+function styleAiPreviewSrc(){
+  var cands = [];
+  function push(id){ if (id && cands.indexOf(id) < 0) cands.push(id); }
+  push(state.activeResult);
+  push(state.styleId);
+  if (state.aiSel && state.aiSel.length) state.aiSel.forEach(push);
+  for (var i = 0; i < cands.length; i++){
+    var id = cands[i];
+    if (resultBlobs[id]) return resultBlobs[id];
+    if (resultUrls[id]) return resultUrls[id];
+  }
+  return '';
+}
+
+// 상담 미리보기: AI 변환 결과가 있으면 그것을, 없으면 지금 화면(캔버스)을 작은 JPEG로
 function consultPreviewJpeg(){
+  var aiSrc = state.mode === 'dye' ? dyeAiPreviewSrc() : styleAiPreviewSrc();
+  if (aiSrc){
+    return imageSrcToPreviewJpeg(aiSrc).then(function(b64){
+      if (b64) return b64;
+      return canvasPreviewJpeg();
+    });
+  }
+  return canvasPreviewJpeg();
+}
+
+// 지금 화면에 보이는 모습(염색 탭이면 염색 결과, 스타일 탭이면 합성 사진)을 작은 JPEG로
+function canvasPreviewJpeg(){
   var src = null;
   if (state.mode === 'dye' && PVW.base && dyeCv2 && dyeCv2.width > 8) src = dyeCv2;
   else if (photoCanvas) src = viewCanvas;
