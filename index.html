@@ -411,6 +411,18 @@ body.aimode .tile .chk{display:block}
 .ai-status.ok{color:#4F7A5E}
 .ai-status.warn{color:#AE6338}
 
+/* ---------- 갤러리 모델 사진 (맞춤 스타일) ---------- */
+.ref-desc{font-size:12px; color:var(--ink-60); line-height:1.55; margin:2px 0 10px}
+.ref-desc b{color:var(--ink); font-weight:600}
+.ref-pick{display:flex; gap:10px; align-items:center; margin-top:9px}
+.ref-pick[hidden]{display:none}
+.ref-thumb{width:62px; height:78px; object-fit:cover; border-radius:3px; border:1px solid var(--line); background:var(--paper); flex:0 0 auto}
+.ref-pick-info{min-width:0; display:flex; flex-direction:column; gap:3px}
+.ref-pick-info b{font-size:12.5px; font-weight:600}
+.ref-pick-info span{font-size:11px; color:var(--ink-40); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ref-pick-info button{align-self:flex-start; border:0; background:none; color:var(--brass); font-size:11.5px; padding:0; text-decoration:underline; cursor:pointer}
+.ref-note{font-size:11px; color:var(--ink-40); line-height:1.5; margin-top:8px}
+
 /* ---------- lightbox ---------- */
 .lb{
   position:fixed; inset:0; z-index:50; display:none;
@@ -609,6 +621,41 @@ body.aimode .tile .chk{display:block}
       <div class="tchint" id="styleDyeHint">사진에 어울리는 염색 컬러를 바로 비교해 볼 수 있어요.</div>
     </section>
 
+    <section class="sec refcard" id="refCard">
+      <div class="sec-head">
+        <span class="sec-title">📷 내 갤러리 모델 <em>Model</em></span>
+        <span class="sec-note">직접 고르기</span>
+      </div>
+      <p class="ref-desc"><b>원하는 스타일이 없나요?</b> 내 갤러리에서 모델 사진을 골라 주세요. 그 머리 모양을 내 사진에 AI가 입혀 드립니다.</p>
+      <input id="refFile" type="file" accept="image/*" hidden>
+      <button class="btn btn-wide" id="refPick" type="button">📷 갤러리에서 모델 사진 고르기</button>
+      <div class="ref-pick" id="refPicked" hidden>
+        <img class="ref-thumb" id="refThumb" alt="고른 모델 사진">
+        <div class="ref-pick-info">
+          <b>모델 사진을 골랐어요</b>
+          <span id="refMeta">—</span>
+          <button type="button" id="refChange">다시 고르기</button>
+        </div>
+      </div>
+      <button class="btn btn-rose btn-wide" id="refSend" type="button" disabled>✨ 이 모델 스타일로 AI 변환 요청</button>
+      <div class="ai-status" id="refStatus"></div>
+      <div class="ai-out" id="refOut" hidden>
+        <div class="ai-pair">
+          <figure><img id="refBefore" alt="내 사진"><figcaption>내 사진</figcaption></figure>
+          <figure><img id="refAfter" alt="맞춤 모델 스타일 AI 결과"><figcaption>맞춤 모델 스타일</figcaption></figure>
+        </div>
+        <div class="ai-acts">
+          <a class="btn" id="refSave" download="hair-model-style.jpg">기기에 저장</a>
+          <button class="btn" id="refZoom" type="button">크게 보기</button>
+        </div>
+        <div class="ai-acts">
+          <button class="btn" id="refDye" type="button">🎨 염색해 보기</button>
+          <button class="btn btn-solid" id="refConsult" type="button">💇 디자이너에게 보내기 (상담 QR)</button>
+        </div>
+        <p class="ref-note">마음에 들면 매장 카운터에서 디자이너에게 이 화면을 보여 주세요.</p>
+      </div>
+    </section>
+
     <section class="ai" id="aiCard">
       <div class="ai-head">
         <h3>AI 정밀 변환 <em>Studio</em></h3>
@@ -792,6 +839,8 @@ var MEN_TOP = 0.25;
 var $ = function(id){ return document.getElementById(id); };
 var byId = {};
 CATALOG.forEach(function(s){ byId[s.id] = s; });
+// 갤러리에서 고른 모델 사진으로 만든 결과 — 카탈로그에 없는 맞춤 스타일 이름
+byId['custom-ref'] = { id:'custom-ref', no:null, name:'맞춤 모델 스타일', cat:'맞춤' };
 
 var state = {
   styleId: null,
@@ -1064,6 +1113,7 @@ function loadFile(file){
     uploadDone = false;
     state.activeResult = null;
     stopPolling();
+    if (typeof refOnNewPhoto === 'function') refOnNewPhoto();
     resultBlobs = {};
     if ($('aiResults')) $('aiResults').innerHTML = '';
     if ($('resultBadge')) $('resultBadge').hidden = true;
@@ -1752,6 +1802,331 @@ function mergeResults(list){
       badge.textContent = 'AI 변환 결과 ' + wrap.children.length + '건 보기';
     }
   }
+}
+
+/* =========================================================
+   갤러리 모델 사진 → 맞춤 스타일 (custom-ref)
+   내 사진(session)과 모델 사진(<session>-ref)을 Worker로 보내고
+   6초마다 결과를 확인해 보여 준다.
+   ========================================================= */
+var REF = { canvas:null, b64:'', session:'', uploadedFor:'', busy:false, url:'', blobUrl:'', timer:null, until:0 };
+
+function refStatus(msg, warn){
+  var el = $('refStatus');
+  if (!el) return;
+  el.innerHTML = msg || '';
+  el.className = 'ai-status' + (warn ? ' warn' : '');
+}
+
+function refSession(){
+  return session + '-ref';
+}
+
+function updateRefUI(){
+  var ready = !!REF.b64;
+  if ($('refSend')){
+    $('refSend').disabled = !ready || REF.busy;
+    $('refSend').textContent = REF.url ? '✨ 이 모델 스타일로 다시 요청' : '✨ 이 모델 스타일로 AI 변환 요청';
+  }
+  if ($('refPick')) $('refPick').hidden = ready;
+  if ($('refSave')) $('refSave').href = REF.blobUrl || REF.url || '#';
+}
+
+function refClearResult(){
+  REF.url = '';
+  REF.blobUrl = '';
+  REF.session = '';
+  REF.uploadedFor = '';
+  if (REF.timer){ clearTimeout(REF.timer); REF.timer = null; }
+  if ($('refOut')) $('refOut').hidden = true;
+  if ($('refAfter')) $('refAfter').removeAttribute('src');
+  if ($('refBefore')) $('refBefore').removeAttribute('src');
+  updateRefUI();
+}
+
+/* 새 손님 사진 = 새 세션. 고른 모델 사진은 그대로 두고 요청 상태만 초기화한다. */
+function refOnNewPhoto(){
+  refClearResult();
+  refStatus('');
+}
+
+function refReset(){
+  REF.canvas = null;
+  REF.b64 = '';
+  REF.busy = false;
+  refClearResult();
+  if ($('refPicked')) $('refPicked').hidden = true;
+  if ($('refThumb')) $('refThumb').removeAttribute('src');
+  if ($('refMeta')) $('refMeta').textContent = '—';
+  refStatus('');
+  updateRefUI();
+}
+
+// 갤러리 사진 디코딩: createImageBitmap → Image → heic2any 순서로 시도
+function refDecode(file){
+  return new Promise(function(resolve, reject){
+    function toCanvas(img){
+      try{
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error('decode');
+        var k = Math.min(1, 1000 / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c);
+      }catch(e){ reject(e); }
+    }
+    function fromSrc(src, onErr){
+      var img = new Image();
+      img.onload = function(){ toCanvas(img); };
+      img.onerror = function(){ onErr ? onErr() : reject(new Error('decode')); };
+      img.src = src;
+    }
+    function heic(){
+      if (!window.heic2any){ reject(new Error('heic')); return; }
+      try{
+        window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.86 }).then(function(out){
+          var b = Array.isArray(out) ? out[0] : out;
+          var fr = new FileReader();
+          fr.onload = function(){ fromSrc(fr.result); };
+          fr.onerror = function(){ reject(new Error('read')); };
+          fr.readAsDataURL(b);
+        }).catch(function(){ reject(new Error('heic')); });
+      }catch(e){ reject(new Error('heic')); }
+    }
+    function fromUrl(){
+      var url;
+      try{ url = URL.createObjectURL(file); }catch(e){ reject(e); return; }
+      fromSrc(url, function(){
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        heic();
+      });
+    }
+    if (window.createImageBitmap){
+      createImageBitmap(file).then(function(bmp){ toCanvas(bmp); }).catch(fromUrl);
+    } else fromUrl();
+  });
+}
+
+// 모델 사진을 Worker 한도(300KB) 안의 JPEG로 줄인다
+function refJpegBlob(canvas){
+  var maxBytes = 240*1024, dim = 1000;
+  function attempt(){
+    var c = shrinkCanvas(canvas, dim);
+    var q = 0.86;
+    function next(){
+      if (q < 0.42){
+        if (dim <= 480) return toBlob(c, 0.42);
+        dim = Math.round(dim * 0.8);
+        return attempt();
+      }
+      return toBlob(c, q).then(function(b){
+        if (b && b.size <= maxBytes) return b;
+        q -= 0.08;
+        return next();
+      });
+    }
+    return next();
+  }
+  return attempt();
+}
+
+function refLoadFile(file){
+  if (!file) return;
+  REF.busy = true;
+  refClearResult();
+  refStatus('모델 사진을 불러오는 중…');
+  refDecode(file).then(function(c){
+    return refJpegBlob(c).then(function(blob){ return { c: c, blob: blob }; });
+  }).then(function(r){
+    return blobToB64(r.blob).then(function(b64){
+      REF.canvas = r.c;
+      REF.b64 = b64;
+      REF.busy = false;
+      var url = URL.createObjectURL(r.blob);
+      $('refThumb').src = url;
+      $('refMeta').textContent = Math.round(r.blob.size/1024) + 'KB · ' + r.c.width + '×' + r.c.height;
+      $('refPicked').hidden = false;
+      refStatus('모델 사진을 골랐어요. 「✨ 이 모델 스타일로 AI 변환 요청」을 눌러 주세요.');
+      updateRefUI();
+    });
+  }).catch(function(err){
+    REF.busy = false;
+    updateRefUI();
+    var m = String(err && err.message || '');
+    if (m === 'heic') refStatus('이 사진은 휴대폰의 HEIC 형식이라 브라우저에서 열 수 없어요. 카메라 설정에서 ‘고효율 이미지’를 끄거나, 스크린샷으로 저장한 사진을 골라 주세요.', true);
+    else refStatus('모델 사진을 열 수 없어요. 다른 사진으로 다시 시도해 주세요.', true);
+  });
+}
+
+function refSend(){
+  if (REF.busy) return;
+  if (!photoCanvas){ refStatus('먼저 내 사진을 올려 주세요. 위 미러에 내 사진이 있어야 변환할 수 있어요.', true); return; }
+  if (!REF.b64){ refStatus('갤러리에서 모델 사진을 먼저 골라 주세요.', true); return; }
+  var s = refSession();
+  REF.busy = true;
+  updateRefUI();
+  refStatus('요청을 보내는 중…');
+  var needPhoto = (REF.uploadedFor !== session);
+  var prep = needPhoto
+    ? makeUploadJpeg().then(function(blob){
+        if (!blob || blob.size > 192*1024) throw new Error('too-big');
+        return fetch(API + '/api/photo?session=' + encodeURIComponent(s), {
+          method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob
+        });
+      }).then(function(r){
+        if (!r.ok) throw new Error('upload');
+        REF.uploadedFor = session;
+      })
+    : Promise.resolve();
+  prep.then(function(){
+    return fetch(API + '/api/request?session=' + encodeURIComponent(s) + '&styles=custom-ref', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refPhoto: REF.b64 })
+    });
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, body: j }; });
+  }).then(function(res){
+    if (!res.ok) throw new Error((res.body && res.body.error) || 'request');
+    REF.session = s;
+    refStatus('AI가 모델 스타일을 만드는 중입니다… 보통 1~5분, 이 화면을 켜 두면 결과가 자동으로 나타납니다.');
+    startRefPoll();
+  }).catch(function(err){
+    var m = String(err && err.message || '');
+    if (m === 'too-big') refStatus('내 사진 용량이 너무 큽니다. 다른 사진으로 다시 시도해 주세요.', true);
+    else if (m === 'ref_photo_not_jpeg' || m === 'ref_photo_too_large') refStatus('모델 사진을 다시 골라 주세요. (JPEG가 아니거나 너무 큽니다)', true);
+    else if (m === 'no_photo'){ REF.uploadedFor = ''; refStatus('내 사진을 다시 올려 주세요.', true); }
+    else refStatus('요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+  }).then(function(){
+    REF.busy = false;
+    updateRefUI();
+  });
+}
+
+function startRefPoll(){
+  if (REF.timer){ clearTimeout(REF.timer); REF.timer = null; }
+  REF.until = Date.now() + 40*60*1000;
+  function tick(){
+    if (Date.now() > REF.until || !REF.session) return;
+    if (document.hidden){ REF.timer = setTimeout(tick, 6000); return; }
+    fetchRefResult().then(function(found){
+      if (!found) REF.timer = setTimeout(tick, 6000);
+    });
+  }
+  REF.timer = setTimeout(tick, 6000);
+}
+
+function fetchRefResult(){
+  var s = REF.session;
+  if (!s) return Promise.resolve(false);
+  return fetch(API + '/api/results?session=' + encodeURIComponent(s))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var item = null;
+      if (d && d.results){
+        for (var i = 0; i < d.results.length; i++){
+          if (d.results[i].style === 'custom-ref'){ item = d.results[i]; break; }
+        }
+      }
+      if (!item) return false;
+      showRefResult(item.url, s);
+      return true;
+    })
+    .catch(function(){ return false; });
+}
+
+function showRefResult(url, s){
+  REF.url = url;
+  if (s) REF.session = s;
+  if (REF.timer){ clearTimeout(REF.timer); REF.timer = null; }
+  $('refAfter').src = url;
+  $('refBefore').src = API + '/api/photo/' + encodeURIComponent(REF.session) + '?v=' + Date.now();
+  $('refOut').hidden = false;
+  updateRefUI();
+  resultUrls['custom-ref'] = url;
+  fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+    REF.blobUrl = URL.createObjectURL(b);
+    resultBlobs['custom-ref'] = REF.blobUrl;
+    updateRefUI();
+  }).catch(function(){});
+  mergeResults([{ style: 'custom-ref', url: url }]);
+  refStatus('맞춤 모델 스타일 결과가 도착했어요. 저장하거나 이 결과로 염색해 볼 수 있어요.');
+}
+
+/* 결과를 '맞춤 모델 스타일'로 디자이너에게 보낼 때 쓰는 미리보기 JPEG */
+function refPreviewJpeg(){
+  var src = REF.blobUrl || REF.url;
+  if (!src) return Promise.resolve('');
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var c = canvasFromImage(img);
+        var maxBytes = 200*1024;
+        function attempt(dim, q){
+          var cc = shrinkCanvas(c, dim);
+          toBlob(cc, q).then(function(b){
+            if (b && b.size <= maxBytes){ blobToB64(b).then(resolve).catch(function(){ resolve(''); }); return; }
+            if (q > 0.45) return attempt(dim, q - 0.08);
+            if (dim > 440) return attempt(Math.round(dim*0.8), 0.8);
+            resolve('');
+          });
+        }
+        attempt(760, 0.82);
+      }catch(e){ resolve(''); }
+    };
+    img.onerror = function(){ resolve(''); };
+    img.src = src;
+  });
+}
+
+function refRestore(){
+  var s = refSession();
+  fetch(API + '/api/results?session=' + encodeURIComponent(s))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var item = null;
+      if (d && d.results){
+        for (var i = 0; i < d.results.length; i++){
+          if (d.results[i].style === 'custom-ref'){ item = d.results[i]; break; }
+        }
+      }
+      if (!item) return;
+      REF.session = s;
+      REF.uploadedFor = session;
+      showRefResult(item.url, s);
+    })
+    .catch(function(){});
+}
+
+function wireRef(){
+  if (!$('refFile')) return;
+  $('refPick').addEventListener('click', function(){ $('refFile').click(); });
+  $('refChange').addEventListener('click', function(){ $('refFile').click(); });
+  $('refFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) refLoadFile(f);
+  });
+  $('refSend').addEventListener('click', refSend);
+  $('refZoom').addEventListener('click', function(){
+    if (!REF.url){ refStatus('먼저 AI 변환 결과를 기다려 주세요.', true); return; }
+    var src = REF.blobUrl || REF.url;
+    openLightbox(src, '맞춤 모델 스타일', src, 'hair-model-style.jpg', 'custom-ref');
+  });
+  $('refSave').addEventListener('click', function(e){
+    if (!REF.url){ e.preventDefault(); refStatus('먼저 AI 변환 결과를 기다려 주세요.', true); }
+  });
+  $('refDye').addEventListener('click', function(){
+    if (!REF.url){ refStatus('먼저 AI 변환 결과를 기다려 주세요.', true); return; }
+    openDyeFromResult('custom-ref');
+  });
+  $('refConsult').addEventListener('click', function(){
+    if (!REF.url){ refStatus('먼저 AI 변환 결과를 기다려 주세요.', true); return; }
+    sendConsult({ style: { id:'custom-ref', no:null, name:'맞춤 모델 스타일' }, previewSrc: REF.blobUrl || REF.url, memo: '갤러리에서 고른 모델 사진 스타일' });
+  });
 }
 
 /* =========================================================
@@ -2760,26 +3135,29 @@ function consultStatus(msg, warn){
   el.textContent = msg || '';
 }
 
-function sendConsult(){
+function sendConsult(opts){
+  opts = opts || {};
   var btn = $('consultSend');
   if (!photoCanvas){ consultStatus('먼저 사진을 올려 주세요.', true); return; }
-  var st = state.styleId ? byId[state.styleId] : null;
+  var st = opts.style || (state.styleId ? byId[state.styleId] : null);
   var colorHex, colorName;
-  if (state.mode === 'dye'){ colorHex = rgbHex(state.dyeTarget); colorName = dyeColorName(); }
+  if (opts.style || opts.previewSrc){ colorHex = ''; colorName = ''; }
+  else if (state.mode === 'dye'){ colorHex = rgbHex(state.dyeTarget); colorName = dyeColorName(); }
   else { var cc = color(); colorHex = cc.hex; colorName = cc.name; }
-  var hair = consultHair();
+  var hair = opts.style ? null : consultHair();
   btn.disabled = true;
   consultStatus('상담 번호를 만드는 중…');
   Promise.all([
     makeUploadJpeg().then(blobToB64).catch(function(){ return ''; }),
-    consultPreviewJpeg()
+    opts.previewSrc ? refPreviewJpeg() : consultPreviewJpeg()
   ]).then(function(r){
+    var memo = ($('consultMemo').value || '').trim().slice(0, 200) || (opts.memo || '');
     var body = {
       session: session,
       name: ($('consultName').value || '').trim().slice(0, 24),
-      memo: ($('consultMemo').value || '').trim().slice(0, 200),
+      memo: memo,
       style_id: st ? st.id : '',
-      style_no: st ? st.no : null,
+      style_no: st && st.no ? st.no : null,
       style_name: st ? st.name : '',
       color_hex: colorHex,
       color_name: colorName,
@@ -2811,7 +3189,7 @@ function sendConsult(){
 
 function wireConsult(){
   if (!$('consultSend')) return;
-  $('consultSend').addEventListener('click', sendConsult);
+  $('consultSend').addEventListener('click', function(){ sendConsult(); });
   $('cqClose').addEventListener('click', function(){ $('consultModal').hidden = true; });
   $('consultModal').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
   $('cqCopy').addEventListener('click', function(){
@@ -2852,6 +3230,7 @@ function init(){
   wireSave();
   wireAI();
   wireDye();
+  wireRef();
   syncKnobs();
   updatePlaque();
   updateAI();
@@ -2884,6 +3263,7 @@ function init(){
 
   // 같은 세션으로 이미 요청한 변환 결과가 있으면 이어서 보여준다
   refreshResults();
+  refRestore();
 
   window.addEventListener('resize', function(){ fitView(); });
   window.addEventListener('orientationchange', function(){
