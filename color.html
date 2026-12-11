@@ -75,6 +75,18 @@ input,select,textarea{font:inherit; color:inherit}
   font-size:12px; color:var(--ink-60); text-decoration:none; white-space:nowrap;
 }
 .back:active{background:var(--line)}
+.top-right{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+.staff-badge{
+  display:inline-flex; align-items:center; gap:5px; flex:0 0 auto;
+  border:1px solid rgba(168,132,74,.5); background:rgba(168,132,74,.10);
+  color:var(--brass); border-radius:2px; padding:6px 9px;
+  font-size:11px; font-weight:600; letter-spacing:.01em; white-space:nowrap;
+}
+@media (max-width:420px){
+  .staff-badge{padding:5px 7px; font-size:10px}
+  .back{padding:6px 8px; font-size:11px}
+  .brand h1{font-size:15px}
+}
 
 /* ---------- layout ---------- */
 .wrap{max-width:1140px; margin:0 auto; padding:14px 14px calc(64px + env(safe-area-inset-bottom))}
@@ -607,7 +619,10 @@ footer.foot a{color:var(--ink-60)}
       <div class="sub">Color Recipe</div>
     </div>
   </div>
-  <a class="back" href="index.html">← 헤어 미리보기</a>
+  <div class="top-right">
+    <span class="staff-badge">매장·디자이너 전용</span>
+    <a class="back" href="index.html">← 손님 화면</a>
+  </div>
 </header>
 
 <div class="wrap">
@@ -959,7 +974,7 @@ footer.foot a{color:var(--ink-60)}
 </div>
 
 <footer class="foot">
-  표준 배합 가이드 · 브랜드·손상도에 따라 가감 &nbsp;·&nbsp; <a href="index.html">← 헤어 미리보기로</a>
+  표준 배합 가이드 · 브랜드·손상도에 따라 가감 &nbsp;·&nbsp; <a href="index.html">← 손님 화면으로</a>
 </footer>
 
 <div class="lb" id="dyeLb" role="dialog" aria-label="AI 염색 결과 크게 보기">

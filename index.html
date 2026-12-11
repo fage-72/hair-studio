@@ -303,18 +303,113 @@ body.aimode .tile .chk{display:block}
 .res span{display:block; font-size:10.5px; color:var(--ink-60); padding-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ai-empty{font-size:11.5px; color:var(--ink-40); padding-top:10px}
 
-/* ---------- color handover ---------- */
-.tocolor{
-  margin:14px 0 10px; padding:13px 13px 12px;
-  border:1px solid var(--line); border-top:2px solid var(--brass);
-  background:linear-gradient(180deg, rgba(185,146,95,.10), transparent 72%);
+/* ---------- mode tabs ---------- */
+.modes{
+  display:grid; grid-template-columns:1fr 1fr; gap:4px;
+  position:sticky; top:0; z-index:6;
+  margin:4px 0 0; padding:4px; border:1px solid var(--line); border-radius:4px;
+  background:var(--paper-2);
 }
-.tocolor .tc-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:9px}
-.tocolor .tc-head .sec-title{font-size:13px}
-.tocolor .tc-now{font-size:11.5px; color:var(--ink-40); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.tocolor .tc-hint{font-size:11.5px; color:var(--ink-60); padding-top:8px; text-align:center; line-height:1.5}
-.tocolor .tc-hint b{color:var(--ink); font-weight:600}
-.tocolor.warn{border-top-color:var(--rose)}
+.mode-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  min-height:38px; border-radius:3px; font-size:13px; color:var(--ink-60);
+}
+.mode-btn[aria-selected="true"]{background:var(--paper); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#styleWrap[hidden], #dyeWrap[hidden], .mirror-box[hidden]{display:none}
+.lead{font-size:12.5px; color:var(--ink-60); line-height:1.6; padding:14px 0 2px; word-break:keep-all}
+
+/* style -> dye entry */
+.dyeline{
+  margin:2px 0 2px; min-height:44px;
+  border-color:rgba(185,146,95,.55); color:var(--brass); font-weight:600;
+  background:linear-gradient(180deg, rgba(185,146,95,.10), transparent 80%);
+}
+.tchint{font-size:11.5px; color:var(--ink-40); text-align:center; padding:8px 0 14px; line-height:1.5}
+
+/* ---------- dye presets ---------- */
+.presets{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; padding:2px 0 12px}
+.preset{
+  display:flex; align-items:center; gap:7px; min-width:0;
+  border:1px solid var(--line); border-radius:3px; padding:6px 7px;
+  background:var(--paper); text-align:left;
+}
+.preset .sw2{
+  width:22px; height:22px; border-radius:50%; border:1px solid rgba(0,0,0,.25); flex:0 0 auto;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.3);
+}
+.preset .nm2{font-size:10.5px; color:var(--ink-60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.preset[aria-pressed="true"]{border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset}
+.preset[aria-pressed="true"] .nm2{color:var(--ink); font-weight:600}
+.pickrow{display:flex; align-items:center; gap:10px; padding:2px 0 8px; flex-wrap:wrap}
+.pickrow input[type=color]{
+  width:44px; height:40px; padding:0; border:1px solid var(--line-2); border-radius:3px;
+  background:var(--paper); flex:0 0 auto; -webkit-appearance:none; appearance:none;
+}
+.pickrow input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+.pickrow input[type=color]::-webkit-color-swatch{border:0; border-radius:2px}
+.pickrow input[type=color]::-moz-color-swatch{border:0; border-radius:2px}
+.rgb3{display:flex; gap:6px; flex:1 1 auto; min-width:0}
+.numfield{
+  display:flex; align-items:center; gap:4px; flex:1 1 0; min-width:0;
+  border:1px solid var(--line); border-radius:3px; padding:0 7px; background:var(--paper);
+}
+.numfield span{font-size:10px; color:var(--ink-40); font-family:'JetBrains Mono', monospace}
+.numfield input{
+  width:100%; min-width:0; border:0; background:transparent; padding:9px 0; font-size:12.5px;
+  font-family:'JetBrains Mono', monospace; text-align:center; color:inherit;
+}
+.numfield input:focus{outline:none}
+.seg{display:inline-flex; border:1px solid var(--line-2); border-radius:3px; overflow:hidden; margin:2px 0 8px}
+.seg button{height:36px; padding:0 13px; font-size:12.5px; color:var(--ink-60); border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--ivory); font-weight:600}
+.pvw-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 0 10px; flex-wrap:wrap; font-size:11px; color:var(--ink-40)}
+.pvw-foot button{font-size:11px; color:var(--ink-60); border:1px solid var(--line); border-radius:3px; padding:4px 9px; min-height:28px}
+.pvw-foot button[hidden]{display:none}
+
+/* ---------- dye mirror ---------- */
+#pvw{position:relative; overflow:hidden; background:#0d0b0a; touch-action:manipulation}
+#pvw canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+#pvw.after #pvwBase{visibility:hidden}
+#pvw.before #pvwDyed{visibility:hidden}
+#pvw.hold #pvwDyed{visibility:hidden}
+#pvw.split #pvwDyed{clip-path:inset(0 0 0 50%)}
+#pvwPh{display:flex}
+#pvw.canv #pvwPh{display:none}
+.pvw-lb{
+  position:absolute; bottom:8px; z-index:3; display:none;
+  font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:3px 9px; border-radius:999px; background:rgba(20,18,16,.62); color:#fff;
+}
+.pvw-lb.l{left:8px}
+.pvw-lb.r{right:8px}
+#pvw:not(.canv) .pvw-lb{display:none}
+#pvw.canv.after .pvw-lb.r{display:block}
+#pvw.canv.before .pvw-lb.l{display:block}
+#pvw.canv.split .pvw-lb.l, #pvw.canv.split .pvw-lb.r{display:block}
+
+/* ---------- AI dye result ---------- */
+.ai-out{margin-top:2px}
+.ai-out[hidden]{display:none}
+.ai-pair{display:grid; grid-template-columns:1fr 1fr; gap:7px; padding-top:12px}
+.ai-pair figure{margin:0; min-width:0}
+.ai-pair img{display:block; width:100%; height:auto; border-radius:2px; border:1px solid var(--line); background:var(--paper)}
+.ai-pair figcaption{
+  font-size:10.5px; color:var(--ink-40); text-align:center; padding-top:4px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ai-acts{display:flex; gap:7px; padding-top:8px}
+.ai-acts .btn{flex:1 1 50%; min-height:38px}
+.ai-chips{display:flex; gap:6px; flex-wrap:wrap; padding-top:10px}
+.ai-chips[hidden]{display:none}
+.ai-chip{
+  display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--ink-60);
+  border:1px solid var(--line); border-radius:999px; padding:3px 9px 3px 5px;
+}
+.ai-chip i{width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.18); display:inline-block; flex:0 0 auto}
+.ai-chip[aria-pressed="true"]{border-color:var(--brass); color:var(--ink); box-shadow:inset 0 0 0 1px var(--brass)}
+.ai-status.ok{color:#4F7A5E}
+.ai-status.warn{color:#AE6338}
 
 /* ---------- lightbox ---------- */
 .lb{
@@ -392,7 +487,6 @@ body.aimode .tile .chk{display:block}
         </div>
       </div>
       <div class="top-actions">
-        <a class="tbtn" href="color.html" aria-label="조색 레시피 차트 열기">🎨 조색</a>
         <button class="tbtn" id="photoBtn">사진</button>
         <button class="tbtn" id="holdBtn" aria-pressed="false">원본 보기</button>
         <button class="tbtn" id="saveBtn">저장</button>
@@ -420,9 +514,38 @@ body.aimode .tile .chk{display:block}
         <button class="result-badge" id="resultBadge" hidden>AI 변환 결과 보기</button>
       </div>
     </div>
+
+    <!-- 염색 컬러 체험: 같은 사진 위에 고른 컬러를 입혀 이전/이후/반씩 비교 -->
+    <div class="mirror-box" id="dyeBox" hidden>
+      <div class="mirror" id="dyeMirror">
+        <div class="stage-inner pvw" id="pvw">
+          <canvas id="pvwBase" width="4" height="4" aria-hidden="true"></canvas>
+          <canvas id="pvwDyed" width="4" height="4" aria-label="고른 컬러를 입힌 모습"></canvas>
+          <div class="empty" id="pvwPh">
+            <div class="ring">🎨</div>
+            <div class="kicker">Color</div>
+            <h2>사진을 올려 주세요</h2>
+            <label class="upload" for="file3">카메라로 찍기</label>
+            <label class="upload-2" for="file2">사진첩에서 고르기</label>
+          </div>
+          <span class="pvw-lb l">이전</span>
+          <span class="pvw-lb r">이후</span>
+        </div>
+        <div class="plaque" id="dyePlaque">
+          <span id="dyePlaqueName">컬러를 골라 주세요</span><span class="dot">·</span><span id="dyePlaqueHex">#—</span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div class="panel" id="panel">
+
+    <div class="modes" id="modes" role="tablist" aria-label="체험 종류">
+      <button class="mode-btn" role="tab" data-mode="style" aria-selected="true">✂ 헤어스타일</button>
+      <button class="mode-btn" role="tab" data-mode="dye" aria-selected="false">🎨 염색 컬러</button>
+    </div>
+
+    <div id="styleWrap">
 
     <section class="sec">
       <button class="disclose" id="adjToggle" aria-expanded="true" aria-controls="knobs">
@@ -454,15 +577,8 @@ body.aimode .tile .chk{display:block}
       </div>
       <div class="chips" id="chips"></div>
       <div class="grid" id="grid"></div>
-    </section>
-
-    <section class="tocolor" id="toColorBox">
-      <div class="tc-head">
-        <span class="sec-title">염색 조색 <em>Color</em></span>
-        <span class="tc-now" id="tcNow">스타일 없음</span>
-      </div>
-      <button class="btn btn-rose btn-wide" id="toColorBtn">🎨 이 스타일로 염색 조색하기</button>
-      <div class="tc-hint" id="tcHint">사진과 스타일을 조색 화면으로 넘깁니다.</div>
+      <button class="btn btn-wide dyeline" id="styleDyeBtn">🎨 이 스타일로 염색해 보기</button>
+      <div class="tchint" id="styleDyeHint">사진에 어울리는 염색 컬러를 바로 비교해 볼 수 있어요.</div>
     </section>
 
     <section class="ai" id="aiCard">
@@ -480,6 +596,70 @@ body.aimode .tile .chk{display:block}
       <div class="ai-results" id="aiResults"></div>
     </section>
 
+    </div><!-- /styleWrap -->
+
+    <div id="dyeWrap" hidden>
+
+      <p class="lead">원하는 염색 컬러를 골라 사진에 입혀 보세요. 실제로 염색한 모습을 몇 초 만에 비교할 수 있어요.</p>
+
+      <section class="sec">
+        <div class="sec-head">
+          <span class="sec-title">염색 컬러 <em>Color</em></span>
+          <span class="sec-note">12색 · 직접 고르기</span>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="인기 염색 컬러"></div>
+        <div class="pickrow">
+          <input id="tColor" type="color" value="#6b5f52" aria-label="염색 컬러 직접 고르기">
+          <div class="rgb3">
+            <span class="numfield"><span>R</span><input id="tR" type="number" min="0" max="255" value="107" aria-label="빨강"></span>
+            <span class="numfield"><span>G</span><input id="tG" type="number" min="0" max="255" value="95" aria-label="초록"></span>
+            <span class="numfield"><span>B</span><input id="tB" type="number" min="0" max="255" value="82" aria-label="파랑"></span>
+          </div>
+        </div>
+        <div class="sw-line"><b id="tName">애쉬 브라운</b><span class="mono" id="tHex">#6B5F52</span></div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head">
+          <span class="sec-title">미리보기 <em>Preview</em></span>
+          <span class="sec-note" id="pvwTime"></span>
+        </div>
+        <div class="seg" id="pvwMode" role="group" aria-label="미리보기 방식">
+          <button type="button" data-mode="after" aria-pressed="true">이후</button>
+          <button type="button" data-mode="before" aria-pressed="false">이전</button>
+          <button type="button" data-mode="split" aria-pressed="false">반씩 비교</button>
+        </div>
+        <div class="knob">
+          <span>강도</span><input id="pvwRange" type="range" min="0" max="100" step="5" value="100" aria-label="염색 강도"><span class="val" id="pvwPct">100%</span>
+        </div>
+        <div class="pvw-foot">
+          <span id="pvwInfo">머리카락 부분을 누르면 그 색을 기준으로 잡아요</span>
+          <button type="button" id="pvwResample" hidden>처음 기준으로</button>
+        </div>
+      </section>
+
+      <section class="ai" id="dyeAiCard">
+        <div class="ai-head">
+          <h3>AI 실사 염색 <em>Studio</em></h3>
+        </div>
+        <p class="desc">진짜 사진처럼 머리카락만 고른 컬러로 바꿔 드려요. 보통 1~5분 걸리고, 결과는 아래에 자동으로 나타납니다.<br>올린 사진과 결과는 7일 뒤 자동 삭제됩니다.</p>
+        <button class="btn btn-rose btn-wide" id="dyeAiBtn" disabled>✨ AI 염색 결과 보기</button>
+        <div class="ai-status" id="aiDyeStatus"></div>
+        <div class="ai-out" id="aiDyeOut" hidden>
+          <div class="ai-pair">
+            <figure><img id="aiBefore" alt="염색 전 사진"><figcaption>이전</figcaption></figure>
+            <figure><img id="aiAfter" alt="AI 염색 결과 사진"><figcaption id="aiAfterCap">AI 염색</figcaption></figure>
+          </div>
+          <div class="ai-acts">
+            <a class="btn" id="aiSave" download="hair-dye.jpg">기기에 저장</a>
+            <button class="btn" id="aiZoom" type="button">크게 보기</button>
+          </div>
+          <div class="ai-chips" id="aiChips" hidden></div>
+        </div>
+      </section>
+
+    </div><!-- /dyeWrap -->
+
   </div>
 </div>
 
@@ -488,7 +668,7 @@ body.aimode .tile .chk{display:block}
   <img id="lbImg" alt="결과 미리보기">
   <div class="lb-bar">
     <a class="btn btn-solid" id="lbSave" download="hair-studio.jpg">기기에 저장</a>
-    <button class="btn" id="lbColor" hidden>🎨 조색</button>
+    <button class="btn" id="lbColor" hidden>🎨 염색해 보기</button>
     <button class="btn" id="lbClose">닫기</button>
   </div>
 </div>
@@ -565,7 +745,12 @@ var state = {
   aiMode: false,
   aiSel: [],
   cat: '전체',
-  activeResult: null
+  activeResult: null,
+  mode: 'style',
+  dyeTarget: [107, 95, 82],
+  dyePreset: 'ashbrown',
+  dyeIntensity: 1,
+  dyeView: 'after'
 };
 
 var photoCanvas = null, photoW = 0, photoH = 0;
@@ -583,7 +768,7 @@ var session = (function(){
 })();
 var rafPending = false, guideUntil = 0, guideTimer = null;
 var uploadDone = false, pollTimer = null, pollStop = 0, photoSeq = 0;
-var resultBlobs = {};
+var resultBlobs = {}, resultUrls = {};
 
 /* ---------- helpers ---------- */
 function hexRGB(h){
@@ -710,22 +895,26 @@ function compose(){
 
 /* ---------- view ---------- */
 function fitView(){
+  var dye = state.mode === 'dye';
   document.body.classList.toggle('nophoto', !photoCanvas);
-  var box = $('mirrorBox').getBoundingClientRect();
+  var host = dye ? $('dyeBox') : $('mirrorBox');
+  var box = host.getBoundingClientRect();
   var availW = Math.max(60, box.width - 30);
   var availH = Math.max(60, box.height - 38);
-  var ar = photoCanvas ? photoW/photoH : 1.15;
+  var ar = dye ? (dyeAR || (photoCanvas ? photoW/photoH : 1.15)) : (photoCanvas ? photoW/photoH : 1.15);
   var w = availW, h = w/ar;
   if (h > availH){ h = availH; w = h*ar; }
   w = Math.floor(w); h = Math.floor(h);
   document.body.classList.toggle('tight', h < 250);
-  var inner = $('stageInner');
+  var inner = dye ? $('pvw') : $('stageInner');
   inner.style.width = w + 'px';
   inner.style.height = h + 'px';
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
-  viewCanvas.width = Math.max(1, Math.round(w*dpr));
-  viewCanvas.height = Math.max(1, Math.round(h*dpr));
-  if (photoCanvas) drawView();
+  if (!dye){
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    viewCanvas.width = Math.max(1, Math.round(w*dpr));
+    viewCanvas.height = Math.max(1, Math.round(h*dpr));
+    if (photoCanvas) drawView();
+  }
 }
 
 function drawView(){
@@ -982,7 +1171,8 @@ function setPhoto(canvas){
   $('view').style.display = 'block';
   updatePlaque();
   updateAI();
-  updateHandover();
+  // 새 사진이면 염색 체험도 새 사진 기준으로 다시 만든다.
+  if (state.mode === 'dye' || /^ai:/.test(dyeBaseKey)) buildDye(photoCanvas, 'photo', '');
 }
 
 function ensureStyleLoaded(){
@@ -1121,7 +1311,6 @@ function updatePlaque(){
   var st = style();
   $('plaqueName').textContent = st ? (st.no ? st.no + '. ' + st.name : st.name) : '스타일을 골라 주세요';
   $('plaqueColor').textContent = color().name;
-  updateHandover();
 }
 
 /* ---------- knobs ---------- */
@@ -1191,6 +1380,14 @@ function wireDrag(){
 function wireHold(){
   var btn = $('holdBtn');
   function on(e){
+    if (state.mode === 'dye'){
+      if (!PVW.base) return;
+      e.preventDefault();
+      $('pvw').classList.add('hold');
+      btn.classList.add('on');
+      btn.setAttribute('aria-pressed','true');
+      return;
+    }
     if (!photoCanvas) return;
     e.preventDefault();
     state.original = true;
@@ -1199,6 +1396,12 @@ function wireHold(){
     drawView();
   }
   function off(){
+    if ($('pvw').classList.contains('hold')){
+      $('pvw').classList.remove('hold');
+      btn.classList.remove('on');
+      btn.setAttribute('aria-pressed','false');
+      return;
+    }
     if (!state.original) return;
     state.original = false;
     btn.classList.remove('on');
@@ -1214,6 +1417,17 @@ function wireHold(){
 /* ---------- save composite ---------- */
 function wireSave(){
   $('saveBtn').addEventListener('click', function(){
+    if (state.mode === 'dye'){
+      if (!PVW.base){ status('먼저 사진을 올려 주세요.'); return; }
+      composeDye();
+      var hex = rgbHex(state.dyeTarget).slice(1).toLowerCase();
+      dyeCv2.toBlob(function(blob){
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        openLightbox(url, '염색 미리보기 · ' + dyeColorName(), url, 'hair-color-' + hex + '.jpg', null);
+      }, 'image/jpeg', 0.92);
+      return;
+    }
     if (!photoCanvas){ status('먼저 사진을 올려 주세요.'); return; }
     compose();
     var st = style();
@@ -1284,7 +1498,6 @@ function updateAI(){
   $('aiNames').textContent = n ? state.aiSel.map(function(id){ return byId[id] ? byId[id].name : id; }).join(', ') : '선택 없음';
   $('aiSend').disabled = !(n > 0 && !!photoCanvas);
   $('aiSend').textContent = uploadDone ? 'AI 변환 다시 요청' : 'AI 변환 요청';
-  updateHandover();
 }
 
 function status(msg){
@@ -1450,7 +1663,7 @@ function mergeResults(list){
   var added = 0;
   list.forEach(function(item){
     if (seen[item.style]) return;
-    if (/^color-/.test(item.style || '')) return;   // 조색 화면에서 만든 염색 결과는 여기 목록에 넣지 않는다
+    if (/^color-/.test(item.style || '')) return;   // 염색 체험에서 만든 결과는 스타일 결과 목록에 넣지 않는다
     var st = byId[item.style];
     var box = document.createElement('button');
     box.className = 'res';
@@ -1461,11 +1674,11 @@ function mergeResults(list){
     var cap = document.createElement('span');
     cap.textContent = st ? st.name : item.style;
     box.appendChild(img); box.appendChild(cap);
+    resultUrls[item.style] = item.url;
     box.addEventListener('click', function(){
       var name = 'hair-ai-' + (st ? st.id : item.style) + '.jpg';
       var src = resultBlobs[item.style] || item.url;
       state.activeResult = item.style;
-      updateHandover();
       openLightbox(src, 'AI 변환 · ' + (st ? st.name : item.style), src, name, item.style);
     });
     wrap.appendChild(box);    added++;
@@ -1477,7 +1690,6 @@ function mergeResults(list){
   if (added){
     status('변환 결과가 도착했어요. <b>눌러서 크게 보고 저장</b>할 수 있어요.');
     updateAI();
-    updateHandover();
     var badge = $('resultBadge');
     if (badge){
       badge.hidden = false;
@@ -1486,36 +1698,36 @@ function mergeResults(list){
   }
 }
 
-/* ---------- color handover (index -> color.html) ---------- */
-function handoverStyle(){
-  if (state.activeResult && byId[state.activeResult]) return byId[state.activeResult];
-  return style();
-}
+/* =========================================================
+   염색 컬러 체험 (손님용 · 실시간 미리보기 + AI 실사 염색)
+   ========================================================= */
+var DYE_PRESETS = [
+  { id:'ashbrown',    name:'애쉬 브라운',   hex:'#6B5F52' },
+  { id:'milkbeige',   name:'밀크티 베이지', hex:'#A98F6E' },
+  { id:'kotori',      name:'코토리 베이지', hex:'#C2A588' },
+  { id:'khakiash',    name:'카키 애쉬',     hex:'#6C6B55' },
+  { id:'violetash',   name:'바이올렛 애쉬', hex:'#6E5A6B' },
+  { id:'rosepink',    name:'로즈 핑크',     hex:'#B87A7A' },
+  { id:'choco',       name:'초코 브라운',   hex:'#4A332A' },
+  { id:'blueblack',   name:'딥 블루 블랙',  hex:'#1E2430' },
+  { id:'orangebrown', name:'오렌지 브라운', hex:'#8C5636' },
+  { id:'ashgray',     name:'애쉬 그레이',   hex:'#8C8A85' },
+  { id:'naturalblack',name:'내추럴 블랙',   hex:'#1B1A19' },
+  { id:'mattbrown',   name:'매트 브라운',   hex:'#5B4A3F' }
+];
+var DYE_PRESET_BY_ID = {};
+DYE_PRESETS.forEach(function(p){ DYE_PRESET_BY_ID[p.id] = p; });
+var DYE_FALLBACK = [45, 33, 26];
+
 function styleLabel(st){
   return st ? ((st.no ? st.no + '. ' : '') + st.name) : '';
 }
-function updateHandover(){
-  var now = $('tcNow'), hint = $('tcHint'), box = $('toColorBox');
-  if (!now || !hint) return;
-  var st = handoverStyle();
-  var usingAI = !!(state.activeResult && byId[state.activeResult]);
-  var hasPhoto = !!photoCanvas;
-  now.textContent = st ? styleLabel(st) : '스타일 없음';
-  if (usingAI || hasPhoto){
-    var parts = [];
-    if (usingAI) parts.push('<b>AI 변환 결과 사진</b>');
-    else parts.push('<b>올린 사진</b>');
-    if (st) parts.push('스타일 <b>' + styleLabel(st) + '</b>');
-    hint.innerHTML = parts.join(' · ') + '을 조색 화면으로 넘깁니다.';
-    if (box) box.classList.remove('warn');
-  } else {
-    hint.innerHTML = st
-      ? '사진이 없어 <b>스타일(' + styleLabel(st) + ')</b>만 넘깁니다. 조색 화면에서 모발 사진을 올릴 수 있어요.'
-      : '사진을 올리거나 스타일을 골라 주세요. 조색 화면만 열 수도 있습니다.';
-    if (box) box.classList.add('warn');
-  }
+function rgbHex(c){
+  return '#' + [c[0], c[1], c[2]].map(function(v){
+    var s = clamp(Math.round(v), 0, 255).toString(16);
+    return s.length < 2 ? '0' + s : s;
+  }).join('').toUpperCase();
 }
-
 function canvasFromImage(img){
   var c = document.createElement('canvas');
   c.width = Math.max(1, img.naturalWidth || img.width);
@@ -1534,73 +1746,736 @@ function shrinkTo(canvas, dim){
   return c;
 }
 
-// 조색 화면으로 넘길 사진: AI 결과를 보고 있으면 그 결과 사진, 아니면 올린 사진.
-function handoverImage(cb){
-  var id = state.activeResult;
-  if (id && resultBlobs[id]){
+var dyeCv = $('pvwBase'), dyeCv2 = $('pvwDyed');
+var dyeCtx1 = dyeCv.getContext('2d'), dyeCtx2 = dyeCv2.getContext('2d');
+var dyeSrc = null, dyeAR = 0, dyeBaseKey = '', dyeBaseLabel = '', dyeManualRef = null;
+var PVW = {
+  w:0, h:0, max:900,
+  base:null, full:null, out:null, mask:null,
+  ref:null, refHSL:null, refChroma:0.03,
+  colorKey:'', needsMask:true, ms:0, raf:0
+};
+var DYE = {
+  key:'', session:'', uploadedKey:'', busy:false, timer:0, until:0, beforeSrc:'',
+  results:{}, urls:{}
+};
+
+/* ---- 색 계산 도우미 ---- */
+function luma(r,g,b){ return 0.299*r + 0.587*g + 0.114*b; }
+function hsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn;
+  var h = 0, s = 0, l = (mx+mn)/2;
+  if (d > 0.0001){
+    s = (l > 0.5) ? d/(2-mx-mn) : d/(mx+mn);
+    if (mx === r) h = ((g-b)/d) + (g < b ? 6 : 0);
+    else if (mx === g) h = ((b-r)/d) + 2;
+    else h = ((r-g)/d) + 4;
+    h *= 60;
+  }
+  return { h:h, s:s, l:l };
+}
+function smoothstep(a, b, x){
+  var t = (x - a) / (b - a);
+  if (!isFinite(t)) t = x < a ? 0 : 1;
+  t = t < 0 ? 0 : (t > 1 ? 1 : t);
+  return t * t * (3 - 2 * t);
+}
+function hueDist(a, b){
+  var d = Math.abs((a || 0) - (b || 0)) % 360;
+  return d > 180 ? 360 - d : d;
+}
+function chromaOf(r, g, b){
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  return (mx - mn) / 255;
+}
+/* 피부색 가능성 0~1 (얼굴·목까지 염색되는 것을 줄인다) */
+function skinScore(r, g, b){
+  var L = luma(r, g, b);
+  if (L < 88) return 0;
+  var c = hsl(r, g, b);
+  if (c.s < 0.10) return 0;
+  var hh = c.h > 300 ? c.h - 360 : c.h;
+  var hn;
+  if (hh >= 2 && hh <= 46) hn = 1;
+  else if ((hh > -14 && hh < 2) || (hh > 46 && hh < 60)) hn = 0.45;
+  else return 0;
+  var sn = smoothstep(0.12, 0.22, c.s) * (1 - smoothstep(0.52, 0.74, c.s));
+  var ln = smoothstep(102, 142, L);
+  return clamp(hn * sn * ln, 0, 1);
+}
+function looksLikeSkin(c){
+  return skinScore(c[0], c[1], c[2]) > 0.35 || luma(c[0], c[1], c[2]) > 214;
+}
+function hue2rgb(p, q, t){
+  if (t < 0) t += 1;
+  if (t > 1) t -= 1;
+  if (t < 1/6) return p + (q - p) * 6 * t;
+  if (t < 1/2) return q;
+  if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+  return p;
+}
+
+/* ---- 미리보기 만들기 ---- */
+function buildDye(src, key, label){
+  if (!src){ clearDye(); return; }
+  dyeManualRef = null;
+  dyeSrc = src;
+  dyeBaseKey = key || 'photo';
+  dyeBaseLabel = label || '';
+  var sw = src.width, sh = src.height;
+  if (!sw || !sh){ clearDye(); return; }
+  var k = Math.min(1, PVW.max / Math.max(sw, sh));
+  var pw = Math.max(1, Math.round(sw * k)), ph = Math.max(1, Math.round(sh * k));
+  var c = document.createElement('canvas');
+  c.width = pw; c.height = ph;
+  var cx = c.getContext('2d', { willReadFrequently: true });
+  cx.imageSmoothingQuality = 'high';
+  cx.drawImage(src, 0, 0, pw, ph);
+  var img;
+  try{ img = cx.getImageData(0, 0, pw, ph); }
+  catch(e){ clearDye(); dyeStatus('이 사진은 미리보기를 만들 수 없어요. 다른 사진으로 시도해 주세요.', 'warn'); return; }
+
+  PVW.w = pw; PVW.h = ph;
+  PVW.base = img.data; PVW.full = null; PVW.mask = null;
+  PVW.ref = null; PVW.colorKey = ''; PVW.needsMask = true;
+  dyeCv.width = pw; dyeCv.height = ph;
+  dyeCv2.width = pw; dyeCv2.height = ph;
+  dyeCtx1.putImageData(img, 0, 0);
+  PVW.out = dyeCtx2.createImageData(pw, ph);
+  dyeAR = pw / ph;
+
+  $('pvw').classList.add('canv');
+  $('pvw').classList.remove('before', 'split', 'after');
+  $('pvw').classList.add(state.dyeView || 'after');
+  $('dyeAiBtn').disabled = false;
+  $('pvwResample').hidden = true;
+  clearDyeOutput();
+
+  // 사진(또는 AI 결과)마다 별도의 변환 세션을 써서 다른 사진 결과와 섞이지 않게 한다.
+  DYE.session = session + '-c' + (dyeBaseKey.indexOf('ai:') === 0 ? '-' + dyeBaseKey.slice(3).replace(/[^a-z0-9-]/gi, '') : '');
+  DYE.results = {}; DYE.urls = {}; DYE.key = ''; DYE.uploadedKey = ''; DYE.beforeSrc = '';
+  stopDyePoll();
+
+  updateDyePlaque();
+  renderDye();
+  fitView();
+  refreshDye();
+}
+
+function clearDye(){
+  dyeSrc = null; dyeBaseKey = ''; dyeBaseLabel = ''; dyeManualRef = null; dyeAR = 0;
+  PVW.base = null; PVW.full = null; PVW.mask = null; PVW.out = null;
+  PVW.w = 0; PVW.h = 0; PVW.colorKey = ''; PVW.needsMask = true;
+  $('pvw').className = 'stage-inner pvw';
+  dyeCv.width = 4; dyeCv.height = 4;
+  dyeCv2.width = 4; dyeCv2.height = 4;
+  $('dyeAiBtn').disabled = true;
+  $('pvwTime').textContent = '';
+  $('pvwResample').hidden = true;
+  clearDyeOutput();
+  stopDyePoll();
+  updateDyePlaque();
+  fitView();
+}
+
+/* ---- 기준 모발 색 자동 추출 (사진 위쪽 중앙) ---- */
+function autoHairRef(){
+  var w = PVW.w, h = PVW.h, d = PVW.base;
+  if (!w || !h || !d) return null;
+  var x0 = Math.round(w * 0.28), x1 = Math.round(w * 0.72);
+  var y0 = Math.round(h * 0.03), y1 = Math.round(h * 0.30);
+  var bins = {}, best = null, bestN = 0, samples = 0, x, y, i, p, r, g, b, L, key, bin;
+  for (y = y0; y < y1; y += 2){
+    for (x = x0; x < x1; x += 2){
+      p = (y * w + x) * 4;
+      if (d[p + 3] < 40) continue;
+      r = d[p]; g = d[p + 1]; b = d[p + 2];
+      samples++;
+      L = luma(r, g, b);
+      if (L > 206 || L < 6) continue;
+      key = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4);
+      bin = bins[key];
+      if (!bin) bin = bins[key] = { n: 0, r: 0, g: 0, b: 0 };
+      bin.n++; bin.r += r; bin.g += g; bin.b += b;
+      if (bin.n > bestN){ bestN = bin.n; best = bin; }
+    }
+  }
+  if (!best || samples < 150 || bestN < samples * 0.10) return null;
+  return [best.r / best.n, best.g / best.n, best.b / best.n];
+}
+
+/* ---- 모발 영역 마스크 ---- */
+function maskFor(ref){
+  var w = PVW.w, h = PVW.h, d = PVW.base;
+  var rh = hsl(ref[0], ref[1], ref[2]);
+  var refL = luma(ref[0], ref[1], ref[2]);
+  PVW.refHSL = rh;
+  PVW.refChroma = Math.max(0.03, chromaOf(ref[0], ref[1], ref[2]));
+
+  var n = w * h;
+  var raw = new Uint8Array(n);
+  var near = rh.s < 0.20;
+  var lTol = Math.max(24, refL * 0.55);
+  var i, p, x, y, r, g, b, L, wgt, c, dl, dh, hw, sk;
+
+  for (i = 0, p = 0; i < n; i++, p += 4){
+    if (d[p + 3] < 40) continue;
+    r = d[p]; g = d[p + 1]; b = d[p + 2];
+    L = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (near){
+      wgt = 1 - smoothstep(0.72, 1.75, Math.abs(L - refL) / lTol);
+    } else {
+      c = hsl(r, g, b);
+      dl = Math.abs(L - refL) / lTol;
+      dh = hueDist(c.h, rh.h);
+      hw = c.s < 0.13 ? 0.5 : (1 - smoothstep(26, 78, dh));
+      wgt = hw * (1 - smoothstep(0.30, 0.60, Math.abs(c.s - rh.s))) * (1 - smoothstep(0.80, 1.80, dl));
+    }
+    if (wgt > 0.02 && L > refL + 12){
+      sk = skinScore(r, g, b);
+      if (sk > 0) wgt *= (1 - 0.95 * sk);
+    }
+    raw[i] = (wgt * 255) | 0;
+  }
+
+  // 이어진 모발 덩어리만 남긴다 — 같은 색 옷·배경이 같이 염색되는 것을 막는다
+  var visited = new Uint8Array(n);
+  var queue = new Int32Array(n);
+  var qh = 0, qt = 0, TH = 55, sy = Math.max(1, Math.round(h * 0.32));
+  var sx0 = Math.round(w * 0.12), sx1 = Math.round(w * 0.88);
+  for (y = 0; y < sy; y++){
+    for (x = sx0; x < sx1; x++){
+      i = y * w + x;
+      if (raw[i] >= 150 && !visited[i]){ visited[i] = 1; queue[qt++] = i; }
+    }
+  }
+  if (qt){
+    while (qh < qt){
+      var cur = queue[qh++];
+      var cx = cur % w, cy = (cur - cx) / w;
+      if (cx > 0){ i = cur - 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+      if (cx < w - 1){ i = cur + 1; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+      if (cy > 0){ i = cur - w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+      if (cy < h - 1){ i = cur + w; if (!visited[i] && raw[i] >= TH){ visited[i] = 1; queue[qt++] = i; } }
+    }
+  }
+  var mask = new Uint8Array(n);
+  if (qt > n * 0.005){
+    for (i = 0; i < n; i++) mask[i] = visited[i] ? raw[i] : 0;
+  } else {
+    mask.set(raw);
+  }
+
+  // 경계를 살짝 풀어 준다 (가로·세로 3탭 평균)
+  var tmp = new Uint8Array(n), a0, a1, a2, b0, b1, b2;
+  for (y = 0; y < h; y++){
+    var row = y * w;
+    for (x = 0; x < w; x++){
+      i = row + x;
+      a0 = mask[i]; a1 = x > 0 ? mask[i - 1] : a0; a2 = x < w - 1 ? mask[i + 1] : a0;
+      tmp[i] = (a0 * 2 + a1 + a2) >> 2;
+    }
+  }
+  for (y = 0; y < h; y++){
+    var row2 = y * w;
+    for (x = 0; x < w; x++){
+      i = row2 + x;
+      b0 = tmp[i]; b1 = y > 0 ? tmp[i - w] : b0; b2 = y < h - 1 ? tmp[i + w] : b0;
+      mask[i] = (b0 * 2 + b1 + b2) >> 2;
+    }
+  }
+  return mask;
+}
+
+function buildDyeMask(){
+  var d = PVW.base;
+  if (!d) return;
+  var auto = dyeManualRef ? null : autoHairRef();
+  var ref = dyeManualRef ? dyeManualRef.slice() : (auto && !looksLikeSkin(auto) ? auto : DYE_FALLBACK);
+  var fromAuto = !dyeManualRef && !!(auto && !looksLikeSkin(auto));
+  var mask = maskFor(ref);
+  // 자동 추출이 빗나갔으면(거의 못 잡거나 화면을 다 잡음) 기본 기준색으로 다시 시도
+  if (fromAuto){
+    var cov = 0, i0;
+    for (i0 = 0; i0 < mask.length; i0++) if (mask[i0] > 64) cov++;
+    cov = cov / mask.length;
+    if (cov < 0.015 || cov > 0.55){
+      var alt = DYE_FALLBACK;
+      var m2 = maskFor(alt);
+      var cov2 = 0;
+      for (i0 = 0; i0 < m2.length; i0++) if (m2[i0] > 64) cov2++;
+      cov2 = cov2 / m2.length;
+      if (cov2 > 0.015 && cov2 < 0.55){ ref = alt; mask = m2; }
+      else if (cov2 > cov){ ref = alt; mask = m2; }
+    }
+  }
+  PVW.ref = ref;
+  PVW.mask = mask;
+}
+
+/* ---- 목표 색을 모발 밝기 구조에 맞춰 입힌다 ---- */
+function computeDyeFull(){
+  var t0 = (window.performance && performance.now) ? performance.now() : +new Date();
+  var w = PVW.w, h = PVW.h, s = PVW.base, m = PVW.mask, n = w * h;
+  if (!s || !m) return;
+  var full = PVW.full || (PVW.full = new Uint8ClampedArray(n * 4));
+  var tg = state.dyeTarget;
+  var th = hsl(tg[0], tg[1], tg[2]);
+  var refL = luma(PVW.ref[0], PVW.ref[1], PVW.ref[2]);
+  var refCh = Math.max(0.03, PVW.refChroma);
+  var tH = th.h, tS = th.s, tL = th.l;
+  var i, p, r, g, b, mw, L, ratio, nl, mx, mn, relS, ns, q, pp, hk, tr, tgc, tbc;
+  for (i = 0, p = 0; i < n; i++, p += 4){
+    r = s[p]; g = s[p + 1]; b = s[p + 2];
+    mw = m[i];
+    if (!mw){
+      full[p] = r; full[p + 1] = g; full[p + 2] = b; full[p + 3] = s[p + 3];
+      continue;
+    }
+    L = 0.299 * r + 0.587 * g + 0.114 * b;
+    ratio = (L + 10) / (refL + 10);
+    nl = tL * (0.58 + 0.42 * ratio);
+    if (nl > 0.96) nl = 0.96;
+    mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    relS = ((mx - mn) / 255) / refCh;
+    if (relS > 1.8) relS = 1.8;
+    ns = tS * (0.55 + 0.45 * relS);
+    if (ns > 0.98) ns = 0.98;
+    if (ns < 0.004){
+      tr = tgc = tbc = nl;
+    } else {
+      q = nl < 0.5 ? nl * (1 + ns) : nl + ns - nl * ns;
+      pp = 2 * nl - q;
+      hk = tH / 360;
+      tr = hue2rgb(pp, q, hk + 1/3);
+      tgc = hue2rgb(pp, q, hk);
+      tbc = hue2rgb(pp, q, hk - 1/3);
+    }
+    full[p] = tr * 255;
+    full[p + 1] = tgc * 255;
+    full[p + 2] = tbc * 255;
+    full[p + 3] = s[p + 3];
+  }
+  PVW.ms = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : +new Date()) - t0));
+  PVW.colorKey = state.dyeTarget.join(',');
+}
+
+function composeDye(){
+  if (!PVW.full || !PVW.base || !PVW.out) return;
+  var n = PVW.w * PVW.h * 4, s = PVW.base, f = PVW.full, o = PVW.out.data, k = state.dyeIntensity;
+  for (var p = 0; p < n; p += 4){
+    o[p] = s[p] + (f[p] - s[p]) * k;
+    o[p + 1] = s[p + 1] + (f[p + 1] - s[p + 1]) * k;
+    o[p + 2] = s[p + 2] + (f[p + 2] - s[p + 2]) * k;
+    o[p + 3] = s[p + 3];
+  }
+  dyeCtx2.putImageData(PVW.out, 0, 0);
+  var hex = rgbHex(state.dyeTarget);
+  $('pvwTime').textContent = '실시간 · ' + (PVW.ms / 1000).toFixed(2) + '초';
+  $('pvwInfo').textContent = (dyeBaseLabel ? 'AI 결과 · ' : '') + hex + ' · 강도 ' + Math.round(state.dyeIntensity * 100) + '%';
+  updateDyePlaque();
+}
+
+function renderDye(){
+  if (!PVW.base || !PVW.w || !PVW.h) return;
+  if (PVW.needsMask){ buildDyeMask(); PVW.needsMask = false; }
+  var key = state.dyeTarget.join(',');
+  if (!PVW.full || PVW.colorKey !== key) computeDyeFull();
+  composeDye();
+}
+function scheduleDye(){
+  if (!PVW.base || PVW.raf) return;
+  PVW.raf = window.requestAnimationFrame(function(){
+    PVW.raf = 0;
+    renderDye();
+  });
+}
+
+/* ---- 컬러 선택 UI ---- */
+function dyeColorName(){
+  if (state.dyePreset && DYE_PRESET_BY_ID[state.dyePreset]) return DYE_PRESET_BY_ID[state.dyePreset].name;
+  var rgb = state.dyeTarget, best = null, bd = 1e9, i;
+  for (i = 0; i < DYE_PRESETS.length; i++){
+    var c = hexRGB(DYE_PRESETS[i].hex);
+    var d = Math.pow(c[0]-rgb[0],2) + Math.pow(c[1]-rgb[1],2) + Math.pow(c[2]-rgb[2],2);
+    if (d < bd){ bd = d; best = DYE_PRESETS[i].name; }
+  }
+  return best ? best + ' 계열' : rgbHex(rgb);
+}
+function updateDyePlaque(){
+  if (!$('dyePlaqueName')) return;
+  $('dyePlaqueName').textContent = dyeColorName();
+  $('dyePlaqueHex').textContent = rgbHex(state.dyeTarget);
+}
+function buildDyePresets(){
+  var wrap = $('presets');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  DYE_PRESETS.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset';
+    b.dataset.id = p.id;
+    b.setAttribute('aria-pressed', String(p.id === state.dyePreset));
+    var sw = document.createElement('span'); sw.className = 'sw2'; sw.style.background = p.hex;
+    var nm = document.createElement('span'); nm.className = 'nm2'; nm.textContent = p.name;
+    b.appendChild(sw); b.appendChild(nm);
+    b.addEventListener('click', function(){ applyDyeTarget(hexRGB(p.hex), p.id); });
+    wrap.appendChild(b);
+  });
+}
+function paintDyePresets(){
+  Array.prototype.forEach.call($('presets').children, function(el){
+    el.setAttribute('aria-pressed', String(el.dataset.id === state.dyePreset));
+  });
+}
+function syncDyeInputs(){
+  var c = state.dyeTarget;
+  $('tColor').value = rgbHex(c).toLowerCase();
+  $('tR').value = c[0]; $('tG').value = c[1]; $('tB').value = c[2];
+  $('tName').textContent = dyeColorName();
+  $('tHex').textContent = rgbHex(c);
+}
+function applyDyeTarget(rgb, presetId, opts){
+  state.dyeTarget = [
+    clamp(Math.round(rgb[0] || 0), 0, 255),
+    clamp(Math.round(rgb[1] || 0), 0, 255),
+    clamp(Math.round(rgb[2] || 0), 0, 255)
+  ];
+  state.dyePreset = presetId || null;
+  paintDyePresets();
+  if (opts && opts.keepInputs){
+    $('tColor').value = rgbHex(state.dyeTarget).toLowerCase();
+    $('tName').textContent = dyeColorName();
+    $('tHex').textContent = rgbHex(state.dyeTarget);
+  } else {
+    syncDyeInputs();
+  }
+  updateDyePlaque();
+  scheduleDye();
+  if (!$('aiDyeOut').hidden && DYE.key && DYE.key !== dyeStyleKey()){
+    var prev = DYE.results[DYE.key];
+    dyeStatus('바로 전에 본 ' + (prev ? prev.hex : '') + ' 결과예요. 지금 고른 컬러로 보려면 <b>AI 염색 결과 보기</b>를 눌러 주세요.');
+  }
+}
+function setDyeIntensity(v){
+  state.dyeIntensity = clamp(v / 100, 0, 1);
+  $('pvwPct').textContent = Math.round(state.dyeIntensity * 100) + '%';
+  if (PVW.full) composeDye();
+}
+function setDyeView(m){
+  state.dyeView = m;
+  $('pvw').classList.remove('before', 'split', 'after');
+  if (PVW.base) $('pvw').classList.add(m);
+  Array.prototype.forEach.call($('pvwMode').children, function(b){
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m));
+  });
+}
+
+/* ---- 화면 전환 · 스타일/AI 결과에서 염색으로 ---- */
+function setMode(m){
+  state.mode = (m === 'dye') ? 'dye' : 'style';
+  var dye = state.mode === 'dye';
+  document.body.classList.toggle('mode-dye', dye);
+  $('mirrorBox').hidden = dye;
+  $('dyeBox').hidden = !dye;
+  $('styleWrap').hidden = dye;
+  $('dyeWrap').hidden = !dye;
+  Array.prototype.forEach.call($('modes').children, function(b){
+    b.setAttribute('aria-selected', String(b.getAttribute('data-mode') === state.mode));
+  });
+  if (dye){
+    if (!PVW.base && photoCanvas) buildDye(photoCanvas, 'photo', '');
+    else { updateDyePlaque(); renderDye(); }
+  } else {
+    compose();
+    drawView();
+  }
+  fitView();
+}
+function dyeStyleKey(){
+  return 'color-' + rgbHex(state.dyeTarget).slice(1).toLowerCase();
+}
+function openDyeFromStyle(){
+  var id = (state.activeResult && resultBlobs[state.activeResult]) ? state.activeResult
+         : (state.styleId && resultBlobs[state.styleId] ? state.styleId : null);
+  if (id) openDyeFromResult(id);
+  else {
+    setMode('dye');
+    if (!photoCanvas) dyeStatus('먼저 사진을 올려 주세요. 사진을 올리면 고른 컬러를 바로 입혀 볼 수 있어요.');
+  }
+}
+function openDyeFromResult(styleId){
+  setMode('dye');
+  var st = byId[styleId];
+  var label = st ? styleLabel(st) : '';
+  function use(srcUrl){
     var img = new Image();
     img.onload = function(){
-      try{ cb(shrinkTo(canvasFromImage(img), 1400), 'ai'); }
-      catch(e){ cb(photoCanvas, 'photo'); }
+      try{ buildDye(shrinkTo(canvasFromImage(img), 1400), 'ai:' + styleId, label); }
+      catch(e){ if (photoCanvas) buildDye(photoCanvas, 'photo', ''); }
     };
-    img.onerror = function(){ cb(photoCanvas, 'photo'); };
-    img.src = resultBlobs[id];
-    return;
+    img.onerror = function(){ if (photoCanvas) buildDye(photoCanvas, 'photo', ''); };
+    img.src = srcUrl;
   }
-  cb(photoCanvas, 'photo');
+  var blobUrl = resultBlobs[styleId];
+  if (blobUrl){ use(blobUrl); return; }
+  var url = resultUrls[styleId];
+  if (!url){ if (photoCanvas) buildDye(photoCanvas, 'photo', ''); return; }
+  fetch(url).then(function(r){ return r.blob(); }).then(function(b){
+    var u = URL.createObjectURL(b);
+    resultBlobs[styleId] = u;
+    use(u);
+  }).catch(function(){ use(url); });
 }
 
-// 저장 공간(보통 5MB)을 넘지 않도록 단계별로 줄인 JPEG 후보를 만든다.
-function handoverCandidates(canvas){
-  // 저장 공간(sessionStorage 보통 5MB)을 넘기지 않도록 후보를 작게 유지한다.
-  var tries = [[1200,0.80],[1100,0.70],[1000,0.62],[900,0.56],[800,0.50],[700,0.46],[600,0.42],[480,0.38]];
-  var out = [], i, url;
-  for (i = 0; i < tries.length; i++){
-    url = null;
-    try{ url = shrinkTo(canvas, tries[i][0]).toDataURL('image/jpeg', tries[i][1]); }
-    catch(e){ break; }
-    if (!url) break;
-    out.push(url);
-    if (url.length <= 520000) break;
+/* ---- AI 실사 염색 ---- */
+function dyeStatus(msg, kind){
+  var el = $('aiDyeStatus');
+  if (el){
+    el.innerHTML = msg || '';
+    el.className = 'ai-status' + (kind ? ' ' + kind : '');
   }
-  return out;
+  var t = $('toast');
+  if (!t) return;
+  if (!msg){ t.style.display = 'none'; return; }
+  t.textContent = String(msg).replace(/<[^>]*>/g, '');
+  t.style.display = 'block';
+  clearTimeout(window.__hsToast);
+  window.__hsToast = setTimeout(function(){ t.style.display = 'none'; }, 5000);
 }
-function storeHandoverPhoto(list){
-  var i; var where = '';
-  try{ sessionStorage.removeItem('hs-color-photo'); }catch(e){}
-  try{ localStorage.removeItem('hs-color-photo'); }catch(e){}
-  for (i = 0; i < list.length; i++){
-    try{ sessionStorage.setItem('hs-color-photo', list[i]); where = 'session'; break; }catch(e){}
-  }
-  if (where) return where;
-  for (i = 0; i < list.length; i++){
-    try{ localStorage.setItem('hs-color-photo', list[i]); where = 'local'; break; }catch(e){}
-  }
-  return where;
+function clearDyeOutput(){
+  $('aiDyeOut').hidden = true;
+  $('aiBefore').removeAttribute('src');
+  $('aiAfter').removeAttribute('src');
+  $('aiChips').hidden = true;
+  $('aiChips').innerHTML = '';
+  dyeStatus('');
 }
-
-function goToColor(){
-  var st = handoverStyle();
-  var usingAI = !!(state.activeResult && byId[state.activeResult]);
-  if (!st && !photoCanvas){
-    location.href = 'color.html';
-    return;
-  }
-  var params = ['from=studio'];
-  if (st){
-    params.push('style=' + encodeURIComponent(st.name));
-    if (st.no) params.push('no=' + st.no);
-  }
-  if (color()) params.push('color=' + encodeURIComponent(color().name));
-
-  handoverImage(function(canvas, kind){
-    if (canvas){
-      var stored = storeHandoverPhoto(handoverCandidates(canvas));
-      if (stored) params.push('src=' + (kind === 'ai' ? 'ai' : 'photo'));
-      else status('사진이 너무 커서 넘기지 못했어요. 조색 화면에서 사진을 다시 올려 주세요.');
+function dyeJpegBlob(){
+  var maxBytes = 170 * 1024, dim = 1100;
+  function attempt(){
+    var w = dyeSrc.width, h = dyeSrc.height;
+    var k = Math.min(1, dim / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    c.getContext('2d').drawImage(dyeSrc, 0, 0, c.width, c.height);
+    var q = 0.86;
+    function next(){
+      if (q < 0.4){
+        if (dim <= 520) return toBlob(c, 0.45);
+        dim = Math.round(dim * 0.8);
+        return attempt();
+      }
+      return toBlob(c, q).then(function(b){
+        if (b && b.size <= maxBytes) return b;
+        q -= 0.08;
+        return next();
+      });
     }
-    location.href = 'color.html?' + params.join('&');
+    return next();
+  }
+  return attempt();
+}
+function ensureDyeUpload(){
+  if (DYE.uploadedKey && DYE.uploadedKey === dyeBaseKey) return Promise.resolve();
+  return dyeJpegBlob().then(function(blob){
+    return fetch(API + '/api/photo?session=' + encodeURIComponent(DYE.session), {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/jpeg' },
+      body: blob
+    });
+  }).then(function(r){
+    if (!r.ok) throw new Error('upload ' + r.status);
+    DYE.uploadedKey = dyeBaseKey;
   });
+}
+function stopDyePoll(){
+  if (DYE.timer){ clearTimeout(DYE.timer); DYE.timer = 0; }
+}
+function startDyePoll(){
+  stopDyePoll();
+  DYE.until = Date.now() + 15 * 60 * 1000;
+  function tick(){
+    if (Date.now() > DYE.until){
+      dyeStatus('아직 결과가 도착하지 않았어요. 잠시 뒤 화면을 다시 열면 보여 드릴게요.', 'warn');
+      return;
+    }
+    fetch(API + '/api/results?session=' + encodeURIComponent(DYE.session))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d && d.results) mergeDyeResults(d.results); })
+      .catch(function(){})
+      .then(function(){ if (DYE.until) DYE.timer = setTimeout(tick, 6000); });
+  }
+  DYE.timer = setTimeout(tick, 6000);
+}
+function mergeDyeResults(list){
+  var found = false;
+  (list || []).forEach(function(r){
+    var m = /^color-([0-9a-f]{6})(?:-(.+))?$/.exec(r.style || '');
+    if (!m) return;
+    DYE.results[r.style] = { url: r.url + '?v=' + Math.floor(Date.now() / 1000), hex: '#' + m[1].toUpperCase() };
+    DYE.urls[r.style] = r.url;
+    if (r.style === DYE.key) found = true;
+  });
+  renderDyeChips();
+  if (found){ stopDyePoll(); DYE.until = 0; showDyeResult(DYE.key); }
+  return found;
+}
+function refreshDye(){
+  if (!DYE.session) return;
+  fetch(API + '/api/results?session=' + encodeURIComponent(DYE.session))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !d.results || !d.results.length) return;
+      var found = mergeDyeResults(d.results);
+      var k = dyeStyleKey();
+      if (found) showDyeResult(k);
+      else {
+        var keys = Object.keys(DYE.results);
+        if (keys.length) showDyeResult(keys[keys.length - 1], true);
+      }
+    })
+    .catch(function(){});
+}
+function beforeImageSrc(){
+  if (DYE.beforeSrc) return DYE.beforeSrc;
+  if (!dyeSrc) return '';
+  try{ DYE.beforeSrc = dyeSrc.toDataURL('image/jpeg', 0.82); }catch(e){ DYE.beforeSrc = ''; }
+  return DYE.beforeSrc;
+}
+function showDyeResult(key, stale){
+  var r = DYE.results[key];
+  if (!r) return;
+  var before = beforeImageSrc();
+  $('aiBefore').src = before;
+  $('aiBefore').parentNode.hidden = !before;
+  $('aiAfter').src = r.url;
+  $('aiAfterCap').textContent = 'AI 염색 ' + r.hex;
+  $('aiSave').href = r.url;
+  $('aiSave').download = 'hair-dye-' + key.replace('color-', '') + '.jpg';
+  $('aiDyeOut').hidden = false;
+  if (stale || key !== dyeStyleKey()){
+    dyeStatus('바로 전에 받은 ' + r.hex + ' 결과예요. 지금 고른 컬러(' + rgbHex(state.dyeTarget) + ')로 보려면 위 버튼을 눌러 주세요.');
+  } else {
+    dyeStatus('완료 · ' + r.hex + ' AI 염색 결과예요.', 'ok');
+  }
+  renderDyeChips();
+}
+function renderDyeChips(){
+  var box = $('aiChips');
+  var keys = Object.keys(DYE.results);
+  if (keys.length < 2){ box.hidden = true; box.innerHTML = ''; return; }
+  keys.sort();
+  box.innerHTML = '';
+  keys.forEach(function(k){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ai-chip';
+    b.setAttribute('aria-pressed', String(k === DYE.key));
+    var sw = document.createElement('i');
+    sw.style.background = DYE.results[k].hex;
+    b.appendChild(sw);
+    b.appendChild(document.createTextNode(DYE.results[k].hex));
+    b.addEventListener('click', function(){
+      DYE.key = k;
+      applyDyeTarget(hexRGB(DYE.results[k].hex), null);
+      showDyeResult(k);
+    });
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+function requestDye(){
+  if (!PVW.base){ dyeStatus('먼저 사진을 올려 주세요.'); return; }
+  if (DYE.busy) return;
+  var key = dyeStyleKey();
+  DYE.key = key;
+  if (DYE.results[key]){ showDyeResult(key); return; }
+  DYE.busy = true;
+  $('dyeAiBtn').disabled = true;
+  dyeStatus('사진을 올리고 요청을 보내는 중…');
+  ensureDyeUpload()
+    .then(function(){
+      return fetch(API + '/api/request?session=' + encodeURIComponent(DYE.session) + '&styles=' + encodeURIComponent(key), { method: 'POST' });
+    })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, body: j }; });
+    })
+    .then(function(res){
+      if (!res.ok){
+        if (res.body && res.body.error === 'no_photo'){ DYE.uploadedKey = ''; throw new Error('no_photo'); }
+        throw new Error(res.body && res.body.error ? res.body.error : ('http ' + res.status));
+      }
+      dyeStatus('AI가 염색하는 중이에요… 보통 1~5분 걸립니다. 이 화면을 켜 두면 결과가 자동으로 나타납니다.');
+      startDyePoll();
+    })
+    .catch(function(err){
+      var m = String(err && err.message || '');
+      if (m === 'no_photo') dyeStatus('사진을 다시 올려 주시고 버튼을 한 번 더 눌러 주세요.', 'warn');
+      else if (m === 'no_styles' || m === 'invalid_session') dyeStatus('요청을 처리하지 못했어요. 화면을 새로 고쳐 다시 시도해 주세요.', 'warn');
+      else dyeStatus('요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.', 'warn');
+      if (m === 'no_photo') DYE.uploadedKey = '';
+    })
+    .then(function(){
+      DYE.busy = false;
+      $('dyeAiBtn').disabled = !PVW.base;
+    });
+}
+
+function wireDye(){
+  $('modes').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    setMode(b.getAttribute('data-mode'));
+  });
+  $('pvwMode').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    setDyeView(b.getAttribute('data-mode') || 'after');
+  });
+  $('pvwRange').addEventListener('input', function(){ setDyeIntensity(+this.value); });
+  $('tColor').addEventListener('input', function(){ applyDyeTarget(hexRGB(this.value), null); });
+  ['tR','tG','tB'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      applyDyeTarget([+$('tR').value, +$('tG').value, +$('tB').value], null, { keepInputs: true });
+    });
+  });
+  $('pvwResample').addEventListener('click', function(){
+    dyeManualRef = null;
+    PVW.needsMask = true;
+    PVW.colorKey = '';
+    renderDye();
+    this.hidden = true;
+    dyeStatus('사진 위쪽 모발 색을 기준으로 다시 맞췄어요.');
+  });
+  // 모발을 눌러 기준 색을 직접 잡을 수 있게 한다(얼굴·배경은 걸러 낸다).
+  $('pvw').addEventListener('click', function(e){
+    if (!PVW.base) return;
+    var r = this.getBoundingClientRect();
+    var x = Math.round((e.clientX - r.left) / r.width * PVW.w);
+    var y = Math.round((e.clientY - r.top) / r.height * PVW.h);
+    if (x < 0 || y < 0 || x >= PVW.w || y >= PVW.h) return;
+    var p = (y * PVW.w + x) * 4, d = PVW.base;
+    var c = [d[p], d[p + 1], d[p + 2]];
+    if (looksLikeSkin(c)){ dyeStatus('그 자리는 피부로 보여요. 머리카락 부분을 눌러 주세요.', 'warn'); return; }
+    dyeManualRef = c;
+    PVW.needsMask = true;
+    PVW.colorKey = '';
+    renderDye();
+    $('pvwResample').hidden = false;
+  });
+  $('styleDyeBtn').addEventListener('click', openDyeFromStyle);
+  $('dyeAiBtn').addEventListener('click', requestDye);
+  $('aiZoom').addEventListener('click', function(){
+    if (!$('aiAfter').src) return;
+    openLightbox($('aiAfter').src, 'AI 염색 결과 · ' + rgbHex(state.dyeTarget), $('aiAfter').src, 'hair-dye.jpg', null);
+  });
+  setDyeView(state.dyeView);
+  setDyeIntensity(100);
 }
 
 /* ---------- init ---------- */
@@ -1619,14 +2494,18 @@ function init(){
   buildSwatches();
   buildChips();
   buildGrid();
+  buildDyePresets();
+  syncDyeInputs();
   wireKnobs();
   wireDrag();
   wireHold();
   wireSave();
   wireAI();
+  wireDye();
   syncKnobs();
   updatePlaque();
   updateAI();
+  updateDyePlaque();
 
   if (window.matchMedia('(max-width: 879px)').matches){
     $('adjToggle').setAttribute('aria-expanded','false');
@@ -1687,21 +2566,13 @@ function init(){
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
   if ($('photoBtn')) $('photoBtn').addEventListener('click', function(){ $('file').click(); });
-  if ($('toColorBtn')) $('toColorBtn').addEventListener('click', goToColor);
-  // 상단 '🎨 조색'은 사진이 있으면 그 사진까지 넘기고, 없으면 그대로 독립 실행한다.
-  var topColor = document.querySelector('a.tbtn[href="color.html"]');
-  if (topColor) topColor.addEventListener('click', function(e){
-    if (!photoCanvas) return;
-    e.preventDefault();
-    goToColor();
-  });
   if ($('lbColor')) $('lbColor').addEventListener('click', function(){
     if (!lbStyle) return;
     state.activeResult = lbStyle;
     closeLightbox();
-    updateHandover();
-    goToColor();
+    openDyeFromResult(lbStyle);
   });
+  setMode('style');
 }
 
 init();
