@@ -3384,7 +3384,7 @@ function loadConsult(code){
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, status:r.status, body:j }; }); })
     .then(function(res){
       if (res.status === 404){
-        consultMsg('상담 번호 ' + fmtCode(code) + '를 찾을 수 없습니다. 번호를 확인해 주세요(7일 지나면 자동 삭제).', true);
+        consultMsg('상담 번호를 찾을 수 없습니다 — ' + fmtCode(code) + '. 번호를 확인해 주세요(7일 지나면 자동 삭제).', true);
         return;
       }
       if (!res.ok || !res.body || !res.body.consult){ consultMsg('상담을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', true); return; }
@@ -3449,7 +3449,7 @@ function applyConsult(c){
     img.onerror = function(){ toast('상담 사진을 열지 못했습니다. 사진첩에서 직접 올려 주세요.'); };
     img.src = src + (src.indexOf('?') < 0 ? '?v=' + Date.now() : '');
   }
-  toast('상담 ' + fmtCode(c.code) + '을 불러왔습니다.');
+  toast('상담을 불러왔습니다 · ' + fmtCode(c.code));
   if (window.matchMedia('(max-width: 979px)').matches){
     $('card-consult').scrollIntoView({ behavior:'smooth', block:'start' });
   }
@@ -3548,7 +3548,7 @@ function markConsultDone(){
       if (CONSULT.data) CONSULT.data.status = 'done';
       $('consultDone').hidden = true;
       $('consultDone').textContent = '응대 완료됨';
-      toast('상담 ' + fmtCode(code) + '을 응대 완료로 표시했습니다.');
+      toast('응대 완료로 표시했습니다 · ' + fmtCode(code));
       if (!$('consultList').hidden) fetchConsultList(consultAdminKey());
     })
     .catch(function(){ toast('응대 완료 처리를 하지 못했습니다.'); });
