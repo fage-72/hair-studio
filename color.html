@@ -695,11 +695,16 @@ footer.foot a{color:var(--ink-60)}
 .help[hidden]{display:none}
 body.help-open{overflow:hidden}
 .help-card{
-  position:relative; width:min(460px,100%); max-height:calc(100dvh - 32px); overflow:auto;
-  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  position:relative; width:min(460px,100%); max-height:calc(100dvh - 32px);
+  display:flex; flex-direction:column; overflow:hidden;
   background:var(--paper); color:var(--ink); border-radius:10px;
-  padding:20px 18px calc(16px + env(safe-area-inset-bottom)); text-align:left;
+  padding:18px 18px calc(14px + env(safe-area-inset-bottom)); text-align:left;
   box-shadow:0 24px 60px rgba(0,0,0,.42);
+}
+.help-kicker, .help-h, .help-sub{flex:0 0 auto}
+.help-scroll{
+  flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain; margin:0 -18px; padding:0 18px;
 }
 .help-x{
   position:absolute; top:7px; right:7px; width:34px; height:34px; border-radius:50%;
@@ -1154,6 +1159,7 @@ body.help-open{overflow:hidden}
     <div class="help-kicker">사용법 · Guide</div>
     <h2 class="help-h" id="helpTitle">디자이너용 화면 쓰는 법</h2>
     <p class="help-sub">손님 상담을 불러와 진단하고, 배합량을 계산하고, 기록까지 한 번에 끝내는 순서입니다.</p>
+    <div class="help-scroll">
     <ol class="help-steps">
       <li class="help-step">
         <span class="help-no">1</span>
@@ -1192,6 +1198,7 @@ body.help-open{overflow:hidden}
       </li>
     </ol>
     <p class="help-note">📲 <b>앱 설치</b> 버튼을 누르면 디자이너 전용 앱을 따로 설치해 아이콘으로 열 수 있어요.<br>브라우저를 닫아도 입력한 기록과 재고는 이 기기에 남습니다.</p>
+    </div>
     <button class="help-ok" id="helpOk" type="button">확인</button>
   </div>
 </div>
@@ -3782,11 +3789,11 @@ function wireConsult(){
 function wireHelp(){
   var box = $('helpModal');
   if (!box) return;
-  var card = box.querySelector('.help-card');
+  var scroller = box.querySelector('.help-scroll');
   function open(){
     box.hidden = false;
     document.body.classList.add('help-open');
-    if (card) card.scrollTop = 0;
+    if (scroller) scroller.scrollTop = 0;
     if ($('helpOk') && $('helpOk').focus){ try{ $('helpOk').focus({ preventScroll:true }); }catch(e){} }
   }
   function close(){
