@@ -3923,7 +3923,13 @@ function loadStoreForm(){
   if (!$('card-store')) return;
   $('sqLink').value = customerLink();
   $('sqStore').textContent = storeId();
-  fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' })
+  // store-config.js는 defer로 실행되어 이 스크립트보다 늦다 — 매장 ID가 정해진 뒤에 부른다
+  var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
+  ready.then(function(){
+    $('sqLink').value = customerLink();
+    $('sqStore').textContent = storeId();
+    return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
+  })
     .then(function(r){ return r.json().catch(function(){ return {}; }); })
     .then(function(j){
       if (j && j.ok && j.store) fillStoreForm(j.store);

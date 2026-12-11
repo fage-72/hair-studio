@@ -3551,7 +3551,11 @@ function renderStore(s){
 
 function loadStore(){
   if (!$('storeCard')) return;
-  fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' })
+  // store-config.js는 defer로 실행되어 이 스크립트보다 늦다 — 매장 ID가 정해진 뒤에 부른다
+  var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
+  ready.then(function(){
+    return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
+  })
     .then(function(r){ return r.json().catch(function(){ return {}; }); })
     .then(function(j){ if (j && j.ok && j.store) renderStore(j.store); })
     .catch(function(){ /* 매장 정보가 없어도 앱은 그대로 쓴다 */ });
