@@ -303,6 +303,19 @@ body.aimode .tile .chk{display:block}
 .res span{display:block; font-size:10.5px; color:var(--ink-60); padding-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ai-empty{font-size:11.5px; color:var(--ink-40); padding-top:10px}
 
+/* ---------- color handover ---------- */
+.tocolor{
+  margin:14px 0 10px; padding:13px 13px 12px;
+  border:1px solid var(--line); border-top:2px solid var(--brass);
+  background:linear-gradient(180deg, rgba(185,146,95,.10), transparent 72%);
+}
+.tocolor .tc-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:9px}
+.tocolor .tc-head .sec-title{font-size:13px}
+.tocolor .tc-now{font-size:11.5px; color:var(--ink-40); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tocolor .tc-hint{font-size:11.5px; color:var(--ink-60); padding-top:8px; text-align:center; line-height:1.5}
+.tocolor .tc-hint b{color:var(--ink); font-weight:600}
+.tocolor.warn{border-top-color:var(--rose)}
+
 /* ---------- lightbox ---------- */
 .lb{
   position:fixed; inset:0; z-index:50; display:none;
@@ -443,6 +456,15 @@ body.aimode .tile .chk{display:block}
       <div class="grid" id="grid"></div>
     </section>
 
+    <section class="tocolor" id="toColorBox">
+      <div class="tc-head">
+        <span class="sec-title">염색 조색 <em>Color</em></span>
+        <span class="tc-now" id="tcNow">스타일 없음</span>
+      </div>
+      <button class="btn btn-rose btn-wide" id="toColorBtn">🎨 이 스타일로 염색 조색하기</button>
+      <div class="tc-hint" id="tcHint">사진과 스타일을 조색 화면으로 넘깁니다.</div>
+    </section>
+
     <section class="ai" id="aiCard">
       <div class="ai-head">
         <h3>AI 정밀 변환 <em>Studio</em></h3>
@@ -466,6 +488,7 @@ body.aimode .tile .chk{display:block}
   <img id="lbImg" alt="결과 미리보기">
   <div class="lb-bar">
     <a class="btn btn-solid" id="lbSave" download="hair-studio.jpg">기기에 저장</a>
+    <button class="btn" id="lbColor" hidden>🎨 조색</button>
     <button class="btn" id="lbClose">닫기</button>
   </div>
 </div>
@@ -541,7 +564,8 @@ var state = {
   original: false,
   aiMode: false,
   aiSel: [],
-  cat: '전체'
+  cat: '전체',
+  activeResult: null
 };
 
 var photoCanvas = null, photoW = 0, photoH = 0;
@@ -793,6 +817,7 @@ function loadFile(file){
     session = targetSession;
     try{ localStorage.setItem('hs-session', session); }catch(e){}
     uploadDone = false;
+    state.activeResult = null;
     stopPolling();
     resultBlobs = {};
     if ($('aiResults')) $('aiResults').innerHTML = '';
@@ -957,6 +982,7 @@ function setPhoto(canvas){
   $('view').style.display = 'block';
   updatePlaque();
   updateAI();
+  updateHandover();
 }
 
 function ensureStyleLoaded(){
@@ -1075,6 +1101,7 @@ function buildGrid(){
 
 function selectStyle(id){
   state.styleId = id;
+  state.activeResult = null;
   save('style', id);
   state.scale = 100; state.dx = 0; state.dy = 0; state.rot = 0;
   syncKnobs();
@@ -1094,6 +1121,7 @@ function updatePlaque(){
   var st = style();
   $('plaqueName').textContent = st ? (st.no ? st.no + '. ' + st.name : st.name) : '스타일을 골라 주세요';
   $('plaqueColor').textContent = color().name;
+  updateHandover();
 }
 
 /* ---------- knobs ---------- */
@@ -1199,12 +1227,15 @@ function wireSave(){
 }
 
 /* ---------- lightbox ---------- */
-function openLightbox(src, title, dlUrl, filename){
+var lbStyle = null;
+function openLightbox(src, title, dlUrl, filename, aiStyle){
   $('lbImg').src = src;
   $('lbTitle').textContent = title;
   var a = $('lbSave');
   a.href = dlUrl;
   a.download = filename || 'hair-studio.jpg';
+  lbStyle = aiStyle || null;
+  if ($('lbColor')) $('lbColor').hidden = !lbStyle;
   $('lightbox').classList.add('on');
 }
 function closeLightbox(){
@@ -1253,6 +1284,7 @@ function updateAI(){
   $('aiNames').textContent = n ? state.aiSel.map(function(id){ return byId[id] ? byId[id].name : id; }).join(', ') : '선택 없음';
   $('aiSend').disabled = !(n > 0 && !!photoCanvas);
   $('aiSend').textContent = uploadDone ? 'AI 변환 다시 요청' : 'AI 변환 요청';
+  updateHandover();
 }
 
 function status(msg){
@@ -1431,7 +1463,9 @@ function mergeResults(list){
     box.addEventListener('click', function(){
       var name = 'hair-ai-' + (st ? st.id : item.style) + '.jpg';
       var src = resultBlobs[item.style] || item.url;
-      openLightbox(src, 'AI 변환 · ' + (st ? st.name : item.style), src, name);
+      state.activeResult = item.style;
+      updateHandover();
+      openLightbox(src, 'AI 변환 · ' + (st ? st.name : item.style), src, name, item.style);
     });
     wrap.appendChild(box);    added++;
     // 다운로드용 blob 미리 준비
@@ -1442,12 +1476,129 @@ function mergeResults(list){
   if (added){
     status('변환 결과가 도착했어요. <b>눌러서 크게 보고 저장</b>할 수 있어요.');
     updateAI();
+    updateHandover();
     var badge = $('resultBadge');
     if (badge){
       badge.hidden = false;
       badge.textContent = 'AI 변환 결과 ' + wrap.children.length + '건 보기';
     }
   }
+}
+
+/* ---------- color handover (index -> color.html) ---------- */
+function handoverStyle(){
+  if (state.activeResult && byId[state.activeResult]) return byId[state.activeResult];
+  return style();
+}
+function styleLabel(st){
+  return st ? ((st.no ? st.no + '. ' : '') + st.name) : '';
+}
+function updateHandover(){
+  var now = $('tcNow'), hint = $('tcHint'), box = $('toColorBox');
+  if (!now || !hint) return;
+  var st = handoverStyle();
+  var usingAI = !!(state.activeResult && byId[state.activeResult]);
+  var hasPhoto = !!photoCanvas;
+  now.textContent = st ? styleLabel(st) : '스타일 없음';
+  if (usingAI || hasPhoto){
+    var parts = [];
+    if (usingAI) parts.push('<b>AI 변환 결과 사진</b>');
+    else parts.push('<b>올린 사진</b>');
+    if (st) parts.push('스타일 <b>' + styleLabel(st) + '</b>');
+    hint.innerHTML = parts.join(' · ') + '을 조색 화면으로 넘깁니다.';
+    if (box) box.classList.remove('warn');
+  } else {
+    hint.innerHTML = st
+      ? '사진이 없어 <b>스타일(' + styleLabel(st) + ')</b>만 넘깁니다. 조색 화면에서 모발 사진을 올릴 수 있어요.'
+      : '사진을 올리거나 스타일을 골라 주세요. 조색 화면만 열 수도 있습니다.';
+    if (box) box.classList.add('warn');
+  }
+}
+
+function canvasFromImage(img){
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, img.naturalWidth || img.width);
+  c.height = Math.max(1, img.naturalHeight || img.height);
+  c.getContext('2d').drawImage(img, 0, 0);
+  return c;
+}
+function shrinkTo(canvas, dim){
+  var w = canvas.width, h = canvas.height;
+  var k = Math.min(1, dim/Math.max(w,h));
+  if (k >= 1) return canvas;
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w*k));
+  c.height = Math.max(1, Math.round(h*k));
+  c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  return c;
+}
+
+// 조색 화면으로 넘길 사진: AI 결과를 보고 있으면 그 결과 사진, 아니면 올린 사진.
+function handoverImage(cb){
+  var id = state.activeResult;
+  if (id && resultBlobs[id]){
+    var img = new Image();
+    img.onload = function(){
+      try{ cb(shrinkTo(canvasFromImage(img), 1400), 'ai'); }
+      catch(e){ cb(photoCanvas, 'photo'); }
+    };
+    img.onerror = function(){ cb(photoCanvas, 'photo'); };
+    img.src = resultBlobs[id];
+    return;
+  }
+  cb(photoCanvas, 'photo');
+}
+
+// 저장 공간(보통 5MB)을 넘지 않도록 단계별로 줄인 JPEG 후보를 만든다.
+function handoverCandidates(canvas){
+  var tries = [[1200,0.82],[1200,0.68],[1000,0.60],[800,0.55],[640,0.50],[520,0.45]];
+  var out = [], i, url;
+  for (i = 0; i < tries.length; i++){
+    url = null;
+    try{ url = shrinkTo(canvas, tries[i][0]).toDataURL('image/jpeg', tries[i][1]); }
+    catch(e){ break; }
+    if (!url) break;
+    out.push(url);
+    if (url.length <= 1100000) break;
+  }
+  return out;
+}
+function storeHandoverPhoto(list){
+  var i; var where = '';
+  try{ sessionStorage.removeItem('hs-color-photo'); }catch(e){}
+  try{ localStorage.removeItem('hs-color-photo'); }catch(e){}
+  for (i = 0; i < list.length; i++){
+    try{ sessionStorage.setItem('hs-color-photo', list[i]); where = 'session'; break; }catch(e){}
+  }
+  if (where) return where;
+  for (i = 0; i < list.length; i++){
+    try{ localStorage.setItem('hs-color-photo', list[i]); where = 'local'; break; }catch(e){}
+  }
+  return where;
+}
+
+function goToColor(){
+  var st = handoverStyle();
+  var usingAI = !!(state.activeResult && byId[state.activeResult]);
+  if (!st && !photoCanvas){
+    location.href = 'color.html';
+    return;
+  }
+  var params = ['from=studio'];
+  if (st){
+    params.push('style=' + encodeURIComponent(st.name));
+    if (st.no) params.push('no=' + st.no);
+  }
+  if (color()) params.push('color=' + encodeURIComponent(color().name));
+
+  handoverImage(function(canvas, kind){
+    if (canvas){
+      var stored = storeHandoverPhoto(handoverCandidates(canvas));
+      if (stored) params.push('src=' + (kind === 'ai' ? 'ai' : 'photo'));
+      else status('사진이 너무 커서 넘기지 못했어요. 조색 화면에서 사진을 다시 올려 주세요.');
+    }
+    location.href = 'color.html?' + params.join('&');
+  });
 }
 
 /* ---------- init ---------- */
@@ -1534,6 +1685,21 @@ function init(){
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
   if ($('photoBtn')) $('photoBtn').addEventListener('click', function(){ $('file').click(); });
+  if ($('toColorBtn')) $('toColorBtn').addEventListener('click', goToColor);
+  // 상단 '🎨 조색'은 사진이 있으면 그 사진까지 넘기고, 없으면 그대로 독립 실행한다.
+  var topColor = document.querySelector('a.tbtn[href="color.html"]');
+  if (topColor) topColor.addEventListener('click', function(e){
+    if (!photoCanvas) return;
+    e.preventDefault();
+    goToColor();
+  });
+  if ($('lbColor')) $('lbColor').addEventListener('click', function(){
+    if (!lbStyle) return;
+    state.activeResult = lbStyle;
+    closeLightbox();
+    updateHandover();
+    goToColor();
+  });
 }
 
 init();

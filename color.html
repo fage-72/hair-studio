@@ -96,6 +96,30 @@ input,select,textarea{font:inherit; color:inherit}
 .notice b{color:var(--ink); font-weight:600}
 .notice .ic{color:var(--brass); flex:0 0 auto; font-size:13px; line-height:1.35}
 
+/* ---------- from studio ---------- */
+.fromstudio{
+  display:flex; gap:9px; align-items:flex-start;
+  padding:10px 12px; margin-bottom:13px;
+  background:linear-gradient(180deg, rgba(192,138,125,.13), rgba(192,138,125,.05));
+  border:1px solid rgba(192,138,125,.42); border-left:3px solid var(--rose);
+  border-radius:3px; font-size:12.5px; line-height:1.5; color:var(--ink-60);
+}
+.fromstudio[hidden]{display:none}
+.fromstudio b{color:var(--ink); font-weight:600; font-size:13px}
+.fromstudio .ic{color:var(--rose); flex:0 0 auto; font-size:14px; line-height:1.3}
+.fromstudio .fs-body{flex:1 1 auto; min-width:0}
+.fromstudio .fs-sub{display:block; font-size:11.5px; color:var(--ink-40); padding-top:2px}
+.fromstudio .fs-x{
+  flex:0 0 auto; border:0; background:none; color:var(--ink-40);
+  font-size:13px; line-height:1; padding:2px 2px; cursor:pointer;
+}
+.studio-chip{
+  display:inline-block; font-size:11.5px; color:var(--ink);
+  background:rgba(192,138,125,.16); border:1px solid rgba(192,138,125,.4);
+  border-radius:999px; padding:4px 11px; margin-top:9px;
+}
+.studio-chip[hidden]{display:none}
+
 /* ---------- card ---------- */
 .card{
   background:var(--paper);
@@ -508,6 +532,15 @@ footer.foot a{color:var(--ink-60)}
     <div><b>미용사 참고용 표준 배합 가이드</b>입니다. 브랜드·손상도·모질에 따라 가감하세요. 사진은 브라우저 안에서만 처리되고 서버로 전송되지 않습니다.</div>
   </div>
 
+  <div class="fromstudio" id="fromStudio" hidden>
+    <span class="ic">🎨</span>
+    <div class="fs-body">
+      <b id="fromStyle">선택 스타일: —</b>
+      <span class="fs-sub" id="fromNote"></span>
+    </div>
+    <button class="fs-x" id="fromClose" type="button" aria-label="스타일 안내 닫기">✕</button>
+  </div>
+
   <div class="grid">
 
     <!-- ================= LEFT ================= -->
@@ -520,6 +553,7 @@ footer.foot a{color:var(--ink-60)}
           <div>
             <h2>현재 모발 진단 <em>Now</em></h2>
             <p class="sub">사진을 올리고 모발을 터치하면 그 픽셀의 RGB로 현재 레벨과 언더톤을 추정합니다. 사진 없이 레벨만 직접 골라도 됩니다.</p>
+            <p class="studio-chip" id="studioChip" hidden></p>
           </div>
         </div>
 
@@ -1577,6 +1611,7 @@ function makeRecord(){
     targetRgb: state.target.slice(),
     targetHex: rgb2hex(state.target[0],state.target[1],state.target[2]),
     targetName: state.preset ? state.preset.name : R.tone.name,
+    style: handoffLabel(),
     recipe: {
       baseCode: R.baseCode, baseName: R.tone.name, baseG: R.baseG,
       neutralCode: R.neutral ? R.neutral.code : null,
@@ -1718,7 +1753,7 @@ function renderRecords(){
   wrap.innerHTML = '';
   var shown = list.filter(function(rec){
     if (!q) return true;
-    var hay = [rec.name, rec.contact, rec.note, rec.actualNote, rec.targetName, fmtDate(rec.date), recLine(rec)]
+    var hay = [rec.name, rec.contact, rec.note, rec.actualNote, rec.targetName, rec.style, fmtDate(rec.date), recLine(rec)]
       .join(' ').toLowerCase();
     return hay.indexOf(q) >= 0;
   });
@@ -1742,7 +1777,8 @@ function renderRecords(){
     var info = document.createElement('div');
     info.className = 'info';
     var b = document.createElement('b'); b.textContent = rec.name || '이름 없음';
-    var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = fmtDate(rec.date);
+    var meta = document.createElement('span'); meta.className = 'meta';
+    meta.textContent = fmtDate(rec.date) + (rec.style ? ' · ' + rec.style : '');
     var ln = document.createElement('div'); ln.className = 'ln';
     ln.textContent = recLine(rec) + (rec.actualNote ? ' · ' + rec.actualNote : '');
     info.appendChild(b); info.appendChild(meta); info.appendChild(ln);
@@ -2395,6 +2431,78 @@ function wireScale(){
 }
 
 /* =========================================================
+   12b. 헤어 스튜디오에서 넘어온 스타일 · 사진
+   ========================================================= */
+var handoff = { from:'', style:'', no:null, color:'', src:'' };
+
+function handoffLabel(){
+  if (!handoff.style) return '';
+  return (handoff.no ? handoff.no + '. ' : '') + handoff.style;
+}
+
+function readHandoffParams(){
+  var p;
+  try{ p = new URLSearchParams(location.search); }catch(e){ return; }
+  if ((p.get('from') || '') !== 'studio') return;
+  handoff.from = 'studio';
+  handoff.style = (p.get('style') || '').trim().slice(0, 40);
+  var n = parseInt(p.get('no'), 10);
+  handoff.no = (n && n > 0) ? n : null;
+  handoff.color = (p.get('color') || '').trim().slice(0, 24);
+  handoff.src = (p.get('src') || '').trim().slice(0, 8);
+}
+
+function paintHandoff(){
+  var box = $('fromStudio');
+  if (!box) return;
+  if (!handoff.from){ box.hidden = true; return; }
+  var label = handoffLabel();
+  box.hidden = false;
+  $('fromStyle').textContent = label ? ('선택 스타일: ' + label) : '헤어 스튜디오에서 넘어왔습니다';
+  var parts = [handoff.src === 'ai' ? 'AI 변환 결과 사진'
+             : (handoff.src === 'photo' ? '올린 사진' : '사진 없이 스타일만')];
+  if (handoff.color) parts.push('미리보기 색 ' + handoff.color);
+  parts.push('사진은 브라우저 안에서만 처리');
+  $('fromNote').textContent = parts.join(' · ');
+
+  var chip = $('studioChip');
+  if (chip){
+    chip.textContent = label ? ('🎨 선택 스타일: ' + label) : '';
+    chip.hidden = !label;
+  }
+
+  // 시술 메모가 비어 있으면 스타일을 미리 적어 둔다(저장 전에 직접 고칠 수 있다).
+  var note = $('recNote');
+  if (label && note && !note.value.trim()){
+    note.value = '스타일: ' + label;
+  }
+}
+
+// 헤어 스튜디오에서 sessionStorage/localStorage로 넘긴 사진을 같은 파이프라인으로 올린다.
+function takeHandoffPhoto(){
+  if (!handoff.from) return;
+  var raw = '';
+  try{ raw = sessionStorage.getItem('hs-color-photo') || ''; }catch(e){}
+  if (!raw){ try{ raw = localStorage.getItem('hs-color-photo') || ''; }catch(e){} }
+  if (!raw) return;
+  function clear(){
+    // localStorage는 다른 탭·다음에 열린 화면까지 남으므로 쓰고 나면 지운다.
+    // sessionStorage는 이 탭 전용이라 새로고침으로 사진이 사라지지 않게 둔다.
+    try{ localStorage.removeItem('hs-color-photo'); }catch(e){}
+  }
+  var img = new Image();
+  img.onload = function(){
+    try{ acceptImage(img); }catch(e){ toast('넘어온 사진을 열지 못했습니다.'); }
+    clear();
+  };
+  img.onerror = function(){
+    clear();
+    toast('넘어온 사진을 열지 못했습니다. 사진첩에서 다시 올려 주세요.');
+  };
+  img.src = raw;
+}
+
+/* =========================================================
    13. init
    ========================================================= */
 function init(){
@@ -2458,6 +2566,13 @@ function init(){
     // 모바일: 레벨 버튼이 보이도록 첫 화면 유지
   }
   layoutShot();
+  readHandoffParams();
+  paintHandoff();
+  takeHandoffPhoto();
+  if ($('fromClose')) $('fromClose').addEventListener('click', function(){
+    $('fromStudio').hidden = true;
+    if ($('studioChip')) $('studioChip').hidden = true;
+  });
 }
 
 init();
