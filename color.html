@@ -4030,7 +4030,15 @@ function wireStore(){
       document.body.removeChild(ta);
     }
   });
-  loadStoreForm();
+  loadStoreFormAfterConfig();
+}
+
+function loadStoreFormAfterConfig(){
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', loadStoreForm);
+  } else {
+    loadStoreForm();
+  }
 }
 
 /* =========================================================

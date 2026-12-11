@@ -3551,7 +3551,8 @@ function renderStore(s){
 
 function loadStore(){
   if (!$('storeCard')) return;
-  // store-config.js는 defer로 실행되어 이 스크립트보다 늦다 — 매장 ID가 정해진 뒤에 부른다
+  // store-config.js는 defer로 실행되어 이 스크립트가 도는 시점엔 아직 없다.
+  // DOMContentLoaded(defer 실행 뒤)에 부르고, 매장 설정 Promise까지 기다린다.
   var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
   ready.then(function(){
     return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
@@ -3559,6 +3560,14 @@ function loadStore(){
     .then(function(r){ return r.json().catch(function(){ return {}; }); })
     .then(function(j){ if (j && j.ok && j.store) renderStore(j.store); })
     .catch(function(){ /* 매장 정보가 없어도 앱은 그대로 쓴다 */ });
+}
+
+function loadStoreAfterConfig(){
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', loadStore);
+  } else {
+    loadStore();
+  }
 }
 
 /* ---------- 사용법 (도움말 모달) ---------- */
@@ -3677,7 +3686,7 @@ function init(){
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
   wireConsult();
-  loadStore();
+  loadStoreAfterConfig();
   wireHelp();
   if ($('lbColor')) $('lbColor').addEventListener('click', function(){
     if (!lbStyle) return;
