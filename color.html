@@ -3240,7 +3240,12 @@ function takeHandoffPhoto(){
   var raw = '';
   try{ raw = sessionStorage.getItem('hs-color-photo') || ''; }catch(e){}
   if (!raw){ try{ raw = localStorage.getItem('hs-color-photo') || ''; }catch(e){} }
-  if (!raw) return;
+  if (!raw){
+    if (handoff.src){
+      toast('넘어온 사진이 저장 공간에 남지 않았습니다. 아래 사진첩에서 다시 올려 주세요.');
+    }
+    return;
+  }
   function clear(){
     // localStorage는 다른 탭·다음에 열린 화면까지 남으므로 쓰고 나면 지운다.
     // sessionStorage는 이 탭 전용이라 새로고침으로 사진이 사라지지 않게 둔다.
