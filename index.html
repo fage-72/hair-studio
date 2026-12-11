@@ -490,8 +490,8 @@ body.aimode .tile .chk{display:block}
 .cq-card{width:min(360px,100%); max-height:92dvh; overflow:auto; background:var(--paper); color:var(--ink);
  border-radius:8px; padding:20px 18px 16px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .cq-kicker{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--brass)}
-.cq-code{font-family:'JetBrains Mono', ui-monospace, monospace; font-size:38px; font-weight:700;
- letter-spacing:.1em; margin:8px 0 2px; line-height:1.1}
+.cq-code{font-family:'JetBrains Mono', ui-monospace, monospace; font-size:clamp(26px, 8.6vw, 34px); font-weight:700;
+ letter-spacing:.06em; margin:8px 0 2px; line-height:1.12}
 .cq-sub{font-size:13px; color:var(--ink-60); margin-bottom:12px}
 #cqQr{display:block; width:220px; height:220px; max-width:100%; margin:0 auto 10px; background:#fff;
  border-radius:4px; padding:6px}
@@ -2661,8 +2661,25 @@ function hairLevelOf(r,g,b){
   return 5;
 }
 
-// 사진 위쪽에서 가장 많은 모발색을 뽑는다 (사진이 없으면 null)
+// 사진에서 현재 모발색을 뽑는다 — 염색 탭에서 잡아 둔 모발 마스크가 있으면 그 평균을 쓴다.
 function consultHair(){
+  if (PVW.base && PVW.mask && PVW.w > 1){
+    var s = PVW.base, m = PVW.mask, w = PVW.w, h = PVW.h;
+    var r = 0, g = 0, b = 0, cnt = 0, x, y, i, p, L;
+    for (y = 0; y < h; y += 2){
+      for (x = 0; x < w; x += 2){
+        i = y*w + x;
+        if (m[i] < 96) continue;
+        p = i*4;
+        L = luma(s[p], s[p+1], s[p+2]);
+        if (L < 6) continue;
+        r += s[p]; g += s[p+1]; b += s[p+2]; cnt++;
+      }
+    }
+    if (cnt >= (w*h)/4 * 0.02){
+      return [Math.round(r/cnt), Math.round(g/cnt), Math.round(b/cnt)];
+    }
+  }
   var src = photoCanvas;
   if (!src) return null;
   var k = Math.min(1, 320 / Math.max(src.width, src.height));

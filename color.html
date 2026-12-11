@@ -3418,10 +3418,12 @@ function applyConsult(c){
     chip.hidden = false;
   }
   if ($('recName')) $('recName').value = c.name || '';
-  if ($('recNote') && !$('recNote').value.trim()){
+  var noteEl = $('recNote');
+  if (noteEl && (!noteEl.value.trim() || /^상담\s/.test(noteEl.value.trim()))){
     var note = '상담 ' + fmtCode(c.code) + (c.memo ? ' · ' + c.memo : '') + (label ? ' · 스타일: ' + label : '');
-    $('recNote').value = note;
+    noteEl.value = note;
   }
+  try{ history.replaceState(null, '', '?consult=' + c.code); }catch(e){}
 
   // 손님 화면에서 추정한 현재 모발색·레벨을 먼저 세팅
   if (c.hair && c.hair.hex){
