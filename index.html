@@ -665,6 +665,20 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
 .cam-shutter:active::after{transform:scale(.9)}
 .cam-alt{background:transparent; border:none; color:rgba(255,255,255,.78); font-size:12.5px;
  text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:8px}
+
+/* 상단 '사진' 버튼 선택 시트 */
+.pchoice-modal{position:fixed; inset:0; z-index:85; background:rgba(16,14,12,.55);
+ display:flex; align-items:flex-end; justify-content:center; padding:16px}
+.pchoice-modal[hidden]{display:none}
+@media (min-width:560px){.pchoice-modal{align-items:center}}
+.pchoice-card{width:100%; max-width:360px; background:var(--paper,#FFFCF7); color:var(--ink,#1E1C1A);
+ border-radius:14px; padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+ box-shadow:0 14px 40px rgba(0,0,0,.28); display:flex; flex-direction:column; gap:10px}
+.pchoice-title{font-size:15px; font-weight:700; text-align:center; margin-bottom:2px}
+.pchoice-btn{min-height:46px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;
+ border:1px solid var(--line,rgba(30,28,26,.15)); background:#fff; color:var(--ink,#1E1C1A)}
+.pchoice-btn.primary{background:var(--brass,#B9925F); color:#FFFCF7; border-color:var(--brass,#B9925F)}
+.pchoice-btn.cancel{background:transparent; color:var(--ink-60,rgba(30,28,26,.65)); min-height:40px; font-size:13px}
 </style>
 </head>
 <body>
@@ -682,7 +696,7 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
       <div class="top-actions">
         <button class="tbtn tbtn-help" id="helpBtn" type="button" aria-label="사용법" aria-haspopup="dialog" aria-controls="helpModal">❓ <span class="pi-t">사용법</span></button>
         <button class="tbtn tbtn-install" id="installBtn" type="button" aria-label="앱 설치" hidden>📲 <span class="pi-t">앱 설치</span></button>
-        <label class="tbtn" id="photoBtn" for="file" role="button" tabindex="0">사진</label>
+        <button class="tbtn" id="photoBtn" type="button">사진</button>
         <button class="tbtn" id="holdBtn" aria-pressed="false">원본 보기</button>
         <button class="tbtn" id="saveBtn">저장</button>
       </div>
@@ -3798,6 +3812,17 @@ function init(){
     document.querySelectorAll('.js-cam-btn').forEach(function(btn){
       btn.addEventListener('click', openCam);
     });
+    var pModal = $('photoChoiceModal'), pBtn = $('photoBtn');
+    var pcCam = $('pcCam'), pcGal = $('pcGal'), pcClose = $('pcClose');
+    function closePChoice(){ if (pModal) pModal.hidden = true; }
+    if (pBtn && pModal){
+      pBtn.addEventListener('click', function(){ pModal.hidden = false; });
+      pModal.addEventListener('click', function(e){ if (e.target === pModal) closePChoice(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !pModal.hidden) closePChoice(); });
+      if (pcClose) pcClose.addEventListener('click', closePChoice);
+      if (pcCam) pcCam.addEventListener('click', function(){ closePChoice(); openCam(); });
+      if (pcGal) pcGal.addEventListener('click', function(){ closePChoice(); if ($('file')) $('file').click(); });
+    }
     if (closeBtn) closeBtn.addEventListener('click', closeCam);
     if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) closeCam(); });
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal && !modal.hidden) closeCam(); });
@@ -3866,6 +3891,15 @@ function init(){
 init();
 })();
 </script>
+<div class="pchoice-modal" id="photoChoiceModal" role="dialog" aria-modal="true" aria-label="사진 올리기 방법 선택" hidden>
+  <div class="pchoice-card">
+    <div class="pchoice-title">사진 올리기</div>
+    <button type="button" class="pchoice-btn primary" id="pcCam">📷 카메라로 찍기</button>
+    <button type="button" class="pchoice-btn" id="pcGal">🖼️ 사진첩에서 고르기</button>
+    <button type="button" class="pchoice-btn cancel" id="pcClose">취소</button>
+  </div>
+</div>
+
 <div class="cam-modal" id="camModal" role="dialog" aria-modal="true" aria-label="카메라 촬영" hidden>
   <div class="cam-box">
     <div class="cam-top">
