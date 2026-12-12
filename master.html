@@ -133,6 +133,11 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
 .coderow-side{display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin-left:auto}
 .coderow-side .badge{margin-left:0}
 .coderow-empty{font-size:12.5px; color:var(--muted); padding:6px 2px; margin:0}
+.coderow-edit{flex:1 1 100%; width:100%; margin-top:8px; padding-top:9px; border-top:1px dashed var(--line)}
+.coderow-edit .e-hint{font-size:11.5px; line-height:1.45; margin:0 0 2px; padding:7px 9px; border-radius:8px;
+  background:#FDF3EC; border:1px solid #F1D6CF; color:#8C4A2F}
+.coderow-edit .row{margin-top:6px}
+.coderow-edit .msg{margin-top:8px}
 .tbtn.mini{padding:4px 8px; font-size:11.5px}
 @media (max-width:520px){
   .coderow-side{flex-direction:row; align-items:center; justify-content:flex-start; flex-wrap:wrap; margin-left:0; width:100%}
@@ -149,6 +154,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
   .coderow{background:#211B16}
   .coderow.closed{background:#2A1D19; border-color:#5A342B}
   .coderow-code code{background:#2E2620}
+  .coderow-edit .e-hint{background:#2A1D19; border-color:#5A342B; color:#E8C4AE}
   .msg.err{background:#3B1F1C; color:#FFB4AB}
   .msg.ok{background:#16301F; color:#9CD3AF}
 }
@@ -236,7 +242,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
       </div>
       <p class="msg" id="codeMsg"></p>
       <div class="coderows" id="codes"></div>
-      <p class="hint">매장 확인 코드를 누르면 바로 복사됩니다. 새 매장 오픈 · 만료일 변경 · 일시정지 · 삭제 · 코드 변경 때 이 표가 자동으로 갱신됩니다.</p>
+      <p class="hint">매장 확인 코드를 누르면 바로 복사됩니다. 각 매장의 <b>✏️ 변경</b>으로 그 매장만의 확인 코드를 바꾸거나 새로 발급할 수 있습니다. 새 매장 오픈 · 만료일 변경 · 일시정지 · 삭제 · 코드 변경 때 이 표가 자동으로 갱신됩니다.</p>
     </section>
 
     <!-- ④ 새 매장 오픈 -->
@@ -746,6 +752,12 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
     cb.type = 'button';
     cb.addEventListener('click', function(){ copyText(s.admin_code, cb, '📋 복사'); });
     cr.appendChild(cb);
+    var eb = el('button', 'tbtn mini', '✏️ 변경');
+    eb.type = 'button';
+    eb.title = '이 매장의 확인 코드 바꾸기';
+    eb.setAttribute('aria-expanded', 'false');
+    eb.addEventListener('click', function(){ toggleCodeEditor(wrap, s, eb); });
+    cr.appendChild(eb);
     main.appendChild(cr);
     if (s.plan_note) main.appendChild(el('div', 'small', s.plan_note));
     wrap.appendChild(main);
@@ -771,6 +783,119 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
     var old = node.textContent;
     node.textContent = '복사됨';
     setTimeout(function(){ node.textContent = old; }, 1200);
+  }
+
+  /* 매장별 확인 코드 변경 — 코드 표의 그 매장 칸 안에서 인라인으로 */
+  function genStoreCode(id){
+    var alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';     // 영문 소문자·숫자(보기 헷갈리는 i·l·o·0·1 제외)
+    var buf = new Uint8Array(6);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+    var tail = '';
+    for (var j = 0; j < 6; j++) tail += alphabet[buf[j] % alphabet.length];
+    var head = String(id || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'store';
+    return head + '-' + tail;
+  }
+
+  function toggleCodeEditor(wrap, s, btn){
+    var old = wrap.querySelector('.coderow-edit');
+    if (old){
+      old.remove();
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+
+    var box = el('div', 'coderow-edit');
+    box.appendChild(el('p', 'e-hint', '코드를 바꾸면 해당 매장 기기는 새 코드로 다시 로그인해야 합니다.'));
+    box.appendChild(el('label', 'f', '새 확인 코드 (4~40자 · 공백 없이)'));
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 40;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.value = s.admin_code || '';
+    input.placeholder = s.store_id + '-xxxxxx';
+    input.style.flex = '1 1 140px';
+    input.style.minWidth = '0';
+
+    var row1 = el('div', 'row');
+    row1.appendChild(input);
+    var rnd = el('button', 'tbtn mini', '🎲 랜덤 생성');
+    rnd.type = 'button';
+    rnd.title = s.store_id + '- + 영문소문자·숫자 6자리';
+    rnd.addEventListener('click', function(){
+      input.value = genStoreCode(s.store_id);
+      msg(m, '');
+      input.focus();
+    });
+    row1.appendChild(rnd);
+    box.appendChild(row1);
+
+    var m = el('p', 'msg');
+    var row2 = el('div', 'row');
+    var saveBtn = el('button', 'tbtn primary', '저장');
+    saveBtn.type = 'button';
+    var cancelBtn = el('button', 'tbtn ghost', '취소');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', function(){ box.remove(); if (btn) btn.setAttribute('aria-expanded', 'false'); });
+    saveBtn.addEventListener('click', function(){ saveStoreCode(s, input.value, saveBtn, m); });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); saveStoreCode(s, input.value, saveBtn, m); }
+      if (e.key === 'Escape'){ box.remove(); if (btn) btn.setAttribute('aria-expanded', 'false'); }
+    });
+    row2.appendChild(saveBtn);
+    row2.appendChild(cancelBtn);
+    box.appendChild(row2);
+    box.appendChild(m);
+
+    wrap.appendChild(box);
+    input.focus();
+    try{ input.setSelectionRange(0, input.value.length); }catch(e){}
+  }
+
+  function codeErrorText(e){
+    if (e.indexOf('admin_code_in_use') === 0){
+      var who = e.split(':')[1] ? e.split(':')[1].trim() : '';
+      if (!who || who === 'master') return '총 관리자 코드와 같은 값은 쓸 수 없습니다. 다른 코드를 넣어 주세요.';
+      return '이미 「' + who + '」 매장이 쓰는 코드입니다. 다른 코드를 넣어 주세요.';
+    }
+    if (e === 'admin_code_required') return '새 코드를 넣어 주세요.';
+    if (e === 'admin_code_whitespace') return '공백 없이 넣어 주세요.';
+    if (e === 'admin_code_too_short') return '4자 이상으로 넣어 주세요.';
+    if (e === 'admin_code_too_long') return '40자 이하로 넣어 주세요.';
+    if (e === 'invalid_store_id') return '매장 ID가 올바르지 않습니다.';
+    return '코드를 바꾸지 못했습니다 (' + e + ').';
+  }
+
+  function saveStoreCode(s, value, btn, m){
+    var v = String(value == null ? '' : value).trim();
+    if (!v){ msg(m, '새 코드를 넣어 주세요.', 'err'); return; }
+    if (/\s/.test(v)){ msg(m, '공백 없이 넣어 주세요.', 'err'); return; }
+    if (v.length < 4){ msg(m, '4자 이상으로 넣어 주세요.', 'err'); return; }
+    if (v.length > 40){ msg(m, '40자 이하로 넣어 주세요.', 'err'); return; }
+    if (v === (s.admin_code || '')){ msg(m, '지금 쓰는 코드와 같습니다. 다른 코드를 넣어 주세요.', 'err'); return; }
+
+    var oldCode = s.admin_code || '';
+    if (btn) btn.disabled = true;
+    msg(m, '저장 중…');
+    // name·active·expires_at·plan_note 는 보내지 않아 서버가 기존 값을 그대로 유지한다.
+    api('/api/master/store', { method:'POST', body:{ store_id: s.store_id, admin_code: v } }).then(function(res){
+      if (btn) btn.disabled = false;
+      if (res.status === 401){ msg(m, '세션이 만료되었습니다. 다시 로그인해 주세요.', 'err'); logout(); return; }
+      if (!res.ok || !res.body || !res.body.store){
+        msg(m, codeErrorText(String((res.body && res.body.error) || res.status)), 'err');
+        return;
+      }
+      var nm = (res.body.store.name || s.name || s.store_id);
+      msg($('codeMsg'), '「' + nm + '」 매장 확인 코드를 ' + v + '(으)로 바꿨습니다. 이전 코드는 이제 쓸 수 없습니다.', 'ok');
+      if (res.body.codes) applyCodes(res.body.codes);      // 코드 표·통계 즉시 갱신
+      loadStores();                                        // 매장 목록·요약도 다시 읽기
+    }).catch(function(){
+      if (btn) btn.disabled = false;
+      msg(m, '네트워크 오류로 코드를 바꾸지 못했습니다.', 'err');
+    });
   }
 
   /* 총 관리자 코드 보기/숨기기 · 복사 · 변경 */
