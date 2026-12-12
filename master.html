@@ -111,12 +111,44 @@ input:focus,textarea:focus{outline:2px solid rgba(185,146,95,.5); outline-offset
 .login-wrap{max-width:420px; margin:8vh auto 0}
 .logout-hidden{display:none !important}
 footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; color:var(--muted); line-height:1.6}
+/* ── 총 관리자 코드 & 코드 데이터 ── */
+.mastercode{border:1px dashed var(--line); border-radius:12px; padding:12px; background:#FBF7EF}
+.mc-label{font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:.3px; margin-bottom:6px}
+.mc-value{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:16px; font-weight:700; letter-spacing:.6px;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 10px; word-break:break-all}
+.mc-edit{margin-top:8px}
+.codes-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)}
+.codes-title{font-size:13.5px; font-weight:700}
+.codes-title span{font-weight:500; margin-left:4px}
+.searchrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px}
+.searchrow input{flex:1 1 160px; width:auto}
+.coderows{display:grid; gap:8px; margin-top:10px}
+.coderow{border:1px solid var(--line); border-radius:11px; padding:10px 11px; background:#fff; display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap}
+.coderow.closed{background:#FFF9F7; border-color:#F1D6CF}
+.coderow-main{flex:1 1 170px; min-width:0}
+.coderow-name{font-size:13.5px; font-weight:700; word-break:break-all}
+.coderow-id{font-size:11px; color:var(--muted); font-family:ui-monospace,Menlo,Consolas,monospace; margin-left:4px}
+.coderow-code{display:flex; align-items:center; gap:5px; margin-top:5px; flex-wrap:wrap}
+.coderow-code code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; background:#F4EFE6; border-radius:5px; padding:2px 6px; word-break:break-all}
+.coderow-side{display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin-left:auto}
+.coderow-side .badge{margin-left:0}
+.coderow-empty{font-size:12.5px; color:var(--muted); padding:6px 2px; margin:0}
+.tbtn.mini{padding:4px 8px; font-size:11.5px}
+@media (max-width:520px){
+  .coderow-side{flex-direction:row; align-items:center; justify-content:flex-start; flex-wrap:wrap; margin-left:0; width:100%}
+  .mc-value{font-size:15px}
+}
 @media (prefers-color-scheme:dark){
   :root{--theme:#17120F; --card:#211B16; --ink:#F3EDE4; --muted:#A99C8D; --line:#3A3029;}
   input,textarea,.store,.chip,.tbtn{background:#211B16; color:var(--ink)}
   .store.closed{background:#2A1D19; border-color:#5A342B}
   .badge.gray{background:#3A3029; color:#C9BCA9}
   .meta dd code{background:#2E2620}
+  .mastercode{background:#241D18}
+  .mc-value{background:#211B16}
+  .coderow{background:#211B16}
+  .coderow.closed{background:#2A1D19; border-color:#5A342B}
+  .coderow-code code{background:#2E2620}
   .msg.err{background:#3B1F1C; color:#FFB4AB}
   .msg.ok{background:#16301F; color:#9CD3AF}
 }
@@ -163,7 +195,51 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
       <div class="stat"><b id="stConsults">0</b><span>누적 상담</span></div>
     </div>
 
-    <!-- ③ 새 매장 오픈 -->
+    <!-- ③ 총 관리자 코드 & 코드 데이터 -->
+    <section class="card" id="codeCard">
+      <h2>🔑 총 관리자 코드 &amp; 코드 데이터 <em>Codes</em></h2>
+      <p class="sub">총 관리자 코드와 매장별 확인 코드를 한 곳에서 봅니다. 새 매장을 열거나 이름·만료일·상태를 바꾸거나 코드를 바꾸면 아래 코드 표와 내려받는 파일이 자동으로 갱신됩니다.</p>
+
+      <div class="mastercode">
+        <div class="mc-label">현재 총 관리자 코드</div>
+        <div class="row" style="gap:6px">
+          <code class="mc-value" id="mcValue">••••••••</code>
+          <button class="tbtn ghost" id="mcToggle" type="button">👁 보기</button>
+          <button class="tbtn ghost" id="mcCopy" type="button">📋 복사</button>
+          <button class="tbtn" id="mcEdit" type="button">✏️ 코드 변경</button>
+        </div>
+
+        <div class="mc-edit" id="mcEditBox" hidden>
+          <label class="f" for="mcNew">새 총 관리자 코드 (4자 이상 · 공백 없이)</label>
+          <div class="row">
+            <input id="mcNew" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="예: juno-2027" style="flex:1 1 180px">
+            <button class="tbtn primary" id="mcSave" type="button">저장</button>
+            <button class="tbtn ghost" id="mcCancel" type="button">취소</button>
+          </div>
+          <p class="hint">바꾸면 <b>이 화면에 저장된 마스터 코드도 새 코드로 자동 변경</b>됩니다. 다른 기기에서 이전 코드로 로그인한 화면은 다시 로그인해야 합니다.</p>
+        </div>
+        <p class="msg" id="mcMsg"></p>
+      </div>
+
+      <div class="codes-head">
+        <div class="codes-title">매장별 코드 <span class="small" id="codesMeta">—</span></div>
+        <div class="row" style="gap:6px; margin-left:auto">
+          <button class="tbtn" id="dlJson" type="button">📥 JSON</button>
+          <button class="tbtn" id="dlCsv" type="button">📊 CSV(엑셀)</button>
+          <button class="tbtn" id="copyAll" type="button">📋 전체 코드 복사</button>
+        </div>
+      </div>
+
+      <div class="searchrow">
+        <input id="codeSearch" type="text" placeholder="매장명·매장 ID로 찾기" autocomplete="off">
+        <button class="tbtn ghost" id="codeRefresh" type="button">↻ 코드 데이터 새로고침</button>
+      </div>
+      <p class="msg" id="codeMsg"></p>
+      <div class="coderows" id="codes"></div>
+      <p class="hint">매장 확인 코드를 누르면 바로 복사됩니다. 새 매장 오픈 · 만료일 변경 · 일시정지 · 삭제 · 코드 변경 때 이 표가 자동으로 갱신됩니다.</p>
+    </section>
+
+    <!-- ④ 새 매장 오픈 -->
     <section class="card" id="newCard">
       <h2>➕ 새 매장 오픈 <em>New store</em></h2>
       <p class="sub">매장 ID·매장명·확인 코드·만료일만 넣으면 바로 손님 화면이 열립니다. 만료일이 지나면 그 매장 화면은 자동으로 잠깁니다.</p>
@@ -210,7 +286,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
       </div>
     </section>
 
-    <!-- ④ 등록된 매장 목록 -->
+    <!-- ⑤ 등록된 매장 목록 -->
     <section class="card" id="listCard">
       <h2>🏢 등록된 매장 목록 <em>Stores</em></h2>
       <p class="sub">상태 배지·남은 기간(D-day)·누적 상담·확인 코드·손님 QR·매장 관리자 링크를 한 화면에서 봅니다.</p>
@@ -249,7 +325,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
   var KEY_STORE = 'hs-master-key';
   var DEFAULT_STORE = 'juno';
 
-  var STATE = { key:'', stores:[], today:'' };
+  var STATE = { key:'', stores:[], today:'', codes:null, codesShown:false, masterFallback:'' };
 
   function $(id){ return document.getElementById(id); }
 
@@ -372,6 +448,10 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
     STATE.key = '';
     setKey('');
     STATE.stores = [];
+    STATE.codes = null;
+    STATE.codesShown = false;
+    var box = $('codes');
+    if (box) box.innerHTML = '';
     showLogin();
     msg($('loginMsg'), '로그아웃했습니다.');
   }
@@ -392,8 +472,11 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
   function applyStores(body){
     STATE.stores = body.stores || [];
     STATE.today = body.today || todayKst();
+    STATE.masterFallback = body.master_code || '';
     renderStats();
     renderStores();
+    renderMasterCode();
+    loadCodes();          // 코드 표·내려받기 데이터는 서버 스냅샷에서 자동 갱신
   }
 
   function renderStats(){
@@ -575,6 +658,257 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
     });
   }
 
+  /* ── 총 관리자 코드 · 코드 데이터 ── */
+
+  function fmtTime(ts){
+    var n = Number(ts);
+    if (!n || !isFinite(n)) return '';
+    var iso = new Date((n + 9*3600) * 1000).toISOString();
+    return iso.slice(0, 10) + ' ' + iso.slice(11, 16);
+  }
+
+  function currentMaster(){
+    var c = (STATE.codes && STATE.codes.master_code) || STATE.masterFallback || '';
+    return c || '';
+  }
+
+  function loadCodes(refresh){
+    if (!STATE.key) return;
+    var p = '/api/master/codes' + (refresh ? '?refresh=1' : '');
+    api(p).then(function(res){
+      if (res.status === 401){ logout(); return; }
+      if (!res.ok || !res.body || !Array.isArray(res.body.stores)){
+        msg($('codeMsg'), '코드 데이터를 불러오지 못했습니다 (' + ((res.body && res.body.error) || res.status) + ').', 'err');
+        return;
+      }
+      msg($('codeMsg'), '');
+      applyCodes(res.body);
+    }).catch(function(){
+      msg($('codeMsg'), '네트워크 오류로 코드 데이터를 불러오지 못했습니다.', 'err');
+    });
+  }
+
+  function applyCodes(data){
+    STATE.codes = data || null;
+    renderMasterCode();
+    renderCodes();
+    var all = (data && data.stores) || [];
+    var active = (data && typeof data.active_stores === 'number') ? data.active_stores : all.filter(function(s){ return s.enabled; }).length;
+    $('codesMeta').textContent = all.length
+      ? (all.length + '곳 · ' + active + '곳 이용 중 · 코드 데이터 ' + (fmtTime(data.updated_at) || '—') + ' 갱신')
+      : '등록된 매장 없음';
+  }
+
+  function renderMasterCode(){
+    var code = currentMaster();
+    $('mcValue').textContent = code ? (STATE.codesShown ? code : '••••••••') : '—';
+    $('mcToggle').textContent = STATE.codesShown ? '🙈 숨기기' : '👁 보기';
+    $('mcToggle').disabled = !code;
+    $('mcCopy').disabled = !code;
+  }
+
+  function renderCodes(){
+    var box = $('codes');
+    if (!box) return;
+    var all = (STATE.codes && STATE.codes.stores) || [];
+    var q = ($('codeSearch').value || '').trim().toLowerCase();
+    var list = q ? all.filter(function(s){
+      return String(s.store_id || '').toLowerCase().indexOf(q) >= 0 || String(s.name || '').toLowerCase().indexOf(q) >= 0;
+    }) : all;
+    box.innerHTML = '';
+    if (!all.length){ box.appendChild(el('p', 'coderow-empty', '등록된 매장이 없습니다. 아래 「새 매장 오픈」에서 매장을 열면 코드가 여기에 자동으로 추가됩니다.')); return; }
+    if (!list.length){ box.appendChild(el('p', 'coderow-empty', '「' + q + '」에 맞는 매장이 없습니다.')); return; }
+    list.forEach(function(s){ box.appendChild(codeRow(s)); });
+  }
+
+  function codeBadge(s){
+    if (s.active === 0) return el('span', 'badge warn', '일시정지');
+    if (!s.enabled) return el('span', 'badge bad', '만료됨');
+    return el('span', 'badge ok', s.expires_at ? '이용 중' : '이용 중 · 무제한');
+  }
+
+  function codeRow(s){
+    var wrap = el('div', 'coderow' + (s.enabled ? '' : ' closed'));
+
+    var main = el('div', 'coderow-main');
+    var nm = el('div', 'coderow-name', s.name || s.store_id);
+    nm.appendChild(el('span', 'coderow-id', s.store_id));
+    main.appendChild(nm);
+
+    var cr = el('div', 'coderow-code');
+    var codeEl = el('code', null, s.admin_code || '—');
+    codeEl.title = '클릭하면 복사';
+    codeEl.style.cursor = 'pointer';
+    codeEl.addEventListener('click', function(){ copyText(s.admin_code, null); flashCopied(codeEl, s.admin_code); });
+    cr.appendChild(codeEl);
+    var cb = el('button', 'tbtn mini', '📋 복사');
+    cb.type = 'button';
+    cb.addEventListener('click', function(){ copyText(s.admin_code, cb, '📋 복사'); });
+    cr.appendChild(cb);
+    main.appendChild(cr);
+    if (s.plan_note) main.appendChild(el('div', 'small', s.plan_note));
+    wrap.appendChild(main);
+
+    var side = el('div', 'coderow-side');
+    side.appendChild(codeBadge(s));
+    side.appendChild(el('div', 'small', s.expires_at ? (s.expires_at + ' · ' + dday(s.expires_at)) : '무제한'));
+    var lb = el('button', 'tbtn mini', '🔗 손님 링크');
+    lb.type = 'button';
+    lb.addEventListener('click', function(){ copyText(s.client_url || customerLink(s.store_id), lb, '🔗 손님 링크'); });
+    side.appendChild(lb);
+    var ab = el('button', 'tbtn mini', '🎨 관리자 링크');
+    ab.type = 'button';
+    ab.addEventListener('click', function(){ copyText(s.admin_url || adminLink(s.store_id), ab, '🎨 관리자 링크'); });
+    side.appendChild(ab);
+    wrap.appendChild(side);
+
+    return wrap;
+  }
+
+  function flashCopied(node, text){
+    if (!node) return;
+    var old = node.textContent;
+    node.textContent = '복사됨';
+    setTimeout(function(){ node.textContent = old; }, 1200);
+  }
+
+  /* 총 관리자 코드 보기/숨기기 · 복사 · 변경 */
+  function toggleMaster(){
+    STATE.codesShown = !STATE.codesShown;
+    renderMasterCode();
+  }
+
+  function openMcEdit(){
+    $('mcEditBox').hidden = false;
+    $('mcNew').value = '';
+    msg($('mcMsg'), '');
+    $('mcNew').focus();
+  }
+
+  function closeMcEdit(){
+    $('mcEditBox').hidden = true;
+    $('mcNew').value = '';
+    msg($('mcMsg'), '');
+  }
+
+  function saveMasterCode(){
+    var v = ($('mcNew').value || '').trim();
+    if (!v){ msg($('mcMsg'), '새 코드를 넣어 주세요.', 'err'); return; }
+    if (/\s/.test(v)){ msg($('mcMsg'), '공백 없이 넣어 주세요.', 'err'); return; }
+    if (v.length < 4){ msg($('mcMsg'), '4자 이상으로 넣어 주세요.', 'err'); return; }
+    if (v === currentMaster()){ msg($('mcMsg'), '지금 쓰는 코드와 같습니다. 다른 코드를 넣어 주세요.', 'err'); return; }
+
+    var btn = $('mcSave');
+    btn.disabled = true;
+    msg($('mcMsg'), '변경 중…');
+    api('/api/master/code', { method:'POST', body:{ master_code: v } }).then(function(res){
+      btn.disabled = false;
+      if (!res.ok){
+        var e = String((res.body && res.body.error) || res.status);
+        var text = e.indexOf('master_code_in_use') === 0 ? '이미 다른 매장 확인 코드로 쓰는 값입니다. 다른 코드를 넣어 주세요.'
+          : e === 'master_code_too_short' ? '4자 이상으로 넣어 주세요.'
+          : e === 'master_code_whitespace' ? '공백 없이 넣어 주세요.'
+          : '코드를 바꾸지 못했습니다 (' + e + ').';
+        msg($('mcMsg'), text, 'err');
+        return;
+      }
+      STATE.key = v;        // 새 코드로 로그인 유지
+      setKey(v);
+      STATE.masterFallback = v;
+      STATE.codesShown = true;
+      $('mcEditBox').hidden = true;
+      $('mcNew').value = '';
+      msg($('mcMsg'), '총 관리자 코드를 바꿨습니다. 이 화면에 저장된 코드도 새 값으로 바뀌었습니다.', 'ok');
+      if (res.body && res.body.codes) applyCodes(res.body.codes);
+      loadStores();
+    }).catch(function(){
+      btn.disabled = false;
+      msg($('mcMsg'), '네트워크 오류로 코드를 바꾸지 못했습니다.', 'err');
+    });
+  }
+
+  /* 내려받기 · 전체 복사 */
+  function saveBlob(blob, name){
+    var a = document.createElement('a');
+    var u = URL.createObjectURL(blob);
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+  }
+
+  function codesFileName(ext){
+    var day = (STATE.codes && STATE.codes.today) || todayKst();
+    return 'hair-studio-codes-' + day + '.' + ext;
+  }
+
+  function downloadJson(){
+    if (!STATE.codes){ msg($('codeMsg'), '코드 데이터를 아직 불러오지 못했습니다.', 'err'); return; }
+    saveBlob(new Blob([JSON.stringify(STATE.codes, null, 2)], { type:'application/json' }), codesFileName('json'));
+  }
+
+  function csvCell(v){
+    var s = (v == null) ? '' : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function localCsv(d){
+    d = d || { stores: [] };
+    var lines = [], row = function(arr){ lines.push(arr.map(csvCell).join(',')); };
+    row(['항목', '값']);
+    row(['총 관리자 코드', d.master_code || currentMaster()]);
+    row(['기준일', d.today || todayKst()]);
+    row(['전체 매장', d.total_stores || (d.stores || []).length]);
+    row(['이용 중', d.active_stores == null ? '' : d.active_stores]);
+    lines.push('');
+    row(['매장ID', '매장명', '매장 확인 코드', '상태', '만료일', '누적 상담', '손님 주소', '관리자 주소', '메모']);
+    (d.stores || []).forEach(function(s){
+      var st = s.active === 0 ? '일시정지' : (s.enabled ? '이용 중' : '만료됨');
+      row([s.store_id, s.name, s.admin_code, st, s.expires_at || '무제한', s.consult_count || 0,
+        s.client_url || customerLink(s.store_id), s.admin_url || adminLink(s.store_id), s.plan_note]);
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadCsv(){
+    var name = codesFileName('csv');
+    var btn = $('dlCsv');
+    if (btn) btn.disabled = true;
+    fetch(API + '/api/master/codes?format=csv', {
+      headers: { 'X-Admin-Key': STATE.key },
+      cache: 'no-store'
+    }).then(function(r){
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.blob();
+    }).then(function(b){
+      saveBlob(b, name);
+    }).catch(function(){
+      // 서버 CSV 가 막히면 화면 데이터로 같은 모양의 파일을 만든다
+      saveBlob(new Blob(['\uFEFF' + localCsv(STATE.codes)], { type:'text/csv;charset=utf-8' }), name);
+    }).then(function(){
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function copyAllCodes(){
+    var d = STATE.codes;
+    if (!d || !d.stores){ msg($('codeMsg'), '코드 데이터를 아직 불러오지 못했습니다.', 'err'); return; }
+    var lines = [];
+    lines.push('헤어 스튜디오 코드 정리 (' + (d.today || todayKst()) + ' 기준)');
+    lines.push('총 관리자 코드: ' + (d.master_code || currentMaster()));
+    lines.push('매장 ' + d.total_stores + '곳 · 이용 중 ' + d.active_stores + '곳');
+    lines.push('');
+    lines.push('[매장별 확인 코드]');
+    d.stores.forEach(function(s){
+      var st = s.active === 0 ? '일시정지' : (s.enabled ? '이용 중' : '만료됨');
+      lines.push('- ' + (s.name || s.store_id) + ' (' + s.store_id + ') : ' + (s.admin_code || '-') + ' · ' + st + ' · ' + (s.expires_at ? (s.expires_at + '까지') : '무제한'));
+      lines.push('  손님   ' + (s.client_url || customerLink(s.store_id)));
+      lines.push('  관리자 ' + (s.admin_url || adminLink(s.store_id)));
+    });
+    copyText(lines.join('\n'), $('copyAll'), '📋 전체 코드 복사');
+  }
+
   /* ── 새 매장 오픈 ── */
   function currentExp(){
     var v = $('nExp').value || '';
@@ -713,6 +1047,21 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
     $('qrClose').addEventListener('click', function(){ $('qrModal').classList.remove('show'); });
     $('qrModal').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('show'); });
     $('qrCopy').addEventListener('click', function(){ copyText(QR_STATE.url, $('qrCopy'), '링크 복사'); });
+
+    /* 총 관리자 코드 & 코드 데이터 카드 */
+    $('mcToggle').addEventListener('click', toggleMaster);
+    $('mcCopy').addEventListener('click', function(){ copyText(currentMaster(), $('mcCopy'), '📋 복사'); });
+    $('mcEdit').addEventListener('click', function(){
+      if ($('mcEditBox').hidden) openMcEdit(); else closeMcEdit();
+    });
+    $('mcCancel').addEventListener('click', closeMcEdit);
+    $('mcSave').addEventListener('click', saveMasterCode);
+    $('mcNew').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); saveMasterCode(); } });
+    $('codeSearch').addEventListener('input', renderCodes);
+    $('codeRefresh').addEventListener('click', function(){ loadCodes(true); });
+    $('dlJson').addEventListener('click', downloadJson);
+    $('dlCsv').addEventListener('click', downloadCsv);
+    $('copyAll').addEventListener('click', copyAllCodes);
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape') $('qrModal').classList.remove('show');
     });
