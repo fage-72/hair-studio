@@ -734,6 +734,7 @@ a.tbtn:active,.tbtn-install:active,.tbtn-help:active{background:rgba(180,138,82,
   .top-actions{gap:4px}
   .tbtn{min-height:32px; padding:0 9px; font-size:11.5px}
   .brand h1{font-size:16.5px}
+  .tfull{display:none}
 }
 @media (max-width:372px){
   .tbtn{padding:0 7px}
@@ -799,7 +800,7 @@ a.tbtn:active,.tbtn-install:active,.tbtn-help:active{background:rgba(180,138,82,
 }
 .disclose[aria-expanded="true"]{padding-bottom:12px}
 .disclose .sec-title{font-size:15px; letter-spacing:-.01em}
-.disclose .caret{font-size:9px; color:var(--ink-40); transition:transform .18s ease}
+.disclose .caret{font-size:11px; color:var(--ink-40); transition:transform .18s ease}
 .disclose:active .sec-title{opacity:.72}
 .knobs{gap:12px; padding:0 2px 2px}
 .knob{grid-template-columns:42px 1fr 46px; gap:12px}
@@ -967,7 +968,10 @@ input[type=range]::-moz-range-thumb{width:15px; height:15px; border:3px solid va
   .grid{gap:10px}
 }
 @media (min-width:1180px){
-  .grid{gap:9px}
+  .grid{gap:9px; grid-template-columns:repeat(4, minmax(0,1fr))}
+}
+@media (min-width:1560px){
+  .grid{grid-template-columns:repeat(5, minmax(0,1fr))}
 }
 </style>
 </head>
@@ -987,7 +991,7 @@ input[type=range]::-moz-range-thumb{width:15px; height:15px; border:3px solid va
         <button class="tbtn tbtn-help" id="helpBtn" type="button" aria-label="사용법" aria-haspopup="dialog" aria-controls="helpModal">❓ <span class="pi-t">사용법</span></button>
         <button class="tbtn tbtn-install" id="installBtn" type="button" aria-label="앱 설치" hidden>📲 <span class="pi-t">앱 설치</span></button>
         <button class="tbtn" id="photoBtn" type="button">사진</button>
-        <button class="tbtn" id="holdBtn" aria-pressed="false">원본 보기</button>
+        <button class="tbtn" id="holdBtn" aria-pressed="false" aria-label="원본 보기">원본<span class="tfull"> 보기</span></button>
         <button class="tbtn" id="saveBtn">저장</button>
       </div>
     </header>

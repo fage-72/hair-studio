@@ -871,7 +871,9 @@ body.help-open{overflow:hidden}
 .back{border-radius:var(--r-pill); border-color:var(--line); min-height:34px; padding:0 12px; font-size:12px; display:inline-flex; align-items:center; gap:5px; background:var(--paper)}
 .back:active{background:var(--paper-2)}
 .help-btn,.install-btn{border-color:rgba(180,138,82,.4); background:rgba(180,138,82,.07)}
-.staff-badge{border-radius:var(--r-pill); border-color:rgba(180,138,82,.32); background:rgba(180,138,82,.08); padding:0 11px; min-height:28px; display:inline-flex; align-items:center}
+.staff-badge{border-radius:var(--r-pill); border-color:rgba(180,138,82,.32); background:rgba(180,138,82,.08); padding:0 11px; min-height:28px; align-items:center}
+@media (max-width:560px){ .staff-badge{display:none} }
+.brand{flex:1 1 auto; min-width:0}
 
 /* ---------- 레이아웃 ---------- */
 .wrap{max-width:1180px; padding:14px 16px calc(56px + env(safe-area-inset-bottom))}
