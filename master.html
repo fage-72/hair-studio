@@ -725,7 +725,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
   function codeBadge(s){
     if (s.active === 0) return el('span', 'badge warn', '일시정지');
     if (!s.enabled) return el('span', 'badge bad', '만료됨');
-    return el('span', 'badge ok', s.expires_at ? '이용 중' : '이용 중 · 무제한');
+    return el('span', 'badge ok', '이용 중');
   }
 
   function codeRow(s){
