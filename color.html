@@ -874,6 +874,7 @@ body.help-open{overflow:hidden}
 .staff-badge{border-radius:var(--r-pill); border-color:rgba(180,138,82,.32); background:rgba(180,138,82,.08); padding:0 11px; min-height:28px; align-items:center}
 @media (max-width:560px){ .staff-badge{display:none} }
 .brand{flex:1 1 auto; min-width:0}
+@media (max-width:430px){ .bfull{display:none} }
 
 /* ---------- 레이아웃 ---------- */
 .wrap{max-width:1180px; padding:14px 16px calc(56px + env(safe-area-inset-bottom))}
@@ -1130,7 +1131,7 @@ footer.foot{max-width:1180px; padding:0 16px calc(28px + env(safe-area-inset-bot
     <button class="back help-btn" id="helpBtn" type="button" aria-label="사용법" aria-haspopup="dialog" aria-controls="helpModal">❓ <span class="pi-t">사용법</span></button>
     <button class="back install-btn" id="installBtn" type="button" aria-label="앱 설치" hidden>📲 <span class="pi-t">앱 설치</span></button>
     <span class="staff-badge">매장·디자이너 전용</span>
-    <a class="back" href="index.html">← 손님 화면</a>
+    <a class="back" href="index.html">← 손님<span class="bfull"> 화면</span></a>
   </div>
 </header>
 
