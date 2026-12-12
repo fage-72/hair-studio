@@ -3774,7 +3774,7 @@ function init(){
           stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
         } catch(e2) {
           closeCam();
-          toast('카메라를 바로 열 수 없어 기본 선택창을 엽니다.');
+          status('카메라를 바로 열 수 없어 기본 선택창을 엽니다.');
           if ($('file3')) $('file3').click();
           return false;
         }
