@@ -638,6 +638,33 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
  .lockbox{background:#3B1F1C; border-color:#6B3A32; color:#FFB4AB}
 }
 .btn[disabled]{opacity:.45; cursor:not-allowed}
+
+/* 실시간 카메라 촬영 모달 */
+.cam-modal{position:fixed; inset:0; z-index:90; background:rgba(14,13,12,.94);
+ display:flex; align-items:center; justify-content:center; padding:16px}
+.cam-modal[hidden]{display:none}
+.cam-box{width:100%; max-width:440px; display:flex; flex-direction:column; gap:12px; color:#fff}
+.cam-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.cam-title{font-size:15px; font-weight:700; letter-spacing:-.01em}
+.cam-top-acts{display:flex; gap:8px}
+.cam-tbtn{min-height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.26);
+ background:rgba(255,255,255,.12); color:#fff; font-size:12.5px; font-weight:600; cursor:pointer}
+.cam-tbtn:active{opacity:.8}
+.cam-stage{position:relative; width:100%; aspect-ratio:3/4; max-height:66vh; border-radius:12px;
+ overflow:hidden; background:#000; border:1px solid rgba(255,255,255,.16)}
+.cam-stage video{width:100%; height:100%; object-fit:cover; display:block}
+.cam-stage video.is-front{transform:scaleX(-1)}
+.cam-guide{position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center}
+.cam-oval{width:56%; height:64%; border:2px dashed rgba(255,255,255,.55); border-radius:50%;
+ box-shadow:0 0 0 9999px rgba(0,0,0,.22)}
+.cam-tip{text-align:center; font-size:12.5px; color:rgba(255,255,255,.82); margin:0}
+.cam-bot{display:flex; align-items:center; justify-content:center; gap:14px; padding-top:2px}
+.cam-shutter{width:68px; height:68px; border-radius:50%; border:4px solid #fff; background:rgba(255,255,255,.2);
+ position:relative; cursor:pointer; padding:0; flex:0 0 auto}
+.cam-shutter::after{content:''; position:absolute; inset:6px; border-radius:50%; background:#fff; transition:transform .1s}
+.cam-shutter:active::after{transform:scale(.9)}
+.cam-alt{background:transparent; border:none; color:rgba(255,255,255,.78); font-size:12.5px;
+ text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:8px}
 </style>
 </head>
 <body>
@@ -663,7 +690,7 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
 
     <input id="file" class="sr-file" type="file" accept="image/*">
     <input id="file2" class="sr-file" type="file" accept="image/*">
-    <input id="file3" class="sr-file" type="file" accept="image/*" capture="environment">
+    <input id="file3" class="sr-file" type="file" accept="image/*" capture="user">
 
     <div class="mirror-box" id="mirrorBox">
       <div class="mirror" id="mirror">
@@ -673,7 +700,7 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
             <div class="ring">✂</div>
             <div class="kicker">Mirror</div>
             <h2>사진을 올려 주세요</h2>
-            <label class="upload" for="file3">카메라로 찍기</label>
+            <button type="button" class="upload js-cam-btn">카메라로 찍기</button>
             <label class="upload-2" for="file2">사진첩에서 고르기</label>
           </div>
         </div>
@@ -694,7 +721,7 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
             <div class="ring">🎨</div>
             <div class="kicker">Color</div>
             <h2>사진을 올려 주세요</h2>
-            <label class="upload" for="file3">카메라로 찍기</label>
+            <button type="button" class="upload js-cam-btn">카메라로 찍기</button>
             <label class="upload-2" for="file2">사진첩에서 고르기</label>
           </div>
           <span class="pvw-lb l">이전</span>
@@ -3713,6 +3740,95 @@ function init(){
   });
   fitView();
 
+  function wireCamera(){
+    var modal = $('camModal'), video = $('camVideo');
+    var flipBtn = $('camFlip'), closeBtn = $('camClose');
+    var shootBtn = $('camShoot'), galBtn = $('camGallery');
+    var stream = null;
+    var facing = 'user';
+
+    function stopStream(){
+      if (stream){
+        try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(_){}
+        stream = null;
+      }
+      if (video) video.srcObject = null;
+    }
+
+    function closeCam(){
+      stopStream();
+      if (modal) modal.hidden = true;
+    }
+
+    async function startStream(){
+      stopStream();
+      if (video) video.classList.toggle('is-front', facing === 'user');
+      var constraints = {
+        audio: false,
+        video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1706 } }
+      };
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch(e1) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        } catch(e2) {
+          closeCam();
+          toast('카메라를 바로 열 수 없어 기본 선택창을 엽니다.');
+          if ($('file3')) $('file3').click();
+          return false;
+        }
+      }
+      if (video){
+        video.srcObject = stream;
+        try { await video.play(); } catch(_){}
+      }
+      return true;
+    }
+
+    async function openCam(){
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        if ($('file3')) $('file3').click();
+        return;
+      }
+      if (modal) modal.hidden = false;
+      await startStream();
+    }
+
+    document.querySelectorAll('.js-cam-btn').forEach(function(btn){
+      btn.addEventListener('click', openCam);
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeCam);
+    if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) closeCam(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal && !modal.hidden) closeCam(); });
+    if (flipBtn) flipBtn.addEventListener('click', function(){
+      facing = (facing === 'user') ? 'environment' : 'user';
+      startStream();
+    });
+    if (galBtn) galBtn.addEventListener('click', function(){
+      closeCam();
+      if ($('file2')) $('file2').click();
+    });
+    if (shootBtn) shootBtn.addEventListener('click', function(){
+      if (!video || !video.videoWidth || !video.videoHeight) return;
+      var w = video.videoWidth, h = video.videoHeight;
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      if (facing === 'user'){
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, w, h);
+      c.toBlob(function(blob){
+        closeCam();
+        if (!blob) return;
+        var f = new File([blob], 'camera-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+        loadFile(f);
+      }, 'image/jpeg', 0.92);
+    });
+  }
+
   function bindFile(el){
     if (!el) return;
     var last = null;
@@ -3734,6 +3850,7 @@ function init(){
     if (last) last.click();
   });
   bindFile($('file')); bindFile($('file2')); bindFile($('file3'));
+  wireCamera();
   wireConsult();
   loadStoreAfterConfig();
   wireHelp();
@@ -3749,6 +3866,28 @@ function init(){
 init();
 })();
 </script>
+<div class="cam-modal" id="camModal" role="dialog" aria-modal="true" aria-label="카메라 촬영" hidden>
+  <div class="cam-box">
+    <div class="cam-top">
+      <span class="cam-title">📷 카메라로 찍기</span>
+      <div class="cam-top-acts">
+        <button type="button" class="cam-tbtn" id="camFlip">🔄 전면/후면</button>
+        <button type="button" class="cam-tbtn" id="camClose" aria-label="카메라 닫기">✕ 닫기</button>
+      </div>
+    </div>
+    <div class="cam-stage">
+      <video id="camVideo" class="is-front" autoplay playsinline muted></video>
+      <div class="cam-guide"><div class="cam-oval"></div></div>
+    </div>
+    <p class="cam-tip">얼굴이 정면으로 나오게 맞춘 뒤 아래 촬영 버튼을 눌러 주세요.</p>
+    <div class="cam-bot">
+      <button type="button" class="cam-alt" id="camGallery">사진첩에서 고르기</button>
+      <button type="button" class="cam-shutter" id="camShoot" aria-label="촬영"></button>
+      <span style="width:92px"></span>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
