@@ -687,7 +687,8 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
         msg($('codeMsg'), '코드 데이터를 불러오지 못했습니다 (' + ((res.body && res.body.error) || res.status) + ').', 'err');
         return;
       }
-      msg($('codeMsg'), '');
+      var me = $('codeMsg');
+      if (refresh || (me && me.className.indexOf('err') >= 0)) msg(me, '');   // 성공 안내는 유지, 오류·수동 새로고침만 비운다
       applyCodes(res.body);
     }).catch(function(){
       msg($('codeMsg'), '네트워크 오류로 코드 데이터를 불러오지 못했습니다.', 'err');
