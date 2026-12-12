@@ -963,6 +963,37 @@ a.store-row.phone .tx{text-decoration:underline; text-decoration-color:rgba(185,
   </div>
 </div>
 
+<div class="pchoice-modal" id="photoChoiceModal" role="dialog" aria-modal="true" aria-label="사진 올리기 방법 선택" hidden>
+  <div class="pchoice-card">
+    <div class="pchoice-title">사진 올리기</div>
+    <button type="button" class="pchoice-btn primary" id="pcCam">📷 카메라로 찍기</button>
+    <button type="button" class="pchoice-btn" id="pcGal">🖼️ 사진첩에서 고르기</button>
+    <button type="button" class="pchoice-btn cancel" id="pcClose">취소</button>
+  </div>
+</div>
+
+<div class="cam-modal" id="camModal" role="dialog" aria-modal="true" aria-label="카메라 촬영" hidden>
+  <div class="cam-box">
+    <div class="cam-top">
+      <span class="cam-title">📷 카메라로 찍기</span>
+      <div class="cam-top-acts">
+        <button type="button" class="cam-tbtn" id="camFlip">🔄 전면/후면</button>
+        <button type="button" class="cam-tbtn" id="camClose" aria-label="카메라 닫기">✕ 닫기</button>
+      </div>
+    </div>
+    <div class="cam-stage">
+      <video id="camVideo" class="is-front" autoplay playsinline muted></video>
+      <div class="cam-guide"><div class="cam-oval"></div></div>
+    </div>
+    <p class="cam-tip">얼굴이 정면으로 나오게 맞춘 뒤 아래 촬영 버튼을 눌러 주세요.</p>
+    <div class="cam-bot">
+      <button type="button" class="cam-alt" id="camGallery">사진첩에서 고르기</button>
+      <button type="button" class="cam-shutter" id="camShoot" aria-label="촬영"></button>
+      <span style="width:92px"></span>
+    </div>
+  </div>
+</div>
+
 <div class="help" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
   <div class="help-card">
     <button class="help-x" id="helpX" type="button" aria-label="사용법 닫기">✕</button>
@@ -3891,37 +3922,6 @@ function init(){
 init();
 })();
 </script>
-<div class="pchoice-modal" id="photoChoiceModal" role="dialog" aria-modal="true" aria-label="사진 올리기 방법 선택" hidden>
-  <div class="pchoice-card">
-    <div class="pchoice-title">사진 올리기</div>
-    <button type="button" class="pchoice-btn primary" id="pcCam">📷 카메라로 찍기</button>
-    <button type="button" class="pchoice-btn" id="pcGal">🖼️ 사진첩에서 고르기</button>
-    <button type="button" class="pchoice-btn cancel" id="pcClose">취소</button>
-  </div>
-</div>
-
-<div class="cam-modal" id="camModal" role="dialog" aria-modal="true" aria-label="카메라 촬영" hidden>
-  <div class="cam-box">
-    <div class="cam-top">
-      <span class="cam-title">📷 카메라로 찍기</span>
-      <div class="cam-top-acts">
-        <button type="button" class="cam-tbtn" id="camFlip">🔄 전면/후면</button>
-        <button type="button" class="cam-tbtn" id="camClose" aria-label="카메라 닫기">✕ 닫기</button>
-      </div>
-    </div>
-    <div class="cam-stage">
-      <video id="camVideo" class="is-front" autoplay playsinline muted></video>
-      <div class="cam-guide"><div class="cam-oval"></div></div>
-    </div>
-    <p class="cam-tip">얼굴이 정면으로 나오게 맞춘 뒤 아래 촬영 버튼을 눌러 주세요.</p>
-    <div class="cam-bot">
-      <button type="button" class="cam-alt" id="camGallery">사진첩에서 고르기</button>
-      <button type="button" class="cam-shutter" id="camShoot" aria-label="촬영"></button>
-      <span style="width:92px"></span>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
