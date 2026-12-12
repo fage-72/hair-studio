@@ -800,7 +800,12 @@ a.tbtn:active,.tbtn-install:active,.tbtn-help:active{background:rgba(180,138,82,
 }
 .disclose[aria-expanded="true"]{padding-bottom:12px}
 .disclose .sec-title{font-size:15px; letter-spacing:-.01em}
-.disclose .caret{font-size:11px; color:var(--ink-40); transition:transform .18s ease}
+.disclose .caret{
+  width:8px; height:8px; font-size:0; align-self:center; margin:0 4px 4px 0;
+  border-right:1.5px solid var(--ink-40); border-bottom:1.5px solid var(--ink-40);
+  transform:rotate(45deg); transition:transform .18s ease;
+}
+.disclose[aria-expanded="true"] .caret{transform:rotate(225deg); margin-bottom:0}
 .disclose:active .sec-title{opacity:.72}
 .knobs{gap:12px; padding:0 2px 2px}
 .knob{grid-template-columns:42px 1fr 46px; gap:12px}
@@ -1062,7 +1067,7 @@ input[type=range]::-moz-range-thumb{width:15px; height:15px; border:3px solid va
     <section class="sec">
       <button class="disclose" id="adjToggle" aria-expanded="false" aria-controls="knobs">
         <span class="sec-title">정밀 조정 <em>Fit</em></span>
-        <span class="caret">▾</span>
+        <span class="caret" aria-hidden="true"></span>
       </button>
       <div class="knobs" id="knobs" hidden>
         <div class="knob"><span>크기</span><input id="kScale" type="range" min="40" max="170" step="1" value="100"><span class="val" id="vScale">100%</span></div>
