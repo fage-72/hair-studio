@@ -690,6 +690,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
 
   function applyCodes(data){
     STATE.codes = data || null;
+    if (STATE.codes) delete STATE.codes.ok;    // 내려받는 JSON 은 데이터만 남긴다
     renderMasterCode();
     renderCodes();
     var all = (data && data.stores) || [];
