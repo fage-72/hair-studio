@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>390px 미리보기 (검증용)</title>
+<style>
+  html,body{margin:0;padding:0;background:#D9D2C7;font:12px system-ui,sans-serif}
+  #f{display:block;width:390px;height:100vh;border:0;background:#fff}
+</style>
+</head>
+<body>
+<iframe id="f" src="/master.html?cb=preview390"></iframe>
+<script>
+  var p = new URLSearchParams(location.search);
+  var cb = p.get('cb');
+  var f = document.getElementById('f');
+  if (cb) f.src = '/master.html?cb=' + encodeURIComponent(cb);
+  var sel = p.get('sel');
+  var pad = parseInt(p.get('pad') || '0', 10);
+  function run(){
+    try{
+      var d = f.contentDocument;
+      if (!d) return;
+      var t = sel ? d.querySelector(sel) : null;
+      if (t) t.scrollIntoView({ block: 'start' });
+      if (pad) f.contentWindow.scrollBy(0, -pad);
+    }catch(e){}
+  }
+  f.addEventListener('load', function(){ setTimeout(run, 400); setTimeout(run, 1200); });
+</script>
+</body>
+</html>
