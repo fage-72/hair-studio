@@ -612,6 +612,7 @@ footer{max-width:1080px; margin:0 auto; padding:4px 16px 20px; font-size:11px; c
           del.disabled = false;
           if (!res.ok){ msg($('listMsg'), '삭제하지 못했습니다 (' + (res.body && res.body.error || res.status) + ').', 'err'); return; }
           msg($('listMsg'), '「' + (s.name || s.store_id) + '」 매장을 삭제했습니다.', 'ok');
+          msg($('codeMsg'), '');      // 지워진 매장의 코드 안내가 남지 않게
           loadStores();
         }).catch(function(){ del.disabled = false; msg($('listMsg'), '네트워크 오류로 삭제하지 못했습니다.', 'err'); });
       });
