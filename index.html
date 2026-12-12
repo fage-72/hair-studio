@@ -898,6 +898,10 @@ input[type=range]::-moz-range-thumb{width:15px; height:15px; border:3px solid va
 
 /* 염색 컬러 프리셋 */
 .presets{gap:8px; padding:2px 0 14px}
+@media (max-width:430px){
+  .presets{grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px}
+  .preset .nm2{font-size:11px}
+}
 .preset{border-radius:var(--r-md); padding:8px 9px; gap:8px}
 .preset .sw2{width:24px; height:24px}
 .preset .nm2{font-size:10.5px}
