@@ -17,8 +17,8 @@
 <link rel="manifest" href="manifest-admin.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/admin-192.png">
-<script src="store-config.js?v=hs-2026-12-13-5" defer></script>
-<script src="pwa-install.js?v=hs-2026-12-13-5" defer></script>
+<script src="store-config.js?v=hs-2026-12-14-1" defer></script>
+<script src="pwa-install.js?v=hs-2026-12-14-1" defer></script>
 <title>주노헤어 디자이너 · 조색 스튜디오</title>
 <meta name="description" content="미용사용 RGB 컬러 조색 레시피 계산기. 모발 사진 스포이드로 현재 레벨·언더톤을 진단하고, 12가지 살롱 컬러 프리셋에서 목표 색을 골라 염모제·믹스톤·산화제 배합(g)을 계산합니다. 손님 시술 차트 저장·불러오기, JSON 백업 지원.">
 <style>
@@ -701,6 +701,22 @@ footer.foot a{color:var(--ink-60)}
   font-family:'JetBrains Mono', ui-monospace, monospace; font-size:12px;
 }
 .sq-note{font-size:11px; color:var(--ink-40); margin-top:6px; line-height:1.5}
+/* 고객용 QR — 코드 미리보기 + 저장/복사 (2026-12-14) */
+.sq-main{display:flex; gap:12px; align-items:flex-start}
+.sq-code{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:5px;
+ padding:7px; border-radius:6px; background:#fff; border:1px solid var(--line)}
+.sq-code canvas{display:block; width:140px; height:140px; border-radius:2px; background:#fff}
+.sq-code-cap{font-size:10.5px; color:var(--ink-60); font-weight:600; letter-spacing:.01em}
+.sq-side{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px}
+.sq-btns{display:flex; gap:6px; flex-wrap:wrap; margin-top:3px}
+.sq-btns .btn{flex:1 1 auto; min-height:38px; padding:0 10px; font-size:12px; white-space:nowrap}
+.sq-open{display:inline-flex; align-items:center; justify-content:center; text-decoration:none}
+@media (max-width:560px){
+  .sq-main{flex-direction:column; align-items:stretch}
+  .sq-code{align-self:center}
+  .sq-code canvas{width:156px; height:156px}
+  .sq-btns .btn{flex:1 1 0; min-width:0}
+}
 
 /* ---------- 매장별 염모제 브랜드 설정 ---------- */
 .sf-brands{margin-top:2px; padding-top:10px; border-top:1px solid var(--line)}
@@ -1292,12 +1308,24 @@ footer.foot{max-width:1180px; padding:0 16px calc(28px + env(safe-area-inset-bot
     </div>
 
     <div class="store-qr">
-      <div class="sq-h">고객용 QR 링크 <em id="sqStore" class="mono">—</em></div>
-      <div class="sq-row">
-        <input id="sqLink" type="text" readonly aria-label="고객용 매장 링크">
-        <button class="btn sm" id="sqCopy" type="button">복사</button>
+      <div class="sq-main">
+        <div class="sq-code">
+          <canvas id="sqCanvas" width="280" height="280" role="img" aria-label="고객용 매장 QR 코드"></canvas>
+          <span class="sq-code-cap">손님용 QR</span>
+        </div>
+        <div class="sq-side">
+          <div class="sq-h">고객용 QR 링크 <em id="sqStore" class="mono">—</em></div>
+          <div class="sq-row">
+            <input id="sqLink" type="text" readonly aria-label="고객용 매장 링크">
+            <button class="btn sm" id="sqCopy" type="button">복사</button>
+          </div>
+          <div class="sq-btns">
+            <button class="btn sm main" id="sqSaveQr" type="button">QR 이미지 저장</button>
+            <a class="btn sm sq-open" id="sqOpen" href="https://hair.sajangtip.com/" target="_blank" rel="noopener">손님 화면 열기</a>
+          </div>
+          <div class="sq-note" id="sqNote">이 QR을 인쇄해 매장에 붙이면 손님이 찍는 순간 위 매장 정보가 담긴 손님 화면이 열립니다.</div>
+        </div>
       </div>
-      <div class="sq-note">이 주소로 QR을 만들면 손님 화면에 위 매장 정보가 표시됩니다.</div>
     </div>
 
     </div>
@@ -1704,6 +1732,7 @@ footer.foot{max-width:1180px; padding:0 16px calc(28px + env(safe-area-inset-bot
 </div>
 
 <script src="assets/heic2any.min.js"></script>
+<script src="assets/qrcode.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -4520,6 +4549,105 @@ function customerLink(){
   return 'https://hair.sajangtip.com/?store=' + encodeURIComponent(storeId());
 }
 
+/* ---------- 고객용 QR 코드 (assets/qrcode.min.js) ---------- */
+var SQ_QR_BACKING = 280;   /* 화면 표시 140px의 2배 해상도 */
+
+function drawQrInto(canvas, text, px, quiet){
+  if (!canvas || !canvas.getContext) return false;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+  canvas.width = px; canvas.height = px;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, px, px);
+  if (typeof qrcode !== 'function' || !text) return false;
+  var q;
+  try { q = qrcode(0, 'M'); q.addData(text); q.make(); } catch (e) { return false; }
+  var n = q.getModuleCount();
+  var total = n + quiet * 2;
+  var cell = px / total;
+  ctx.fillStyle = '#111111';
+  for (var r = 0; r < n; r++){
+    for (var c = 0; c < n; c++){
+      if (!q.isDark(r, c)) continue;
+      var x1 = Math.round((c + quiet) * cell), y1 = Math.round((r + quiet) * cell);
+      var x2 = Math.round((c + quiet + 1) * cell), y2 = Math.round((r + quiet + 1) * cell);
+      ctx.fillRect(x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1));
+    }
+  }
+  return true;
+}
+
+function renderStoreQr(){
+  var canvas = $('sqCanvas');
+  if (!canvas) return false;
+  var url = customerLink();
+  var ok = drawQrInto(canvas, url, SQ_QR_BACKING, 3);
+  canvas.setAttribute('aria-label', '고객용 QR 코드 · ' + url);
+  if ($('sqOpen')) $('sqOpen').href = url;
+  if (!ok && $('sqNote')) $('sqNote').textContent = 'QR 이미지를 만들지 못했습니다. 위 링크를 복사해 사용하세요.';
+  return ok;
+}
+
+function storeQrFileName(){
+  var base = '';
+  if ($('sfName')) base = String($('sfName').value || '').trim();
+  if (!base && STORE_LOADED && STORE_LOADED.name) base = String(STORE_LOADED.name).trim();
+  if (!base) base = 'store-' + storeId();
+  base = base.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
+  return (base || 'hair-studio') + '-QR.png';
+}
+
+function isIosDevice(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+}
+
+function downloadQrPayload(payload, fileName){
+  var a = document.createElement('a');
+  var objUrl = '';
+  if (typeof payload === 'string'){
+    a.href = payload;
+  } else {
+    try { objUrl = URL.createObjectURL(payload); } catch (e) { objUrl = ''; }
+    if (!objUrl){ toast('QR 이미지를 저장하지 못했습니다.'); return; }
+    a.href = objUrl;
+  }
+  a.download = fileName;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  try { a.click(); } catch (e) { /* 무시 */ }
+  setTimeout(function(){
+    if (a.parentNode) a.parentNode.removeChild(a);
+    if (objUrl) URL.revokeObjectURL(objUrl);
+  }, 5000);
+  toast('QR 이미지를 저장했습니다. (' + fileName + ')');
+}
+
+function saveStoreQr(){
+  var off = document.createElement('canvas');
+  if (!drawQrInto(off, customerLink(), 1024, 4)){
+    toast('QR 이미지를 만들지 못했습니다. 새로 고침한 뒤 다시 시도해 주세요.');
+    return;
+  }
+  var fileName = storeQrFileName();
+  function deliver(blob){
+    if (!blob){ downloadQrPayload(off.toDataURL('image/png'), fileName); return; }
+    var file = null;
+    try { file = new File([blob], fileName, { type: 'image/png' }); } catch (e) { file = null; }
+    if (isIosDevice() && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: fileName }).then(function(){
+        toast('QR 이미지를 저장·공유했습니다.');
+      }, function(err){
+        if (!err || err.name !== 'AbortError') downloadQrPayload(blob, fileName);
+      });
+      return;
+    }
+    downloadQrPayload(blob, fileName);
+  }
+  if (off.toBlob) off.toBlob(deliver, 'image/png');
+  else deliver(null);
+}
+
 function isHttpish(v){ return /^https?:\/\//i.test(String(v || '').trim()); }
 
 function fillStoreForm(s, resetBrand){
@@ -4660,11 +4788,13 @@ function loadStoreForm(){
   if (!$('card-store')) return;
   $('sqLink').value = customerLink();
   $('sqStore').textContent = storeId();
+  renderStoreQr();
   // store-config.js는 defer로 실행되어 이 스크립트보다 늦다 — 매장 ID가 정해진 뒤에 부른다
   var ready = (window.HSStore && window.HSStore.ready) ? window.HSStore.ready : Promise.resolve();
   ready.then(function(){
     $('sqLink').value = customerLink();
     $('sqStore').textContent = storeId();
+    renderStoreQr();
     return fetch(API + '/api/store?store=' + encodeURIComponent(storeId()), { cache:'no-store' });
   })
     .then(function(r){ return r.json().catch(function(){ return {}; }); })
@@ -4779,6 +4909,8 @@ function wireStore(){
       document.body.removeChild(ta);
     }
   });
+  if ($('sqSaveQr')) $('sqSaveQr').addEventListener('click', saveStoreQr);
+  window.hsRenderStoreQr = renderStoreQr;
   loadStoreFormAfterConfig();
 }
 
