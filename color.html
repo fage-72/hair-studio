@@ -3206,10 +3206,40 @@ function wireInventory(){
    12. scale — 실시간 계량
    ========================================================= */
 var scale = {
-  virtual:false, connected:false, device:null, bleName:'',
+  virtual:false, connected:false, device:null, bleName:'', writeChar:null,
   raw:0, offset:0, weight:0,
   steps:[], idx:0, measured:{}, dinged:{}, residual:0
 };
+
+/* Timemore Black Mirror Dot(TES017) 등 0xFFF0 저울 제어 명령 */
+var TM_UNIT_GRAM = [0xA5, 0x5A, 0x03, 0x06, 0x00, 0x01, 0x00, 0xE8, 0xA7];
+var TM_MODE_STANDARD = [0xA5, 0x5A, 0x03, 0x08, 0x00, 0x02, 0x01, 0x00, 0xEB, 0x31];
+var TM_TARE = [0xA5, 0x5A, 0x03, 0x0D, 0x00, 0x00, 0x64, 0xD1];
+
+function bleWrite(ch, bytes){
+  if (!ch) return Promise.resolve(false);
+  var buf = new Uint8Array(bytes);
+  var p;
+  if (typeof ch.writeValueWithoutResponse === 'function'){
+    p = ch.writeValueWithoutResponse(buf).catch(function(){
+      return ch.writeValue(buf);
+    });
+  } else {
+    p = ch.writeValue(buf);
+  }
+  return p.then(function(){ return true; }).catch(function(){ return false; });
+}
+
+function timemoreInit(){
+  if (!scale.writeChar) return Promise.resolve();
+  return bleWrite(scale.writeChar, TM_UNIT_GRAM).then(function(){
+    return new Promise(function(r){ setTimeout(r, 120); });
+  }).then(function(){
+    return bleWrite(scale.writeChar, TM_MODE_STANDARD);
+  }).then(function(){
+    return new Promise(function(r){ setTimeout(r, 120); });
+  });
+}
 
 function buildScaleSteps(){
   var R = lastR;
@@ -3393,6 +3423,19 @@ function setVirtual(on){
 function decodeWeight(uuid, dv){
   if (!dv) return null;
   var u = String(uuid).toLowerCase();
+  /* Timemore 0xFFF1 프레임: A5 5A ... — 무게 외의 배터리·ACK 프레임은 반드시 무시 */
+  var isTmUuid = u.indexOf('fff1') >= 0;
+  var isTmHead = dv.byteLength >= 2 && dv.getUint8(0) === 0xA5 && dv.getUint8(1) === 0x5A;
+  if (isTmUuid || isTmHead){
+    try{
+      if (!isTmHead) return null;
+      if (dv.byteLength >= 10 && dv.getUint8(2) === 0x01 && dv.getUint8(3) === 0x01){
+        var g = dv.getInt32(6, false) / 10;            /* 0.1g 단위, 부호 있는 32비트 빅엔디언 */
+        return isFinite(g) ? g : null;
+      }
+    }catch(e){}
+    return null;
+  }
   try{
     if (u.indexOf('2a9d') >= 0){                        /* Weight Measurement */
       var flags = dv.getUint8(0);
@@ -3438,12 +3481,14 @@ function bleConnect(){
   hint.textContent = '저울을 고르는 창이 뜹니다. 저울 전원을 켠 뒤 목록에서 선택하세요.';
   navigator.bluetooth.requestDevice({
     acceptAllDevices: true,
-    optionalServices: [0x181D, 0x181C, 0xFFE0, 0xFFE1, 0x180F]
+    optionalServices: [0xFFF0, 0x181D, 0x181C, 0xFFE0, 0xFFE1, 0x180F, 0x180A]
   }).then(function(dev){
     scale.device = dev;
     scale.bleName = dev.name || '블루투스 저울';
+    scale.writeChar = null;
     dev.addEventListener('gattserverdisconnected', function(){
       scale.connected = false;
+      scale.writeChar = null;
       setScaleStatus();
       $('bleHint').textContent = '저울 연결이 끊겼습니다. 다시 연결해 주세요.';
       $('bleHint').classList.remove('on');
@@ -3458,6 +3503,8 @@ function bleConnect(){
     groups.forEach(function(arr){ arr.forEach(function(c){ all.push(c); }); });
     all.forEach(function(ch){
       var p = ch.properties || {};
+      var cu = String(ch.uuid || '').toLowerCase();
+      if (cu.indexOf('fff2') >= 0 && (p.write || p.writeWithoutResponse)) scale.writeChar = ch;
       if (!p.notify && !p.indicate) return;
       subs.push(ch.startNotifications().then(function(){
         ch.addEventListener('characteristicvaluechanged', function(ev){ onScaleValue(ch, ev.target.value); });
@@ -3469,6 +3516,7 @@ function bleConnect(){
       $('bleHint').textContent = (scale.bleName || '저울') + ' 연결됨' + (subs.length ? ' · 무게가 실시간으로 들어옵니다.' : ' · 알림 스트림을 찾지 못했습니다. 저울의 계량 모드를 켜 보세요.');
       $('bleHint').classList.add('on');
       toast('저울을 연결했습니다.');
+      return scale.writeChar ? timemoreInit() : null;
     });
   }).catch(function(err){
     var n = err && err.name;
@@ -3489,7 +3537,16 @@ function wireScale(){
     b.addEventListener('click', function(){ setWeight(scale.weight + (+b.getAttribute('data-add'))); });
   });
   $('tareBtn').addEventListener('click', function(){
-    if (scale.connected){ scale.offset = scale.raw; setWeight(0); toast('영점을 잡았습니다.'); }
+    if (scale.connected){
+      if (scale.writeChar){
+        bleWrite(scale.writeChar, TM_TARE);
+        scale.offset = 0; scale.raw = 0;
+      } else {
+        scale.offset = scale.raw;
+      }
+      setWeight(0);
+      toast('영점을 잡았습니다.');
+    }
     else if (scale.virtual){ setWeight(0); }
     else toast('먼저 저울을 연결하거나 가상 저울을 켜 주세요.');
   });
