@@ -3208,13 +3208,39 @@ function wireInventory(){
 var scale = {
   virtual:false, connected:false, device:null, bleName:'', writeChar:null,
   raw:0, offset:0, weight:0,
-  steps:[], idx:0, measured:{}, dinged:{}, residual:0
+  steps:[], idx:0, measured:{}, dinged:{}, residual:0,
+  tmBuf:[], tmPollTimer:null, tmRetryTimer:null, tmGotWeight:false
 };
 
-/* Timemore Black Mirror Dot(TES017) 등 0xFFF0 저울 제어 명령 */
-var TM_UNIT_GRAM = [0xA5, 0x5A, 0x03, 0x06, 0x00, 0x01, 0x00, 0xE8, 0xA7];
-var TM_MODE_STANDARD = [0xA5, 0x5A, 0x03, 0x08, 0x00, 0x02, 0x01, 0x00, 0xEB, 0x31];
-var TM_TARE = [0xA5, 0x5A, 0x03, 0x0D, 0x00, 0x00, 0x64, 0xD1];
+/* Timemore Black Mirror Dot(TES017) — 공식 프로토콜 v1.0.3(open-scale-protocol) +
+   검증된 ESP 드라이버(timemore_new.cpp) 방식.
+   프레임: A5 5A | opcode | cmd | 길이(2B, 페이로드 바이트 수) | 페이로드 | CRC(2B)
+   CRC-16/IBM(init 0xFFFF, reflected poly 0xA001)을 CRC 앞까지 계산해 빅엔디언으로 붙인다. */
+function tmCrc16(bytes){
+  var crc = 0xFFFF;
+  for (var i = 0; i < bytes.length; i++){
+    crc ^= (bytes[i] & 0xFF);
+    for (var j = 0; j < 8; j++){
+      crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+    }
+  }
+  return crc & 0xFFFF;
+}
+function tmFrame(opcode, cmd, payload){
+  payload = payload || [];
+  var f = [0xA5, 0x5A, opcode, cmd, (payload.length >> 8) & 0xFF, payload.length & 0xFF].concat(payload);
+  var c = tmCrc16(f);
+  f.push((c >> 8) & 0xFF, c & 0xFF);
+  return f;
+}
+/* 공식 앱이 연결 직후 보내는 6개 조회 명령 — 이걸 보내야 저울이 무게 스트림을 깨운다.
+   조회 프레임은 CRC 자리에 00 00을 넣는다(공식 앱 캡처와 동일, 저울이 0 CRC를 허용). */
+var TM_QUERY_CMDS = [0x13, 0x08, 0x05, 0x02, 0x06, 0x0C];
+var TM_UNIT_GRAM = tmFrame(0x03, 0x06, [0x00]);                 /* 단위 g */
+var TM_MODE_STANDARD = tmFrame(0x03, 0x08, [0x01, 0x00]);       /* 표준 계량 모드 */
+var TM_TARE = tmFrame(0x03, 0x0D, []);                          /* 영점 */
+var TM_POLL = [0xA5, 0x5A, 0x02, 0x08, 0x00, 0x00, 0x00, 0x00]; /* 9초마다 연결 유지 */
+var TM_INIT_GAP = 160;                                          /* 공식 앱 전송 간격(ms) */
 
 function bleWrite(ch, bytes){
   if (!ch) return Promise.resolve(false);
@@ -3230,15 +3256,75 @@ function bleWrite(ch, bytes){
   return p.then(function(){ return true; }).catch(function(){ return false; });
 }
 
-function timemoreInit(){
+/* 연결 직후 핸드셰이크: 6개 조회 → 단위(g) → 표준 모드, 각 160ms 간격.
+   무게가 한 번도 안 들어오면 2.5초 뒤 한 번 더 시도한다(공식 앱도 두 번 보낸다). */
+function timemoreInit(isRetry){
   if (!scale.writeChar) return Promise.resolve();
-  return bleWrite(scale.writeChar, TM_UNIT_GRAM).then(function(){
-    return new Promise(function(r){ setTimeout(r, 120); });
-  }).then(function(){
-    return bleWrite(scale.writeChar, TM_MODE_STANDARD);
-  }).then(function(){
-    return new Promise(function(r){ setTimeout(r, 120); });
+  var seq = TM_QUERY_CMDS.map(function(q){
+    return [0xA5, 0x5A, 0x02, q, 0x00, 0x00, 0x00, 0x00];
   });
+  seq.push(TM_UNIT_GRAM);
+  seq.push(TM_MODE_STANDARD);
+  return seq.reduce(function(p, frame){
+    return p.then(function(){
+      return bleWrite(scale.writeChar, frame);
+    }).then(function(){
+      return new Promise(function(r){ setTimeout(r, TM_INIT_GAP); });
+    });
+  }, Promise.resolve()).then(function(){
+    if (!scale.tmPollTimer) scale.tmPollTimer = setInterval(tmPoll, 9000);
+    if (scale.tmRetryTimer){ clearTimeout(scale.tmRetryTimer); scale.tmRetryTimer = null; }
+    if (!isRetry && !scale.tmGotWeight){
+      scale.tmRetryTimer = setTimeout(function(){
+        scale.tmRetryTimer = null;
+        if (scale.connected && scale.writeChar && !scale.tmGotWeight) timemoreInit(true);
+      }, 2500);
+    }
+  });
+}
+
+function tmPoll(){
+  if (scale.connected && scale.writeChar) bleWrite(scale.writeChar, TM_POLL);
+}
+
+function tmStopTimers(){
+  if (scale.tmPollTimer){ clearInterval(scale.tmPollTimer); scale.tmPollTimer = null; }
+  if (scale.tmRetryTimer){ clearTimeout(scale.tmRetryTimer); scale.tmRetryTimer = null; }
+}
+
+/* 0xFFF1 알림을 슬라이딩 버퍼에 모아 A5 5A 프레임 단위로 잘라 낸다.
+   BLE 알림은 한 프레임이 쪼개지거나 여러 프레임이 붙어서 올 수 있다. */
+function tmFeed(dv){
+  var out = [], bytes;
+  try{
+    bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  }catch(e){
+    return out;
+  }
+  for (var i = 0; i < bytes.length; i++) scale.tmBuf.push(bytes[i]);
+  while (scale.tmBuf.length >= 2){
+    var start = -1;
+    for (var k = 0; k + 1 < scale.tmBuf.length; k++){
+      if (scale.tmBuf[k] === 0xA5 && scale.tmBuf[k + 1] === 0x5A){ start = k; break; }
+    }
+    if (start < 0){
+      /* 헤더 없음 — 마지막 0xA5 한 바이트만 남기고 잡음은 버린다 */
+      scale.tmBuf = (scale.tmBuf[scale.tmBuf.length - 1] === 0xA5) ? [0xA5] : [];
+      return out;
+    }
+    if (start > 0) scale.tmBuf.splice(0, start);
+    if (scale.tmBuf.length < 6) return out;
+    var payloadLen = (scale.tmBuf[4] << 8) | scale.tmBuf[5];
+    var fullLen = 6 + payloadLen + 2;
+    if (scale.tmBuf.length < fullLen) return out;
+    /* 0x01 0x01 = 무게·유량·시간 알림 (무게는 오프셋 6의 부호 있는 32비트 빅엔디언, 0.1g) */
+    if (scale.tmBuf[2] === 0x01 && scale.tmBuf[3] === 0x01 && payloadLen >= 9){
+      var raw = ((scale.tmBuf[6] << 24) | (scale.tmBuf[7] << 16) | (scale.tmBuf[8] << 8) | scale.tmBuf[9]) | 0;
+      out.push(raw / 10);
+    }
+    scale.tmBuf.splice(0, fullLen);
+  }
+  return out;
 }
 
 function buildScaleSteps(){
@@ -3457,8 +3543,19 @@ function decodeWeight(uuid, dv){
 }
 
 function onScaleValue(ch, dv){
-  var g = decodeWeight(ch.uuid, dv);
+  var u = String(ch.uuid || '').toLowerCase();
+  var list;
+  if (u.indexOf('fff1') >= 0){
+    list = tmFeed(dv);                 /* 배터리·ACK 프레임이 섞여도 무게만 골라 낸다 */
+    if (!list.length) return;
+  } else {
+    var one = decodeWeight(ch.uuid, dv);
+    if (one == null || !isFinite(one)) return;
+    list = [one];
+  }
+  var g = list[list.length - 1];
   if (g == null || !isFinite(g)) return;
+  scale.tmGotWeight = true;
   scale.raw = g;
   if (!scale.connected){
     scale.connected = true;
@@ -3471,6 +3568,9 @@ function onScaleValue(ch, dv){
 
 function bleConnect(){
   var hint = $('bleHint');
+  tmStopTimers();
+  scale.tmBuf = [];
+  scale.tmGotWeight = false;
   if (!navigator.bluetooth){
     hint.textContent = '이 브라우저는 Web Bluetooth를 지원하지 않습니다(iOS 사파리 등). 가상 저울을 켜서 사용하세요.';
     hint.classList.remove('on');
@@ -3489,6 +3589,9 @@ function bleConnect(){
     dev.addEventListener('gattserverdisconnected', function(){
       scale.connected = false;
       scale.writeChar = null;
+      tmStopTimers();
+      scale.tmBuf = [];
+      scale.tmGotWeight = false;
       setScaleStatus();
       $('bleHint').textContent = '저울 연결이 끊겼습니다. 다시 연결해 주세요.';
       $('bleHint').classList.remove('on');
